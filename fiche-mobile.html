@@ -50,6 +50,13 @@ dialog h3{margin-top:0}
 label{display:block;font-size:13px;color:var(--mu);margin-top:8px}
 input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radius:8px}
 .small{font-size:12px;color:var(--mu)}
+.lock{max-width:420px;margin:30px auto;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:18px}
+.lock p{margin:0 0 6px}
+.lock input[type=password],.lock input[type=text]{font-size:20px;letter-spacing:.08em}
+.chk2{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px}.chk2 input{width:auto}
+.err{color:#c92a2a;font-size:14px;min-height:20px;margin-top:6px}
+.lnk{background:none;border:0;color:var(--b);text-decoration:underline;font:inherit;padding:0;cursor:pointer}
+.btn:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -69,6 +76,7 @@ input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radi
 <dialog id="dlgMore"><h3>Options</h3>
   <div class="btns"><button class="btn p" id="openLoad">📋 Charger une nouvelle tournée</button></div>
   <p class="small" id="fieldsInfo"></p>
+  <div class="btns"><button class="btn" id="lockNow">🔒 Verrouiller maintenant</button></div>
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
@@ -86,10 +94,13 @@ input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radi
   <div class="btns"><button class="btn" id="loadCancel">Annuler</button><button class="btn p" id="loadOk">Charger</button></div>
 </dialog>
 <div id="toast"></div>
-<script>window.EMBED=null;</script>
 <script>
-const LSK = 'ficheTournee_v1';
+const LSK = 'ficheTournee_v1'; // ancien stockage non chiffré (migré puis supprimé)
+const LSK2 = 'ficheTournee_v2';
+const ITER = 310000;
+const LOCK_AFTER = 10 * 60 * 1000;
 let T = null, S = null, cur = 0;
+let PIN = null, SKEY = null, SSALT = null, ALL = {}, wChain = Promise.resolve();
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -98,27 +109,110 @@ const FIELD_LBL = { addr: 'adresses et GPS', hours: 'horaires', times: 'heures p
 const SENSITIVE = ['contact', 'ca'];
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 2600); }
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
-async function unpack(str) {
-  const flag = str[0], bytes = b64uDec(str.slice(1));
-  if (flag === 'z') { const ds = new DecompressionStream('deflate-raw'); const out = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer(); return JSON.parse(new TextDecoder().decode(out)); }
-  return JSON.parse(new TextDecoder().decode(bytes));
+function b64uEnc(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+const cryptoOk = () => !!(window.crypto && crypto.subtle);
+async function deriveKey(pin, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-function store() { const all = JSON.parse(localStorage.getItem(LSK) || '{}'); all[T.id] = { T, S }; all._last = T.id; localStorage.setItem(LSK, JSON.stringify(all)); }
-async function boot() {
+async function inflate(u8) { const ds = new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer()); }
+class PinError extends Error { constructor() { super('pin'); } }
+/* Lien : 'e' + base64url(sel 16 | iv 12 | AES-GCM( drapeau 1 octet + JSON compressé )) */
+async function unpack(str) {
+  if (str[0] !== 'e') throw new Error('plain');
+  const bytes = b64uDec(str.slice(1));
+  const key = await deriveKey(PIN, bytes.slice(0, 16));
+  let pt; try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(16, 28) }, key, bytes.slice(28))); } catch (e) { throw new PinError(); }
+  const body = pt.slice(1), data = pt[0] === 1 ? await inflate(body) : body;
+  return JSON.parse(new TextDecoder().decode(data));
+}
+/* Stockage du téléphone : chiffré avec le même code (sel propre au téléphone) */
+async function writeEnc(snap) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, SKEY, new TextEncoder().encode(snap)));
+  localStorage.setItem(LSK2, JSON.stringify({ v: 1, s: b64uEnc(SSALT), i: b64uEnc(iv), c: b64uEnc(ct) }));
+}
+function store() {
+  if (!SKEY || !T) return;
+  ALL[T.id] = { T, S }; ALL._last = T.id;
+  const snap = JSON.stringify(ALL);
+  wChain = wChain.then(() => writeEnc(snap)).catch(e => toast('Enregistrement impossible : ' + e.message));
+}
+async function unlock(pin, code) {
+  PIN = pin;
   let incoming = null;
-  const m = location.hash.match(/[#&]d=([^&]+)/);
-  try { if (m) incoming = await unpack(m[1]); else if (window.EMBED) incoming = window.EMBED; } catch (e) { showEmpty('Lien illisible. Regénérez le QR code depuis le PC.'); return; }
-  const all = JSON.parse(localStorage.getItem(LSK) || '{}');
+  if (code) incoming = await unpack(code);
+  ALL = {}; SKEY = null;
+  const raw = localStorage.getItem(LSK2);
+  if (raw) {
+    const o = JSON.parse(raw), salt = b64uDec(o.s), key = await deriveKey(pin, salt);
+    try { ALL = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uDec(o.i) }, key, b64uDec(o.c)))); SKEY = key; SSALT = salt; }
+    catch (e) {
+      if (!incoming) throw new PinError();
+      if (!confirm("Une tournée enregistrée avec un autre code est déjà sur ce téléphone. Elle ne peut pas être ouverte avec ce code.\n\nLa remplacer par la nouvelle tournée ? (les notes non envoyées seront perdues)")) throw new Error('cancel');
+      ALL = {};
+    }
+  }
+  if (!SKEY) { SSALT = crypto.getRandomValues(new Uint8Array(16)); SKEY = await deriveKey(pin, SSALT); }
+  const leg = localStorage.getItem(LSK);
+  if (leg) { try { const o = JSON.parse(leg); for (const k in o) if (k !== '_last' && !ALL[k]) ALL[k] = o[k]; if (!ALL._last && o._last) ALL._last = o._last; } catch (e) { } localStorage.removeItem(LSK); }
+  T = null; S = null;
   if (incoming) {
-    T = incoming; const prev = all[T.id];
+    T = incoming; const prev = ALL[T.id];
     S = prev ? prev.S : { st: {}, x: [] };
-    if (prev) toast('Tournée mise à jour – vos notes sont conservées');
-    store(); try { history.replaceState(null, '', location.pathname); } catch (e) { }
-  } else if (all._last && all[all._last]) { T = all[all._last].T; S = all[all._last].S; }
+    toast(prev ? 'Tournée mise à jour – vos notes sont conservées' : 'Tournée « ' + T.n + ' » chargée');
+  } else if (ALL._last && ALL[ALL._last]) { T = ALL[ALL._last].T; S = ALL[ALL._last].S; }
+  if (T) store(); else if (leg) wChain = wChain.then(() => writeEnc(JSON.stringify(ALL)));
   if (!T) { showEmpty(); return; }
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
-  $('bar').hidden = false; render();
+  $('bar').hidden = false; render(); scrollTo(0, 0);
 }
+function relock() { PIN = null; SKEY = null; ALL = {}; T = null; S = null; location.replace(location.pathname); }
+function showLock(code, msg) {
+  $('bar').hidden = true; $('days').innerHTML = ''; $('title').textContent = '\ud83d\udd12 Fiche tournée';
+  $('main').innerHTML = `<form class="lock" id="lockF" autocomplete="off">
+    <p><b>${code ? 'Nouvelle tournée reçue.' : 'Tournée protégée.'}</b></p>
+    <p class="small">Saisissez le code défini sur le PC (Réglages › 📱 Fiche mobile).</p>
+    <label for="pin">Code</label>
+    <input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="chk2"><input type="checkbox" id="pinShow"> Afficher le code</label>
+    <div class="err" id="pinErr" role="alert" aria-live="polite">${msg ? esc(msg) : ''}</div>
+    <div class="btns"><button class="btn p" type="submit" id="pinOk">\ud83d\udd13 Ouvrir</button></div>
+    <p class="small" style="margin-top:14px">Code oublié ? Choisissez-en un nouveau sur le PC et regénérez le QR code. Les notes non envoyées enregistrées avec l'ancien code seront perdues.<br><button type="button" class="lnk" id="pinWipe">Effacer les données de ce téléphone</button></p>
+  </form>`;
+  $('pinShow').onchange = e => { $('pin').type = e.target.checked ? 'text' : 'password'; };
+  $('pinWipe').onclick = () => { if (confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) { localStorage.removeItem(LSK2); localStorage.removeItem(LSK); location.replace(location.pathname); } };
+  let fails = 0;
+  $('lockF').onsubmit = async e => {
+    e.preventDefault();
+    const p = $('pin').value, ok = $('pinOk'); if (!p) { $('pinErr').textContent = 'Saisissez le code.'; return; }
+    ok.disabled = true; ok.textContent = 'Vérification…'; $('pinErr').textContent = '';
+    try { await unlock(p, code); }
+    catch (err) {
+      PIN = null; SKEY = null; ALL = {};
+      if (!$('pinOk')) return;
+      const isPin = err instanceof PinError;
+      if (isPin) fails++;
+      const wait = isPin && fails >= 3 ? Math.min(30, 2 ** (fails - 2)) : 0;
+      $('pinErr').textContent = isPin ? 'Code incorrect.' + (wait ? ` Réessayez dans ${wait} s.` : '') : err.message === 'cancel' ? 'Ouverture annulée.' : 'Lien illisible : regénérez le QR code depuis le PC.';
+      setTimeout(() => { if ($('pinOk')) { $('pinOk').disabled = false; $('pinOk').textContent = '\ud83d\udd13 Ouvrir'; $('pin').select(); } }, wait * 1000);
+    }
+  };
+  setTimeout(() => $('pin') && $('pin').focus(), 60);
+}
+async function boot() {
+  const m = location.hash.match(/[#&]d=([^&]+)/);
+  const code = m ? m[1] : (typeof window.EMBED === 'string' ? window.EMBED : null);
+  if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } }
+  if (!cryptoOk()) { showEmpty("Ce navigateur ne permet pas d'ouvrir une fiche protégée. Ouvrez le lien dans Chrome."); return; }
+  if (code && code[0] !== 'e') { showEmpty("Ce lien n'est pas protégé par un code : il n'est plus accepté. Regénérez le QR code depuis le PC."); return; }
+  if (code || localStorage.getItem(LSK2) || localStorage.getItem(LSK)) showLock(code); else showEmpty();
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (PIN && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) wChain.finally(relock);
+});
 const key = (di, i) => di + '_' + i;
 function stOf(di, i) { return S.st[key(di, i)] || (S.st[key(di, i)] = { v: false, t: '', n: '' }); }
 function gm(p) { return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(p.g ? p.g.join(',') : p.a); }
@@ -195,7 +289,8 @@ $('share').onclick = async () => { if (!navigator.share) return toast('Partage n
 $('closeSend').onclick = () => $('dlgSend').close();
 $('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' : ''; $('dlgMore').showModal(); };
 $('closeMore').onclick = () => $('dlgMore').close();
-$('wipe').onclick = () => { if (!confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) return; const all = JSON.parse(localStorage.getItem(LSK) || '{}'); delete all[T.id]; delete all._last; localStorage.setItem(LSK, JSON.stringify(all)); location.replace(location.pathname); };
+$('wipe').onclick = async () => { if (!confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
+$('lockNow').onclick = () => { wChain.finally(relock); };
 $('addX').onclick = () => { $('xName').value = ''; $('xNote').value = ''; $('dlgX').showModal(); };
 $('xCancel').onclick = () => $('dlgX').close();
 $('xOk').onclick = () => { const n = $('xName').value.trim(); if (!n) return toast('Indiquez le nom'); S.x.push({ di: cur, name: n, n: $('xNote').value, t: nowHM() }); store(); $('dlgX').close(); render(); };
@@ -208,13 +303,16 @@ function showEmpty(msg) {
 function extractCode(txt) {
   txt = String(txt || '').trim();
   const m = txt.match(/(?:^|[#&?\s])d=([A-Za-z0-9_-]+)/); if (m) return m[1];
-  const c = txt.replace(/\s+/g, ''); if (/^[zj][A-Za-z0-9_-]{20,}$/.test(c)) return c;
+  const c = txt.replace(/\s+/g, ''); if (/^[zje][A-Za-z0-9_-]{20,}$/.test(c)) return c;
   return null;
 }
 async function loadFrom(txt) {
   const code = extractCode(txt); if (!code) { toast('Aucun code de tournée reconnu dans le texte collé'); return false; }
-  let inc; try { inc = await unpack(code); if (!inc || !inc.days) throw 0; } catch (e) { toast('Code illisible : texte incomplet ? Regénérez le QR code.'); return false; }
-  const all = JSON.parse(localStorage.getItem(LSK) || '{}'), prev = all[inc.id];
+  if (code[0] !== 'e') { toast("Lien non protégé : regénérez le QR code depuis le PC"); return false; }
+  if (!PIN) { showLock(code); return true; }
+  let inc; try { inc = await unpack(code); if (!inc || !inc.days) throw 0; }
+  catch (e) { if (e instanceof PinError) { showLock(code, 'Cette tournée utilise un autre code.'); return true; } toast('Code illisible : texte incomplet ? Regénérez le QR code.'); return false; }
+  const prev = ALL[inc.id];
   T = inc; S = prev ? prev.S : { st: {}, x: [] }; store();
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
   $('bar').hidden = false; render(); scrollTo(0, 0);
