@@ -1,0 +1,18 @@
+{
+  "id": "./fiche-mobile.html",
+  "name": "Fiche tournée Fellowes",
+  "short_name": "Tournée",
+  "description": "Fiche tournée commerciale : étapes, horaires, GPS et retour terrain.",
+  "lang": "fr",
+  "start_url": "./fiche-mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b5cad",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
