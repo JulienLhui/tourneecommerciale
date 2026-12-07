@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b5cad">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Fiche tournée</title>
 <style>
 :root{--b:#0b5cad;--tx:#1d2433;--mu:#6b7385;--ln:#e2e6ee;--bg:#f4f6f9;--ok:#2b8a3e;--warn:#a35200}
@@ -34,9 +37,13 @@ main{padding:10px}
 .btn{flex:1;min-width:84px;text-align:center;border:1px solid var(--ln);background:#fff;color:var(--tx);border-radius:8px;padding:10px 8px;font:inherit;font-size:15px;text-decoration:none}
 .btn.p{background:var(--b);border-color:var(--b);color:#fff}
 .btn.v{background:var(--ok);border-color:var(--ok);color:#fff}
+.btns.nav{flex-wrap:nowrap}
+.btns.nav .btn{min-width:0;padding:10px 4px}
+.btns.nav .btn.wc{flex:1.6}
 textarea{width:100%;margin-top:8px;min-height:64px;font:inherit;font-size:15px;padding:8px;border:1px solid var(--ln);border-radius:8px;resize:vertical}
 .pause{font-size:14px;color:var(--mu);padding:6px 12px;margin-bottom:6px}
 .endc{background:#fff;border:1px dashed var(--ln);border-radius:12px;padding:10px 12px;font-size:14px}
+.endc .btns{margin-top:8px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
 .bar .btn{padding:12px 6px}
 .empty{padding:30px 16px;text-align:center;color:var(--mu)}
@@ -174,7 +181,7 @@ async function unlock(pin, code) {
 }
 function relock() { PIN = null; SKEY = null; ALL = {}; T = null; S = null; location.replace(location.pathname); }
 function showLock(code, msg) {
-  $('bar').hidden = true; $('days').innerHTML = ''; $('title').textContent = '\ud83d\udd12 Fiche tournée';
+  $('bar').hidden = true; $('days').innerHTML = ''; $('title').textContent = '🔒 Fiche tournée';
   $('main').innerHTML = `<form class="lock" id="lockF" autocomplete="off">
     <p><b>${code ? 'Nouvelle tournée reçue.' : 'Tournée protégée.'}</b></p>
     <p class="small">Saisissez le code défini sur le PC (Réglages › 📱 Fiche mobile).</p>
@@ -182,7 +189,7 @@ function showLock(code, msg) {
     <input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label class="chk2"><input type="checkbox" id="pinShow"> Afficher le code</label>
     <div class="err" id="pinErr" role="alert" aria-live="polite">${msg ? esc(msg) : ''}</div>
-    <div class="btns"><button class="btn p" type="submit" id="pinOk">\ud83d\udd13 Ouvrir</button></div>
+    <div class="btns"><button class="btn p" type="submit" id="pinOk">🔓 Ouvrir</button></div>
     <p class="small" style="margin-top:14px">Code oublié ? Choisissez-en un nouveau sur le PC et regénérez le QR code. Les notes non envoyées enregistrées avec l'ancien code seront perdues.<br><button type="button" class="lnk" id="pinWipe">Effacer les données de ce téléphone</button></p>
   </form>`;
   $('pinShow').onchange = e => { $('pin').type = e.target.checked ? 'text' : 'password'; };
@@ -200,7 +207,7 @@ function showLock(code, msg) {
       if (isPin) fails++;
       const wait = isPin && fails >= 3 ? Math.min(30, 2 ** (fails - 2)) : 0;
       $('pinErr').textContent = isPin ? 'Code incorrect.' + (wait ? ` Réessayez dans ${wait} s.` : '') : err.message === 'cancel' ? 'Ouverture annulée.' : 'Lien illisible : regénérez le QR code depuis le PC.';
-      setTimeout(() => { if ($('pinOk')) { $('pinOk').disabled = false; $('pinOk').textContent = '\ud83d\udd13 Ouvrir'; $('pin').select(); } }, wait * 1000);
+      setTimeout(() => { if ($('pinOk')) { $('pinOk').disabled = false; $('pinOk').textContent = '🔓 Ouvrir'; $('pin').select(); } }, wait * 1000);
     }
   };
   setTimeout(() => $('pin') && $('pin').focus(), 60);
@@ -222,6 +229,23 @@ const key = (di, i) => di + '_' + i;
 function stOf(di, i) { return S.st[key(di, i)] || (S.st[key(di, i)] = { v: false, t: '', n: '' }); }
 function gm(p) { return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(p.g ? p.g.join(',') : p.a); }
 function wz(p) { return p.g ? `https://waze.com/ul?ll=${p.g.join(',')}&navigate=yes` : 'https://waze.com/ul?navigate=yes&q=' + encodeURIComponent(p.a); }
+/* Lien pour le script Termux v6 : ?nav=1&ll=lat,lon (coordonnées exactes) ou ?nav=1&q=adresse */
+function navLink(p) {
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://tournee.local/fiche';
+  return base + (p.g ? '?nav=1&ll=' + p.g.join(',') : '?nav=1&q=' + encodeURIComponent(p.a || ''));
+}
+async function shareNav(p, label) {
+  const u = navLink(p);
+  if (navigator.share) {
+    try { await navigator.share({ text: (label ? label + '\n' : '') + u }); toast('Choisissez Termux : Waze puis Coyote vont s\'ouvrir'); }
+    catch (e) { if (e.name !== 'AbortError') toast('Partage impossible : ' + e.message); }
+  } else {
+    try { await navigator.clipboard.writeText(u); toast('Partage indisponible : lien copié'); } catch (e) { toast('Partage indisponible sur ce navigateur'); }
+  }
+}
+function navBtns(p, i) {
+  return `<div class="btns nav"><button class="btn p wc" data-nav="${i}">🚗 Waze + Coyote</button><a class="btn" href="${wz(p)}" target="_blank" rel="noopener">Waze</a><a class="btn" href="${gm(p)}" target="_blank" rel="noopener">Maps</a></div>`;
+}
 function wd(d) { return new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); }
 const fr = d => d ? d.split('-').reverse().join('/') : '';
 const eur = v => v == null ? '—' : Number(v).toLocaleString('fr-FR') + ' €';
@@ -274,7 +298,7 @@ function render() {
     const endTxt = P.end != null ? `Retour estimé <b>${fmt(P.end)}</b>${P.active ? deltaTag(P.end, P.planEnd) : ''}` : '';
     html += `<div class="live"><div class="row"><span>🏁 ${esc(d.sl)} · ${depTxt}</span><span>${endTxt}</span></div>
       <div class="btns">${L && L.dep != null ? `<button class="btn" data-live="edit">✏ Heure de départ</button><button class="btn" data-live="reset">↺ Revenir au planning</button>` : `<button class="btn p" data-live="go">▶ Je pars maintenant</button><button class="btn" data-live="edit">✏ Autre heure</button>`}</div>
-      ${P.active ? '<div class="small" style="margin-top:6px">⏱ Heures recalculées en direct (départ réel, heure de fin de chaque visite, heure actuelle). Temps de trajet du planning ; trafic réel dans Maps / Waze.</div>' : '<div class="small" style="margin-top:6px">Appuyez sur « Je pars » pour recaler les heures. Sur chaque magasin, appuyez sur « Visité » <b>en repartant</b>.</div>'}</div>`;
+      ${P.active ? '<div class="small" style="margin-top:6px">⏱ Heures recalculées en direct (départ réel, heure de fin de chaque visite, heure actuelle). Temps de trajet du planning ; trafic réel dans Waze / Maps.</div>' : '<div class="small" style="margin-top:6px">Appuyez sur « Je pars » pour recaler les heures. Sur chaque magasin, appuyez sur « Visité » <b>en repartant</b>.</div>'}</div>`;
   } else html += `<div class="leg">🏁 Départ ${esc(d.sl)}${d.st ? ' · ' + esc(d.st) : ''}</div>`;
   d.s.forEach((p, i) => {
     const E = P && P.eta[i];
@@ -296,18 +320,20 @@ function render() {
       ${sub ? `<div class="sub">${sub}</div>` : ''}
       ${tags ? `<div class="sub">${tags}</div>` : ''}
       ${infos ? `<div class="info">${infos}</div>` : ''}
-      <div class="btns">${hasGps(p) ? `<a class="btn p" href="${gm(p)}" target="_blank" rel="noopener">Maps</a><a class="btn" href="${wz(p)}" target="_blank" rel="noopener">Waze</a>` : ''}
-        <button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité ' + esc(s.t) : 'Visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏</button>` : ''}</div>
+      ${hasGps(p) ? navBtns(p, i) : ''}
+      <div class="btns"><button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité ' + esc(s.t) : 'Visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏</button>` : ''}</div>
       <textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea></div>`;
   });
   const xs = S.x.filter(x => x.di === cur);
   if (xs.length) html += '<div class="extra"><b>Visites imprévues</b></div>' + xs.map(x => `<div class="card done"><div class="top"><span class="num">✓</span><span class="nm">${esc(x.name)}</span><span class="t">${esc(x.t)}</span></div><textarea data-xn="${S.x.indexOf(x)}">${esc(x.n)}</textarea><div class="btns"><button class="btn" data-xdel="${S.x.indexOf(x)}">Retirer</button></div></div>`).join('');
-  html += `<div class="endc">🛏️ Arrivée ${esc(d.el)}${P && P.end != null ? ' · ' + fmt(P.end) + (P.active ? deltaTag(P.end, P.planEnd) : '') : (d.et ? ' · ' + esc(d.et) : '')}${(d.ea || d.eg) ? ` <a href="${gm({ a: d.ea, g: d.eg })}" target="_blank" rel="noopener">GPS</a>` : ''}</div>`;
+  const endP = { a: d.ea, g: d.eg };
+  html += `<div class="endc">🛏️ Arrivée ${esc(d.el)}${P && P.end != null ? ' · ' + fmt(P.end) + (P.active ? deltaTag(P.end, P.planEnd) : '') : (d.et ? ' · ' + esc(d.et) : '')}${hasGps(endP) ? navBtns(endP, 'end') : ''}</div>`;
   $('main').innerHTML = html;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.day != null) { cur = +b.dataset.day; render(); scrollTo(0, 0); }
+  if (b.dataset.nav != null) { const d = T.days[cur]; if (b.dataset.nav === 'end') shareNav({ a: d.ea, g: d.eg }, d.el); else { const p = d.s[+b.dataset.nav]; shareNav(p, p.n); } }
+  else if (b.dataset.day != null) { cur = +b.dataset.day; render(); scrollTo(0, 0); }
   else if (b.dataset.vis != null) { const s = stOf(cur, +b.dataset.vis); s.v = !s.v; s.t = s.v ? nowHM() : ''; store(); render(); }
   else if (b.dataset.live) {
     if (!S.lv) S.lv = {};
@@ -386,6 +412,8 @@ $('pasteClip').onclick = async () => {
   if (await loadFrom(t)) $('dlgLoad').close(); else $('loadTxt').value = t;
 };
 setInterval(() => { if (!T || document.hidden) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; const P = plan(cur); if (P && P.active) render(); }, 60000);
+/* Application installable (PWA) : uniquement quand la page est servie en https (GitHub Pages) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 boot();
 </script>
 </body>
