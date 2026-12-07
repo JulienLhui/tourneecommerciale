@@ -71,6 +71,8 @@ input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radi
 .dl.late{background:#fde8e8;color:#c92a2a}.dl.early{background:#e6f4ea;color:var(--ok)}
 .plan{display:block;font-size:12px;font-weight:400;color:var(--mu);text-align:right}
 .warnh{color:#c92a2a;font-size:13px;margin:4px 0 0 34px}
+.card .top{cursor:pointer}.card .top .nm::after{content:' ›';color:var(--mu,#888)}
+#accBody h3{margin:0 0 4px}#accBody .fl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:12px 0;font-size:14px}#accBody .fl>span:nth-child(odd){opacity:.65}
 </style>
 </head>
 <body>
@@ -81,6 +83,7 @@ input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radi
   <button class="btn p" id="send">📤 Envoyer le retour</button>
   <button class="btn" id="more">⋯</button>
 </div>
+<dialog id="dlgAcc"><div id="accBody"></div><div class="btns"><button class="btn" id="closeAcc">Fermer</button></div></dialog>
 <dialog id="dlgSend"><h3>Envoyer le retour</h3>
   <p class="small">Le retour contient uniquement les visites cochées et vos notes. Collez-le ensuite dans l'appli PC (bouton « 📥 Retour terrain »).</p>
   <div class="btns"><a class="btn p" id="mail">✉ Ouvrir dans Outlook</a></div>
@@ -345,7 +348,7 @@ function render() {
       p.ca ? `💶 CA YTD ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}` : '',
       p.cm ? `📝 ${esc(p.cm)}` : ''
     ].filter(Boolean).map(x => `<div>${x}</div>`).join('');
-    html += `<div class="card ${s.v ? 'done' : ''} ${isNext ? 'next' : ''}">
+    html += `<div class="card ${s.v ? 'done' : ''} ${isNext ? 'next' : ''}" data-ci="${i}">
       <div class="top"><span class="num">${s.v ? '✓' : vn}</span><span class="nm">${esc(p.n)}</span><span class="t">${E && !s.v ? fmt(E.a) + (P.active ? deltaTag(E.a, toMin(p.t)) : '') + (P.active && Math.abs(E.a - toMin(p.t)) >= 5 ? `<span class="plan">prévu ${esc(p.t)}</span>` : '') : esc(p.t || '')}</span></div>
       ${E && !s.v && P.active ? (w => w ? `<div class="warnh">${w}</div>` : '')(closeAt(p.h, E.a)) : ''}
       ${sub ? `<div class="sub">${sub}</div>` : ''}
@@ -361,7 +364,22 @@ function render() {
   html += `<div class="endc">🛏️ Arrivée ${esc(d.el)}${P && P.end != null ? ' · ' + fmt(P.end) + (P.active ? deltaTag(P.end, P.planEnd) : '') : (d.et ? ' · ' + esc(d.et) : '')}${hasGps(endP) ? navBtns(endP, 'end') : ''}</div>`;
   $('main').innerHTML = html;
 }
+/* Fiche du compte : appui sur le haut de la carte (nom, heure, adresse) */
+function openAcc(i) {
+  const p = T.days[cur].s[i]; if (!p) return;
+  const row = (l, v) => v ? `<span>${l}</span><span>${v}</span>` : '';
+  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${p.a ? `<div>${esc(p.a)}</div>` : ''}
+    <div class="fl">${row('Arrivée prévue', esc(p.t || ''))}${row('Sur place', p.du ? p.du + ' min' : '')}
+      ${row('RDV', p.r ? esc(p.r) + (p.rs === 'ok' ? ' ✓ confirmé' : '') : p.rs === 'a_prendre' ? 'à prendre' : '')}
+      ${row('Horaires', p.h ? esc(p.h).replace(/\n/g, '<br>') : '')}${row('Objectif', p.ob ? esc(p.ob) : '')}
+      ${row('Dernière visite', p.lv ? fr(p.lv) : '')}${row('Contact', p.c ? tel(p.c) : '')}
+      ${row('CA YTD', p.ca ? `${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}` : '')}${row('Commentaire', p.cm ? esc(p.cm) : '')}</div>
+    ${hasGps(p) ? navBtns(p, i) : ''}`;
+  $('dlgAcc').showModal();
+}
 document.addEventListener('click', e => {
+  const top = e.target.closest('.card[data-ci] .top, .card[data-ci] .sub');
+  if (top && !e.target.closest('a,button,textarea,input')) { openAcc(+top.closest('.card').dataset.ci); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.nav != null) { const d = T.days[cur]; if (b.dataset.nav === 'end') shareNav({ a: d.ea, g: d.eg }, d.el); else { const p = d.s[+b.dataset.nav]; shareNav(p, p.n); } }
   else if (b.dataset.day != null) { cur = +b.dataset.day; render(); scrollTo(0, 0); }
@@ -403,6 +421,7 @@ $('copy').onclick = async () => { try { await navigator.clipboard.writeText(reto
 $('share').onclick = async () => { if (!navigator.share) return toast('Partage non disponible'); try { await navigator.share({ title: 'Retour tournée ' + T.n, text: retour().txt }); } catch (e) { } };
 $('closeSend').onclick = () => $('dlgSend').close();
 $('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' : ''; $('dlgMore').showModal(); };
+$('closeAcc').onclick = () => $('dlgAcc').close();
 $('closeMore').onclick = () => $('dlgMore').close();
 $('wipe').onclick = async () => { if (!confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
 $('lockNow').onclick = async () => { await forgetPin(); wChain.finally(relock); };
