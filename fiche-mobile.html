@@ -90,7 +90,7 @@ input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radi
 <dialog id="dlgMore"><h3>Options</h3>
   <div class="btns"><button class="btn p" id="openLoad">📋 Charger une nouvelle tournée</button></div>
   <p class="small" id="fieldsInfo"></p>
-  <div class="btns"><button class="btn" id="lockNow">🔒 Verrouiller maintenant</button></div>
+  <div class="btns"><button class="btn" id="lockNow">🔒 Verrouiller et oublier ce téléphone</button></div>
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
@@ -179,6 +179,23 @@ async function unlock(pin, code) {
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
   $('bar').hidden = false; render(); scrollTo(0, 0);
 }
+/* « Mémoriser ce téléphone » : le code est gardé chiffré avec une clé créée sur ce téléphone,
+   non exportable et stockée dans IndexedDB. La fiche s'ouvre alors sans redemander le code. */
+let REMEMBERED = false;
+function memDb() { return new Promise((res, rej) => { const r = indexedDB.open('ficheMem', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function memGet(k) { const db = await memDb(); return new Promise(res => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
+async function memSet(k, v) { const db = await memDb(); return new Promise(res => { const tx = db.transaction('kv', 'readwrite'); if (v == null) tx.objectStore('kv').delete(k); else tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => res(); }); }
+async function rememberPin(pin) {
+  try {
+    let k = await memGet('dk');
+    if (!k) { k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await memSet('dk', k); }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(pin)));
+    await memSet('pin', { iv, ct }); REMEMBERED = true; return true;
+  } catch (e) { return false; }
+}
+async function recallPin() { try { const k = await memGet('dk'), o = await memGet('pin'); if (!k || !o) return null; return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.iv }, k, o.ct)); } catch (e) { return null; } }
+async function forgetPin() { REMEMBERED = false; try { await memSet('pin', null); } catch (e) { } }
 function relock() { PIN = null; SKEY = null; ALL = {}; T = null; S = null; location.replace(location.pathname); }
 function showLock(code, msg) {
   $('bar').hidden = true; $('days').innerHTML = ''; $('title').textContent = '🔒 Fiche tournée';
@@ -188,18 +205,19 @@ function showLock(code, msg) {
     <label for="pin">Code</label>
     <input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <label class="chk2"><input type="checkbox" id="pinShow"> Afficher le code</label>
+    <label class="chk2"><input type="checkbox" id="pinMem" checked> Mémoriser ce téléphone (ne plus demander le code)</label>
     <div class="err" id="pinErr" role="alert" aria-live="polite">${msg ? esc(msg) : ''}</div>
     <div class="btns"><button class="btn p" type="submit" id="pinOk">🔓 Ouvrir</button></div>
     <p class="small" style="margin-top:14px">Code oublié ? Choisissez-en un nouveau sur le PC et regénérez le QR code. Les notes non envoyées enregistrées avec l'ancien code seront perdues.<br><button type="button" class="lnk" id="pinWipe">Effacer les données de ce téléphone</button></p>
   </form>`;
   $('pinShow').onchange = e => { $('pin').type = e.target.checked ? 'text' : 'password'; };
-  $('pinWipe').onclick = () => { if (confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) { localStorage.removeItem(LSK2); localStorage.removeItem(LSK); location.replace(location.pathname); } };
+  $('pinWipe').onclick = async () => { if (confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) { await forgetPin(); localStorage.removeItem(LSK2); localStorage.removeItem(LSK); location.replace(location.pathname); } };
   let fails = 0;
   $('lockF').onsubmit = async e => {
     e.preventDefault();
     const p = $('pin').value, ok = $('pinOk'); if (!p) { $('pinErr').textContent = 'Saisissez le code.'; return; }
     ok.disabled = true; ok.textContent = 'Vérification…'; $('pinErr').textContent = '';
-    try { await unlock(p, code); }
+    try { await unlock(p, code); if ($('pinMem') ? $('pinMem').checked : true) { if (await rememberPin(p)) toast('Téléphone mémorisé : le code ne sera plus demandé'); } else await forgetPin(); }
     catch (err) {
       PIN = null; SKEY = null; ALL = {};
       if (!$('pinOk')) return;
@@ -218,12 +236,23 @@ async function boot() {
   if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } }
   if (!cryptoOk()) { showEmpty("Ce navigateur ne permet pas d'ouvrir une fiche protégée. Ouvrez le lien dans Chrome."); return; }
   if (code && code[0] !== 'e') { showEmpty("Ce lien n'est pas protégé par un code : il n'est plus accepté. Regénérez le QR code depuis le PC."); return; }
-  if (code || localStorage.getItem(LSK2) || localStorage.getItem(LSK)) showLock(code); else showEmpty();
+  if (!(code || localStorage.getItem(LSK2) || localStorage.getItem(LSK))) { showEmpty(); return; }
+  const rp = await recallPin();
+  if (rp) {
+    try { await unlock(rp, code); REMEMBERED = true; return; }
+    catch (err) {
+      PIN = null; SKEY = null; ALL = {};
+      if (err instanceof PinError) { await forgetPin(); showLock(code, 'Le code a changé sur le PC : saisissez le nouveau code.'); return; }
+      if (err && err.message === 'cancel') { showLock(code, 'Ouverture annulée.'); return; }
+      showLock(code, code ? 'Lien illisible : regénérez le QR code depuis le PC.' : ''); return;
+    }
+  }
+  showLock(code);
 }
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = Date.now();
-  else if (PIN && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) wChain.finally(relock);
+  else if (PIN && !REMEMBERED && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) wChain.finally(relock);
 });
 const key = (di, i) => di + '_' + i;
 function stOf(di, i) { return S.st[key(di, i)] || (S.st[key(di, i)] = { v: false, t: '', n: '' }); }
@@ -376,7 +405,7 @@ $('closeSend').onclick = () => $('dlgSend').close();
 $('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' : ''; $('dlgMore').showModal(); };
 $('closeMore').onclick = () => $('dlgMore').close();
 $('wipe').onclick = async () => { if (!confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
-$('lockNow').onclick = () => { wChain.finally(relock); };
+$('lockNow').onclick = async () => { await forgetPin(); wChain.finally(relock); };
 $('addX').onclick = () => { $('xName').value = ''; $('xNote').value = ''; $('dlgX').showModal(); };
 $('xCancel').onclick = () => $('dlgX').close();
 $('xOk').onclick = () => { const n = $('xName').value.trim(); if (!n) return toast('Indiquez le nom'); S.x.push({ di: cur, name: n, n: $('xNote').value, t: nowHM() }); store(); $('dlgX').close(); render(); };
