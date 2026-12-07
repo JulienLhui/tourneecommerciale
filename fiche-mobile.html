@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b5cad">
+<title>Fiche tournée</title>
+<style>
+:root{--b:#0b5cad;--tx:#1d2433;--mu:#6b7385;--ln:#e2e6ee;--bg:#f4f6f9;--ok:#2b8a3e;--warn:#a35200}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);padding-bottom:96px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln);padding:10px 12px 0}
+h1{font-size:17px;margin:0 0 8px}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.days button{flex:none;border:1px solid var(--ln);background:#fff;border-radius:18px;padding:6px 12px;font:inherit;font-size:14px}
+.days button.on{background:var(--b);color:#fff;border-color:var(--b)}
+main{padding:10px}
+.leg{font-size:13px;color:var(--mu);margin:2px 4px 10px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px;margin:0 0 6px}
+.card.done{border-color:#8ce99a;background:#f3faf4}
+.card.next{border:2px solid var(--b)}
+.top{display:flex;gap:8px;align-items:center}
+.num{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e9edf3;font-weight:700;font-size:13px}
+.done .num{background:var(--ok);color:#fff}
+.nm{font-weight:700;flex:1}
+.t{font-weight:700;font-size:18px}
+.sub{font-size:13px;color:var(--mu);margin:4px 0 0 34px}
+.info{font-size:13px;margin:4px 0 0 34px}
+.info a{color:var(--b)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#fff4e0;color:var(--warn);margin:4px 4px 0 0}
+.tag.ok{background:#e6f4ea;color:var(--ok)}
+.btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:84px;text-align:center;border:1px solid var(--ln);background:#fff;color:var(--tx);border-radius:8px;padding:10px 8px;font:inherit;font-size:15px;text-decoration:none}
+.btn.p{background:var(--b);border-color:var(--b);color:#fff}
+.btn.v{background:var(--ok);border-color:var(--ok);color:#fff}
+textarea{width:100%;margin-top:8px;min-height:64px;font:inherit;font-size:15px;padding:8px;border:1px solid var(--ln);border-radius:8px;resize:vertical}
+.pause{font-size:14px;color:var(--mu);padding:6px 12px;margin-bottom:6px}
+.endc{background:#fff;border:1px dashed var(--ln);border-radius:12px;padding:10px 12px;font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+.bar .btn{padding:12px 6px}
+.empty{padding:30px 16px;text-align:center;color:var(--mu)}
+.paste{width:100%;min-height:90px}
+.extra{margin-top:14px}
+.sens{background:#fdecec;color:#c92a2a;border-radius:8px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:.25s;z-index:9;max-width:90vw;font-size:14px}
+#toast.show{opacity:1}
+dialog{border:0;border-radius:12px;width:92vw;max-width:480px;padding:16px}
+dialog h3{margin-top:0}
+label{display:block;font-size:13px;color:var(--mu);margin-top:8px}
+input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radius:8px}
+.small{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1 id="title">Fiche tournée</h1><div class="days" id="days"></div></header>
+<main id="main"></main>
+<div class="bar" id="bar" hidden>
+  <button class="btn" id="addX">＋ Visite imprévue</button>
+  <button class="btn p" id="send">📤 Envoyer le retour</button>
+  <button class="btn" id="more">⋯</button>
+</div>
+<dialog id="dlgSend"><h3>Envoyer le retour</h3>
+  <p class="small">Le retour contient uniquement les visites cochées et vos notes. Collez-le ensuite dans l'appli PC (bouton « 📥 Retour terrain »).</p>
+  <div class="btns"><a class="btn p" id="mail">✉ Ouvrir dans Outlook</a></div>
+  <div class="btns"><button class="btn" id="copy">📋 Copier</button><button class="btn" id="share">↗ Partager</button></div>
+  <div class="btns"><button class="btn" id="closeSend">Fermer</button></div>
+</dialog>
+<dialog id="dlgMore"><h3>Options</h3>
+  <div class="btns"><button class="btn p" id="openLoad">📋 Charger une nouvelle tournée</button></div>
+  <p class="small" id="fieldsInfo"></p>
+  <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
+  <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
+  <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
+</dialog>
+<dialog id="dlgX"><h3>Visite imprévue</h3>
+  <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. BV Auxerre">
+  <label for="xNote">Note</label><textarea id="xNote"></textarea>
+  <div class="btns"><button class="btn" id="xCancel">Annuler</button><button class="btn p" id="xOk">Ajouter</button></div>
+</dialog>
+<dialog id="dlgLoad"><h3>📋 Coller la tournée</h3>
+  <p class="small">1. Sur le PC : « 📱 Fiche mobile ». 2. Scannez le QR code avec l'appareil photo et choisissez <b>Copier</b>. 3. Collez ici.</p>
+  <div class="btns"><button class="btn p" id="pasteClip">📋 Coller depuis le presse-papiers</button></div>
+  <label for="loadTxt">ou collez manuellement :</label>
+  <textarea id="loadTxt" class="paste" placeholder="Code de la tournée…"></textarea>
+  <div class="btns"><button class="btn" id="loadCancel">Annuler</button><button class="btn p" id="loadOk">Charger</button></div>
+</dialog>
+<div id="toast"></div>
+<script>window.EMBED=null;</script>
+<script>
+const LSK = 'ficheTournee_v1';
+let T = null, S = null, cur = 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const nowHM = () => new Date().toTimeString().slice(0, 5);
+const FIELD_LBL = { addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' };
+const SENSITIVE = ['contact', 'ca'];
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 2600); }
+function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+async function unpack(str) {
+  const flag = str[0], bytes = b64uDec(str.slice(1));
+  if (flag === 'z') { const ds = new DecompressionStream('deflate-raw'); const out = await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer(); return JSON.parse(new TextDecoder().decode(out)); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function store() { const all = JSON.parse(localStorage.getItem(LSK) || '{}'); all[T.id] = { T, S }; all._last = T.id; localStorage.setItem(LSK, JSON.stringify(all)); }
+async function boot() {
+  let incoming = null;
+  const m = location.hash.match(/[#&]d=([^&]+)/);
+  try { if (m) incoming = await unpack(m[1]); else if (window.EMBED) incoming = window.EMBED; } catch (e) { showEmpty('Lien illisible. Regénérez le QR code depuis le PC.'); return; }
+  const all = JSON.parse(localStorage.getItem(LSK) || '{}');
+  if (incoming) {
+    T = incoming; const prev = all[T.id];
+    S = prev ? prev.S : { st: {}, x: [] };
+    if (prev) toast('Tournée mise à jour – vos notes sont conservées');
+    store(); try { history.replaceState(null, '', location.pathname); } catch (e) { }
+  } else if (all._last && all[all._last]) { T = all[all._last].T; S = all[all._last].S; }
+  if (!T) { showEmpty(); return; }
+  const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
+  $('bar').hidden = false; render();
+}
+const key = (di, i) => di + '_' + i;
+function stOf(di, i) { return S.st[key(di, i)] || (S.st[key(di, i)] = { v: false, t: '', n: '' }); }
+function gm(p) { return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(p.g ? p.g.join(',') : p.a); }
+function wz(p) { return p.g ? `https://waze.com/ul?ll=${p.g.join(',')}&navigate=yes` : 'https://waze.com/ul?navigate=yes&q=' + encodeURIComponent(p.a); }
+function wd(d) { return new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); }
+const fr = d => d ? d.split('-').reverse().join('/') : '';
+const eur = v => v == null ? '—' : Number(v).toLocaleString('fr-FR') + ' €';
+const tel = s => esc(s).replace(/(\+33\s?|0)[1-9](?:[ .-]?\d{2}){4}/g, m => `<a href="tel:${m.replace(/[^\d+]/g, '')}">${m}</a>`);
+const hasGps = p => !!(p.a || p.g);
+function render() {
+  $('title').textContent = '🚗 ' + T.n;
+  $('days').innerHTML = T.days.map((d, i) => `<button class="${i === cur ? 'on' : ''}" data-day="${i}">J${i + 1} · ${wd(d.d)}</button>`).join('');
+  const d = T.days[cur]; let vn = 0, nextSet = false;
+  const sens = (T.f || []).filter(f => SENSITIVE.includes(f));
+  let html = sens.length ? `<div class="sens">⚠ Données sensibles sur ce téléphone (${sens.map(f => FIELD_LBL[f]).join(', ')}). Effacez la tournée (⋯) après l'envoi du retour.</div>` : '';
+  html += `<div class="leg">🏁 Départ ${esc(d.sl)}${d.st ? ' · ' + esc(d.st) : ''}</div>`;
+  d.s.forEach((p, i) => {
+    if (p.pz) { if (p.du) html += `<div class="pause">🍽️ Pause ${p.du} min${p.t ? ' · ' + esc(p.t) : ''}</div>`; return; }
+    vn++; const s = stOf(cur, i); const isNext = !s.v && !nextSet; if (isNext) nextSet = true;
+    const sub = [p.a ? esc(p.a) : '', p.h ? '🕘 ' + esc(p.h) : ''].filter(Boolean).join('<br>');
+    const tags = (p.r ? `<span class="tag ${p.rs === 'ok' ? 'ok' : ''}">RDV ${esc(p.r)}</span>` : '') + (p.rs === 'a_prendre' ? '<span class="tag">RDV à prendre</span>' : '') + (p.rs === 'ok' && !p.r ? '<span class="tag ok">RDV OK</span>' : '');
+    const infos = [
+      p.du ? `⏱ ${p.du} min sur place` : '',
+      p.ob ? `🎯 ${esc(p.ob)}` : '',
+      p.lv ? `👁 Dernière visite : ${fr(p.lv)}` : (T.f && T.f.includes('last') && p.k ? '👁 Jamais visité' : ''),
+      p.c ? `👤 ${tel(p.c)}` : '',
+      p.ca ? `💶 CA YTD ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}` : '',
+      p.cm ? `📝 ${esc(p.cm)}` : ''
+    ].filter(Boolean).map(x => `<div>${x}</div>`).join('');
+    html += `<div class="card ${s.v ? 'done' : ''} ${isNext ? 'next' : ''}">
+      <div class="top"><span class="num">${s.v ? '✓' : vn}</span><span class="nm">${esc(p.n)}</span><span class="t">${esc(p.t || '')}</span></div>
+      ${sub ? `<div class="sub">${sub}</div>` : ''}
+      ${tags ? `<div class="sub">${tags}</div>` : ''}
+      ${infos ? `<div class="info">${infos}</div>` : ''}
+      <div class="btns">${hasGps(p) ? `<a class="btn p" href="${gm(p)}" target="_blank" rel="noopener">Maps</a><a class="btn" href="${wz(p)}" target="_blank" rel="noopener">Waze</a>` : ''}
+        <button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité ' + esc(s.t) : 'Visité'}</button></div>
+      <textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea></div>`;
+  });
+  const xs = S.x.filter(x => x.di === cur);
+  if (xs.length) html += '<div class="extra"><b>Visites imprévues</b></div>' + xs.map(x => `<div class="card done"><div class="top"><span class="num">✓</span><span class="nm">${esc(x.name)}</span><span class="t">${esc(x.t)}</span></div><textarea data-xn="${S.x.indexOf(x)}">${esc(x.n)}</textarea><div class="btns"><button class="btn" data-xdel="${S.x.indexOf(x)}">Retirer</button></div></div>`).join('');
+  html += `<div class="endc">🛏️ Arrivée ${esc(d.el)}${d.et ? ' · ' + esc(d.et) : ''}${(d.ea || d.eg) ? ` <a href="${gm({ a: d.ea, g: d.eg })}" target="_blank" rel="noopener">GPS</a>` : ''}</div>`;
+  $('main').innerHTML = html;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.day != null) { cur = +b.dataset.day; render(); scrollTo(0, 0); }
+  else if (b.dataset.vis != null) { const s = stOf(cur, +b.dataset.vis); s.v = !s.v; s.t = s.v ? nowHM() : ''; store(); render(); }
+  else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; store(); }
+  if (t.dataset.xn != null) { S.x[+t.dataset.xn].n = t.value; store(); }
+});
+function retour() {
+  const L = [`RETOUR TOURNÉE — ${T.n}`, `(à coller dans l'appli PC : bouton « 📥 Retour terrain »)`, '', `#TOURNEE ${T.id}`];
+  let n = 0; const clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim();
+  T.days.forEach((d, di) => d.s.forEach((p, i) => {
+    if (p.pz) return; const s = S.st[key(di, i)]; if (!s || (!s.v && !s.n.trim())) return;
+    n++; L.push(`#V ${p.k || 'L:' + clean(p.n)} | ${clean(p.n)} | ${d.d}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'}`);
+    if (s.n.trim()) L.push(s.n.trim().replace(/^#/gm, '♯'));
+  }));
+  S.x.forEach(x => { n++; L.push(`#V ? | ${clean(x.name)} | ${T.days[x.di].d} ${x.t} | VISITE`); if (x.n.trim()) L.push(x.n.trim().replace(/^#/gm, '♯')); });
+  L.push('#FIN');
+  return { txt: L.join('\n'), n };
+}
+$('send').onclick = () => {
+  const r = retour(); if (!r.n) return toast('Aucune visite cochée ni note pour l\'instant');
+  $('mail').href = 'mailto:' + encodeURIComponent(T.m || '') + '?subject=' + encodeURIComponent('Retour tournée ' + T.n) + '&body=' + encodeURIComponent(r.txt).replace(/%0A/g, '%0D%0A');
+  $('dlgSend').showModal();
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(retour().txt); toast('Copié – collez-le dans un e-mail Outlook à votre adresse'); } catch (e) { toast('Copie impossible : utilisez « Ouvrir dans Outlook »'); } };
+$('share').onclick = async () => { if (!navigator.share) return toast('Partage non disponible'); try { await navigator.share({ title: 'Retour tournée ' + T.n, text: retour().txt }); } catch (e) { } };
+$('closeSend').onclick = () => $('dlgSend').close();
+$('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' : ''; $('dlgMore').showModal(); };
+$('closeMore').onclick = () => $('dlgMore').close();
+$('wipe').onclick = () => { if (!confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) return; const all = JSON.parse(localStorage.getItem(LSK) || '{}'); delete all[T.id]; delete all._last; localStorage.setItem(LSK, JSON.stringify(all)); location.replace(location.pathname); };
+$('addX').onclick = () => { $('xName').value = ''; $('xNote').value = ''; $('dlgX').showModal(); };
+$('xCancel').onclick = () => $('dlgX').close();
+$('xOk').onclick = () => { const n = $('xName').value.trim(); if (!n) return toast('Indiquez le nom'); S.x.push({ di: cur, name: n, n: $('xNote').value, t: nowHM() }); store(); $('dlgX').close(); render(); };
+function showEmpty(msg) {
+  $('bar').hidden = true; $('title').textContent = 'Fiche tournée'; $('days').innerHTML = '';
+  $('main').innerHTML = `<div class="empty">${msg ? esc(msg) + '<br><br>' : ''}Aucune tournée chargée.<br><br>Sur le PC, cliquez sur « 📱 Fiche mobile », scannez le QR code avec l'appareil photo puis choisissez « Copier ».</div>
+   <div class="btns" style="padding:0 16px"><button class="btn p" id="emptyLoad">📋 Coller la tournée</button></div>`;
+  $('emptyLoad').onclick = openLoad;
+}
+function extractCode(txt) {
+  txt = String(txt || '').trim();
+  const m = txt.match(/(?:^|[#&?\s])d=([A-Za-z0-9_-]+)/); if (m) return m[1];
+  const c = txt.replace(/\s+/g, ''); if (/^[zj][A-Za-z0-9_-]{20,}$/.test(c)) return c;
+  return null;
+}
+async function loadFrom(txt) {
+  const code = extractCode(txt); if (!code) { toast('Aucun code de tournée reconnu dans le texte collé'); return false; }
+  let inc; try { inc = await unpack(code); if (!inc || !inc.days) throw 0; } catch (e) { toast('Code illisible : texte incomplet ? Regénérez le QR code.'); return false; }
+  const all = JSON.parse(localStorage.getItem(LSK) || '{}'), prev = all[inc.id];
+  T = inc; S = prev ? prev.S : { st: {}, x: [] }; store();
+  const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
+  $('bar').hidden = false; render(); scrollTo(0, 0);
+  toast(prev ? 'Tournée mise à jour – vos notes sont conservées' : 'Tournée « ' + T.n + ' » chargée');
+  return true;
+}
+function openLoad() { $('loadTxt').value = ''; try { $('dlgMore').close(); } catch (e) { } $('dlgLoad').showModal(); }
+$('openLoad').onclick = openLoad;
+$('loadCancel').onclick = () => $('dlgLoad').close();
+$('loadOk').onclick = async () => { if (await loadFrom($('loadTxt').value)) $('dlgLoad').close(); };
+$('pasteClip').onclick = async () => {
+  let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { return toast('Accès au presse-papiers refusé : collez manuellement (appui long dans la zone)'); }
+  if (await loadFrom(t)) $('dlgLoad').close(); else $('loadTxt').value = t;
+};
+boot();
+</script>
+</body>
+</html>
