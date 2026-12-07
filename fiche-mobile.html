@@ -237,7 +237,9 @@ function navLink(p) {
 async function shareNav(p, label) {
   const u = navLink(p);
   if (navigator.share) {
-    try { await navigator.share({ text: (label ? label + '\n' : '') + u }); toast('Choisissez Termux : Waze puis Coyote vont s\'ouvrir'); }
+    /* Termux ne lance termux-url-opener que si le texte partagé est UNIQUEMENT un lien.
+       Avec le nom du magasin devant, il le prend pour un fichier à enregistrer (« Save file in ~/downloads »). */
+    try { await navigator.share({ text: u }); toast('Choisissez Termux : Waze puis Coyote vont s\'ouvrir'); }
     catch (e) { if (e.name !== 'AbortError') toast('Partage impossible : ' + e.message); }
   } else {
     try { await navigator.clipboard.writeText(u); toast('Partage indisponible : lien copié'); } catch (e) { toast('Partage indisponible sur ce navigateur'); }
