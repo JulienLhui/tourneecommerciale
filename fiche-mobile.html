@@ -57,6 +57,13 @@ input{width:100%;font:inherit;padding:8px;border:1px solid var(--ln);border-radi
 .err{color:#c92a2a;font-size:14px;min-height:20px;margin-top:6px}
 .lnk{background:none;border:0;color:var(--b);text-decoration:underline;font:inherit;padding:0;cursor:pointer}
 .btn:disabled{opacity:.5}
+.live{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.live .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.live .btns{margin-top:8px}
+.dl{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.dl.late{background:#fde8e8;color:#c92a2a}.dl.early{background:#e6f4ea;color:var(--ok)}
+.plan{display:block;font-size:12px;font-weight:400;color:var(--mu);text-align:right}
+.warnh{color:#c92a2a;font-size:13px;margin:4px 0 0 34px}
 </style>
 </head>
 <body>
@@ -117,7 +124,6 @@ async function deriveKey(pin, salt) {
 }
 async function inflate(u8) { const ds = new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer()); }
 class PinError extends Error { constructor() { super('pin'); } }
-/* Lien : 'e' + base64url(sel 16 | iv 12 | AES-GCM( drapeau 1 octet + JSON compressé )) */
 async function unpack(str) {
   if (str[0] !== 'e') throw new Error('plain');
   const bytes = b64uDec(str.slice(1));
@@ -126,7 +132,6 @@ async function unpack(str) {
   const body = pt.slice(1), data = pt[0] === 1 ? await inflate(body) : body;
   return JSON.parse(new TextDecoder().decode(data));
 }
-/* Stockage du téléphone : chiffré avec le même code (sel propre au téléphone) */
 async function writeEnc(snap) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, SKEY, new TextEncoder().encode(snap)));
@@ -222,15 +227,58 @@ const fr = d => d ? d.split('-').reverse().join('/') : '';
 const eur = v => v == null ? '—' : Number(v).toLocaleString('fr-FR') + ' €';
 const tel = s => esc(s).replace(/(\+33\s?|0)[1-9](?:[ .-]?\d{2}){4}/g, m => `<a href="tel:${m.replace(/[^\d+]/g, '')}">${m}</a>`);
 const hasGps = p => !!(p.a || p.g);
+const toMin = h => { const m = /^(\d{1,2})[:h](\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : null; };
+const fmt = m => m == null ? '' : String(Math.floor(((m % 1440) + 1440) % 1440 / 60)).padStart(2, '0') + ':' + String(((m % 60) + 60) % 60).padStart(2, '0');
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+function liveOf(di) { if (!S.lv) S.lv = {}; return S.lv[di] || null; }
+/* Recalcule les heures : trajets déduits du planning (heure d'arrivée − départ précédent), recalés
+   sur l'heure de départ réelle, l'heure de fin de chaque visite et l'heure actuelle. */
+function plan(di) {
+  const d = T.days[di], st = toMin(d.st);
+  const ok = st != null && d.s.every(p => toMin(p.t) != null);
+  if (!ok) return null;
+  const legs = []; let prevDep = st;
+  d.s.forEach(p => { const a = toMin(p.t); legs.push(Math.max(0, a - prevDep)); prevDep = a + (+p.du || 0); });
+  const endLeg = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
+  const L = liveOf(di), isToday = d.d === today(), now = nowMin();
+  const anyVis = d.s.some((p, i) => !p.pz && S.st[key(di, i)] && S.st[key(di, i)].v && S.st[key(di, i)].t);
+  const active = !!(L && L.dep != null) || anyVis;
+  let c = active && L && L.dep != null ? L.dep : st, firstOpen = true;
+  const eta = d.s.map((p, i) => {
+    let a = c + legs[i];
+    if (p.r && toMin(p.r) != null) a = Math.max(a, toMin(p.r));
+    const s = !p.pz && S.st[key(di, i)];
+    if (s && s.v && toMin(s.t) != null) { c = toMin(s.t); return { a, done: true }; }
+    if (active && isToday && firstOpen && !p.pz && a < now) a = now;
+    if (!p.pz) firstOpen = false;
+    c = a + (+p.du || 0);
+    return { a };
+  });
+  return { active, eta, end: endLeg == null ? null : c + endLeg, planEnd: toMin(d.et), st };
+}
+function deltaTag(m, ref) { if (m == null || ref == null) return ''; const x = m - ref; if (Math.abs(x) < 5) return ''; return `<span class="dl ${x > 0 ? 'late' : 'early'}">${x > 0 ? '+' : '−'}${Math.abs(x) >= 60 ? Math.floor(Math.abs(x) / 60) + 'h' + String(Math.abs(x) % 60).padStart(2, '0') : Math.abs(x) + ' min'}</span>`; }
+function closeAt(h, a) { /* repère une heure de fermeture dans les horaires (ex. 9h-12h / 14h-19h) */
+  if (!h || a == null) return ''; const r = [...String(h).matchAll(/(\d{1,2})[h:](\d{0,2})\s*[-–à]+\s*(\d{1,2})[h:](\d{0,2})/g)].map(m => [+m[1] * 60 + (+m[2] || 0), +m[3] * 60 + (+m[4] || 0)]);
+  if (!r.length) return ''; if (r.some(([o, f]) => a >= o && a + 15 <= f)) return '';
+  return '⚠ Arrivée prévue ' + fmt(a) + ' : vérifier les horaires';
+}
 function render() {
   $('title').textContent = '🚗 ' + T.n;
   $('days').innerHTML = T.days.map((d, i) => `<button class="${i === cur ? 'on' : ''}" data-day="${i}">J${i + 1} · ${wd(d.d)}</button>`).join('');
   const d = T.days[cur]; let vn = 0, nextSet = false;
   const sens = (T.f || []).filter(f => SENSITIVE.includes(f));
   let html = sens.length ? `<div class="sens">⚠ Données sensibles sur ce téléphone (${sens.map(f => FIELD_LBL[f]).join(', ')}). Effacez la tournée (⋯) après l'envoi du retour.</div>` : '';
-  html += `<div class="leg">🏁 Départ ${esc(d.sl)}${d.st ? ' · ' + esc(d.st) : ''}</div>`;
+  const P = plan(cur), L = liveOf(cur);
+  if (P) {
+    const depTxt = L && L.dep != null ? `Parti à <b>${fmt(L.dep)}</b>${deltaTag(L.dep, P.st)}` : `Départ prévu ${fmt(P.st)}`;
+    const endTxt = P.end != null ? `Retour estimé <b>${fmt(P.end)}</b>${P.active ? deltaTag(P.end, P.planEnd) : ''}` : '';
+    html += `<div class="live"><div class="row"><span>🏁 ${esc(d.sl)} · ${depTxt}</span><span>${endTxt}</span></div>
+      <div class="btns">${L && L.dep != null ? `<button class="btn" data-live="edit">✏ Heure de départ</button><button class="btn" data-live="reset">↺ Revenir au planning</button>` : `<button class="btn p" data-live="go">▶ Je pars maintenant</button><button class="btn" data-live="edit">✏ Autre heure</button>`}</div>
+      ${P.active ? '<div class="small" style="margin-top:6px">⏱ Heures recalculées en direct (départ réel, heure de fin de chaque visite, heure actuelle). Temps de trajet du planning ; trafic réel dans Maps / Waze.</div>' : '<div class="small" style="margin-top:6px">Appuyez sur « Je pars » pour recaler les heures. Sur chaque magasin, appuyez sur « Visité » <b>en repartant</b>.</div>'}</div>`;
+  } else html += `<div class="leg">🏁 Départ ${esc(d.sl)}${d.st ? ' · ' + esc(d.st) : ''}</div>`;
   d.s.forEach((p, i) => {
-    if (p.pz) { if (p.du) html += `<div class="pause">🍽️ Pause ${p.du} min${p.t ? ' · ' + esc(p.t) : ''}</div>`; return; }
+    const E = P && P.eta[i];
+    if (p.pz) { if (p.du) html += `<div class="pause">🍽️ Pause ${p.du} min${E ? ' · ' + fmt(E.a) + (P.active ? deltaTag(E.a, toMin(p.t)) : '') : (p.t ? ' · ' + esc(p.t) : '')}</div>`; return; }
     vn++; const s = stOf(cur, i); const isNext = !s.v && !nextSet; if (isNext) nextSet = true;
     const sub = [p.a ? esc(p.a) : '', p.h ? '🕘 ' + esc(p.h) : ''].filter(Boolean).join('<br>');
     const tags = (p.r ? `<span class="tag ${p.rs === 'ok' ? 'ok' : ''}">RDV ${esc(p.r)}</span>` : '') + (p.rs === 'a_prendre' ? '<span class="tag">RDV à prendre</span>' : '') + (p.rs === 'ok' && !p.r ? '<span class="tag ok">RDV OK</span>' : '');
@@ -243,23 +291,33 @@ function render() {
       p.cm ? `📝 ${esc(p.cm)}` : ''
     ].filter(Boolean).map(x => `<div>${x}</div>`).join('');
     html += `<div class="card ${s.v ? 'done' : ''} ${isNext ? 'next' : ''}">
-      <div class="top"><span class="num">${s.v ? '✓' : vn}</span><span class="nm">${esc(p.n)}</span><span class="t">${esc(p.t || '')}</span></div>
+      <div class="top"><span class="num">${s.v ? '✓' : vn}</span><span class="nm">${esc(p.n)}</span><span class="t">${E && !s.v ? fmt(E.a) + (P.active ? deltaTag(E.a, toMin(p.t)) : '') + (P.active && Math.abs(E.a - toMin(p.t)) >= 5 ? `<span class="plan">prévu ${esc(p.t)}</span>` : '') : esc(p.t || '')}</span></div>
+      ${E && !s.v && P.active ? (w => w ? `<div class="warnh">${w}</div>` : '')(closeAt(p.h, E.a)) : ''}
       ${sub ? `<div class="sub">${sub}</div>` : ''}
       ${tags ? `<div class="sub">${tags}</div>` : ''}
       ${infos ? `<div class="info">${infos}</div>` : ''}
       <div class="btns">${hasGps(p) ? `<a class="btn p" href="${gm(p)}" target="_blank" rel="noopener">Maps</a><a class="btn" href="${wz(p)}" target="_blank" rel="noopener">Waze</a>` : ''}
-        <button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité ' + esc(s.t) : 'Visité'}</button></div>
+        <button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité ' + esc(s.t) : 'Visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏</button>` : ''}</div>
       <textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea></div>`;
   });
   const xs = S.x.filter(x => x.di === cur);
   if (xs.length) html += '<div class="extra"><b>Visites imprévues</b></div>' + xs.map(x => `<div class="card done"><div class="top"><span class="num">✓</span><span class="nm">${esc(x.name)}</span><span class="t">${esc(x.t)}</span></div><textarea data-xn="${S.x.indexOf(x)}">${esc(x.n)}</textarea><div class="btns"><button class="btn" data-xdel="${S.x.indexOf(x)}">Retirer</button></div></div>`).join('');
-  html += `<div class="endc">🛏️ Arrivée ${esc(d.el)}${d.et ? ' · ' + esc(d.et) : ''}${(d.ea || d.eg) ? ` <a href="${gm({ a: d.ea, g: d.eg })}" target="_blank" rel="noopener">GPS</a>` : ''}</div>`;
+  html += `<div class="endc">🛏️ Arrivée ${esc(d.el)}${P && P.end != null ? ' · ' + fmt(P.end) + (P.active ? deltaTag(P.end, P.planEnd) : '') : (d.et ? ' · ' + esc(d.et) : '')}${(d.ea || d.eg) ? ` <a href="${gm({ a: d.ea, g: d.eg })}" target="_blank" rel="noopener">GPS</a>` : ''}</div>`;
   $('main').innerHTML = html;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.day != null) { cur = +b.dataset.day; render(); scrollTo(0, 0); }
   else if (b.dataset.vis != null) { const s = stOf(cur, +b.dataset.vis); s.v = !s.v; s.t = s.v ? nowHM() : ''; store(); render(); }
+  else if (b.dataset.live) {
+    if (!S.lv) S.lv = {};
+    const a = b.dataset.live;
+    if (a === 'go') { S.lv[cur] = { dep: nowMin() }; toast('Départ ' + fmt(nowMin()) + ' – heures recalculées'); }
+    else if (a === 'reset') { if (!confirm('Revenir aux heures du planning ? (les visites cochées restent cochées)')) return; delete S.lv[cur]; }
+    else if (a === 'edit') { const v = prompt('Heure de départ (HH:MM)', fmt((S.lv[cur] && S.lv[cur].dep) ?? nowMin())); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 08:45'); S.lv[cur] = { dep: m }; }
+    store(); render();
+  }
+  else if (b.dataset.vt != null) { const s = stOf(cur, +b.dataset.vt); const v = prompt('Heure de fin de visite (HH:MM)', s.t || nowHM()); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 10:45'); s.t = fmt(m); store(); render(); }
   else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
 });
 document.addEventListener('input', e => {
@@ -327,6 +385,7 @@ $('pasteClip').onclick = async () => {
   let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { return toast('Accès au presse-papiers refusé : collez manuellement (appui long dans la zone)'); }
   if (await loadFrom(t)) $('dlgLoad').close(); else $('loadTxt').value = t;
 };
+setInterval(() => { if (!T || document.hidden) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; const P = plan(cur); if (P && P.active) render(); }, 60000);
 boot();
 </script>
 </body>
