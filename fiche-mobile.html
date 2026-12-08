@@ -57,7 +57,11 @@ main{padding:12px}
 .ch .nm{flex:1;min-width:0}.ch .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15.5px}.ch .nm small{display:block;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch .tm{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}.ch .tm small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
 .ch .chev{color:var(--mu);font-size:13px;transition:transform .2s}.it.open .chev{transform:rotate(90deg)}
-.pzr{flex:1;display:flex;justify-content:space-between;font-size:13.5px;color:var(--warn);padding:7px 4px 12px}
+.pzw{flex:1}.pzr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:var(--warn);padding:7px 4px 12px;cursor:pointer}.pzr .chev{display:inline-block;margin-left:4px}.it.pz.open .pzr .chev{transform:rotate(90deg)}
+.pzb{display:flex;gap:6px;margin:0 0 8px}.pzb .btn{min-width:0;padding:9px 4px;font-size:13px}.pzb .btn:disabled{opacity:.4}
+.hx{display:flex;gap:8px;margin-top:8px}.hb2{flex:1;border:0;border-radius:12px;padding:10px 6px;font:inherit;font-size:13.5px;font-weight:600;background:#ffffff26;color:#fff}
+.rtinfo{font-size:12px;opacity:.9;margin-top:6px}.lnk2{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0}
+.rtk{font-size:11px;color:var(--b)}
 .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--bg);color:var(--mu);white-space:nowrap}
 .chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--wbg);color:var(--warn)}.chip.bad{background:var(--bbg);color:var(--bad)}
 .ch .chips{margin-top:4px}
@@ -323,28 +327,81 @@ const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMin
 function liveOf(di) { if (!S.lv) S.lv = {}; return S.lv[di] || null; }
 /* Recalcule les heures : trajets déduits du planning (heure d'arrivée − départ précédent), recalés
    sur l'heure de départ réelle, l'heure de fin de chaque visite et l'heure actuelle. */
+function lzOf(di) { if (!S.lz) S.lz = {}; return S.lz[di] || null; }
+function rtOf(di) { if (!S.rt) S.rt = {}; return S.rt[di] || null; }
+/* Ordre d'affichage : le déjeuner peut être déplacé (les visites gardent leur ordre et leurs notes) */
+function orderOf(di) {
+  const d = T.days[di], pz = d.s.findIndex(p => p.pz), Z = lzOf(di), ord = d.s.map((_, i) => i);
+  if (pz < 0 || !Z || Z.k == null) return ord;
+  const vis = ord.filter(i => !d.s[i].pz), rest = ord.filter(i => i !== pz), k = Math.max(0, Math.min(Z.k, vis.length));
+  const at = k >= vis.length ? rest.length : rest.indexOf(vis[k]);
+  rest.splice(at, 0, pz); return rest;
+}
+const visBefore = (di, ord, i) => ord.slice(0, ord.indexOf(i)).filter(j => !T.days[di].s[j].pz).length;
 function plan(di) {
   const d = T.days[di], st = toMin(d.st);
   const ok = st != null && d.s.every(p => toMin(p.t) != null);
   if (!ok) return null;
+  /* Temps de route de chaque étape d'après le planning (ordre d'origine, pauses exclues) */
   const legs = []; let prevDep = st;
-  d.s.forEach(p => { const a = toMin(p.t); legs.push(Math.max(0, a - prevDep)); prevDep = a + (+p.du || 0); });
-  const endLeg = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
-  const L = liveOf(di), isToday = d.d === today(), now = nowMin();
+  d.s.forEach((p, i) => { const a = toMin(p.t); legs[i] = p.pz ? 0 : Math.max(0, a - prevDep); prevDep = a + (+p.du || 0); });
+  const endLeg0 = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
+  const L = liveOf(di), Z = lzOf(di), R = rtOf(di), ord = orderOf(di), isToday = d.d === today(), now = nowMin();
   const anyVis = d.s.some((p, i) => !p.pz && S.st[key(di, i)] && S.st[key(di, i)].v && S.st[key(di, i)].t);
-  const active = !!(L && L.dep != null) || anyVis;
-  let c = active && L && L.dep != null ? L.dep : st, firstOpen = true;
-  const eta = d.s.map((p, i) => {
-    let a = c + legs[i];
-    if (p.r && toMin(p.r) != null) a = Math.max(a, toMin(p.r));
+  const live = !!(L && L.dep != null) || anyVis || !!R, active = live || !!Z;
+  let c = L && L.dep != null ? L.dep : st, firstOpen = true;
+  const eta = [], used = [];
+  ord.forEach(i => {
+    const p = d.s[i];
+    if (p.pz) { const du = Z && Z.du != null ? Z.du : (+p.du || 0); const a = Z && Z.at != null ? Math.max(c, Z.at) : c; eta[i] = { a, du }; c = a + du; return; }
     const s = !p.pz && S.st[key(di, i)];
-    if (s && s.v && toMin(s.t) != null) { c = toMin(s.t); return { a, done: true }; }
-    if (active && isToday && firstOpen && !p.pz && a < now) a = now;
-    if (!p.pz) firstOpen = false;
+    let leg = legs[i], a;
+    if (R && R.legs[i] != null && !(s && s.v)) leg = R.legs[i];
+    used[i] = { min: leg, rt: !!(R && R.legs[i] != null) };
+    a = R && R.first === i && !(s && s.v) ? Math.max(R.t, c) + leg : c + leg;
+    if (p.r && toMin(p.r) != null) a = Math.max(a, toMin(p.r));
+    if (s && s.v && toMin(s.t) != null) { c = toMin(s.t); eta[i] = { a, done: true }; return; }
+    if (live && isToday && firstOpen && a < now) a = now;
+    firstOpen = false;
     c = a + (+p.du || 0);
-    return { a };
+    eta[i] = { a };
   });
-  return { active, eta, end: endLeg == null ? null : c + endLeg, planEnd: toMin(d.et), st };
+  const endLeg = R && R.legs.end != null ? R.legs.end : endLeg0;
+  return { active, eta, used, ord, end: endLeg == null ? null : c + endLeg, planEnd: toMin(d.et), st };
+}
+/* 🔄 Trajets actualisés gratuitement (OpenStreetMap, sans trafic) depuis la position du téléphone */
+const RT_FACT = { opt: 1, prob: 1.1, pess: 1.35 };
+const gOf = p => p && (p.g || p.gr) || null;
+function getPos() { return new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res([p.coords.latitude, p.coords.longitude]), () => res(null), { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }); }); }
+async function refreshRoutes() {
+  const d = T.days[cur]; if (!plan(cur)) return toast('Heures du planning absentes : impossible de recalculer');
+  const ord = orderOf(cur), rem = ord.filter(i => !d.s[i].pz && !stOf(cur, i).v);
+  toast('📍 Position et trajets en cours…');
+  let pos = await getPos(), src = 'position actuelle';
+  if (!pos) { const lv = ord.filter(i => !d.s[i].pz && stOf(cur, i).v).pop(); pos = lv != null ? gOf(d.s[lv]) : null; src = 'dernier magasin visité'; }
+  if (!pos && !rem.length) return toast('Rien à recalculer');
+  if (!pos) { pos = d.sg || null; src = 'départ'; }
+  if (!pos) return toast('Position indisponible : autorisez la localisation pour cette page');
+  const pts = [{ g: pos, i: 'pos' }];
+  for (const i of rem) { const g = gOf(d.s[i]); if (!g) break; pts.push({ g, i }); }
+  if (pts.length === rem.length + 1 && (d.eg || d.egr)) pts.push({ g: d.eg || d.egr, i: 'end' });
+  if (pts.length < 2) return toast('Pas de coordonnées GPS pour la prochaine étape : sur le PC, cochez « adresses et GPS » puis renvoyez la fiche');
+  try {
+    const url = 'https://router.project-osrm.org/route/v1/driving/' + pts.map(p => (+p.g[1]).toFixed(5) + ',' + (+p.g[0]).toFixed(5)).join(';') + '?overview=false';
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+    const j = await r.json(); if (j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error(j.message || j.code || 'réponse vide');
+    const f = RT_FACT[T.bs] || 1.1, legs = {};
+    j.routes[0].legs.forEach((L, k) => { legs[pts[k + 1].i] = Math.max(1, Math.round(L.duration / 60 * f)); });
+    S.rt = S.rt || {}; S.rt[cur] = { t: nowMin(), legs, first: rem[0] != null && legs[rem[0]] != null ? rem[0] : null, src, n: pts.length - 1 };
+    store(); render();
+    toast(`🔄 Trajets actualisés depuis la ${src} (${pts.length - 1} trajet${pts.length > 2 ? 's' : ''}, sans trafic)`);
+  } catch (e) { toast('Calcul impossible (réseau ?) : ' + (e.name === 'AbortError' ? 'délai dépassé' : e.message)); }
+}
+function lunchNow() {
+  const d = T.days[cur], ord = orderOf(cur), next = ord.find(i => !d.s[i].pz && !stOf(cur, i).v);
+  const k = next == null ? d.s.filter(p => !p.pz).length : visBefore(cur, ord, next);
+  S.lz = S.lz || {}; S.lz[cur] = Object.assign({}, S.lz[cur] || {}, { k, at: nowMin() }); store(); render(); toast('🍽 Déjeuner maintenant : heures recalculées');
 }
 function deltaTag(m, ref) { if (m == null || ref == null) return ''; const x = m - ref; if (Math.abs(x) < 5) return ''; return `<span class="dl ${x > 0 ? 'late' : 'early'}">${x > 0 ? '+' : '−'}${Math.abs(x) >= 60 ? Math.floor(Math.abs(x) / 60) + 'h' + String(Math.abs(x) % 60).padStart(2, '0') : Math.abs(x) + ' min'}</span>`; }
 function closeAt(h, a) { /* repère une heure de fermeture dans les horaires (ex. 9h-12h / 14h-19h) */
@@ -396,6 +453,9 @@ function render() {
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
         <div class="qn">${QUICK.map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div></div>
       <button class="vis" data-vis="${nextI}">✓ Visité — je repars</button>
+      ${(() => { const R = rtOf(cur), pz = d.s.findIndex(x => x.pz), pzE = pz >= 0 && P ? P.eta[pz] : null, now = nowMin(), lunchSoon = pz >= 0 && isToday(d) && pzE && pzE.a > now - 5 && now >= 660 && now <= 870;
+        return `<div class="hx"><button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
+        ${R ? `<div class="rtinfo">🔄 Trajets actualisés à ${fmt(R.t)} depuis la ${esc(R.src)} · sans trafic <button class="lnk2" data-rt="off">annuler</button></div>` : ''}`; })()}
       ${nDone === 0 ? startStrip : ''}</section>`;
   } else if (stops.length) {
     html += `<section class="hero go"><div class="done-all"><b>🎉 Journée terminée</b>${nDone} visite${nDone > 1 ? 's' : ''} faite${nDone > 1 ? 's' : ''}. Pensez à envoyer le retour.</div>
@@ -404,11 +464,16 @@ function render() {
   /* ---- Étapes ---- */
   html += `<div class="sec-t"><span>Programme</span><span>${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div><div class="tl">`;
   let vn = 0, prevDep = P ? P.st : null;
-  d.s.forEach((p, i) => {
-    const E = P && P.eta[i], last = i === d.s.length - 1;
-    const legMin = E && prevDep != null && !p.pz ? Math.max(0, (toMin(p.t) ?? 0) - (prevDep ?? 0)) : null;
+  const ORD = P ? P.ord : orderOf(cur), Z = lzOf(cur);
+  ORD.forEach((i, oi) => {
+    const p = d.s[i], E = P && P.eta[i], last = oi === ORD.length - 1;
+    const U = P && P.used[i], legMin = U ? U.min : (E && prevDep != null && !p.pz ? Math.max(0, (toMin(p.t) ?? 0) - (prevDep ?? 0)) : null);
     if (p.pz) {
-      if (p.du) html += `<div class="it pz ${last ? 'last' : ''}"><div class="rail"><span class="dot">🍽</span></div><div class="pzr"><span>Pause déjeuner · ${p.du} min</span><span>${E ? fmt(E.a) + (P.active ? deltaTag(E.a, toMin(p.t)) : '') : esc(p.t || '')}</span></div></div>`;
+      if (!p.du && !Z) return;
+      const du = E && E.du != null ? E.du : +p.du || 0, op = OPEN.has(cur + '_pz' + i), k = visBefore(cur, ORD, i), nv = d.s.filter(x => !x.pz).length;
+      html += `<div class="it pz ${last ? 'last' : ''} ${op ? 'open' : ''}"><div class="rail"><span class="dot">🍽</span></div><div class="pzw"><div class="pzr" data-tog="pz${i}"><span>Pause déjeuner · ${du} min${Z ? ' <span class="chip w">modifiée</span>' : ''}</span><span>${E ? fmt(E.a) + (P.active && toMin(p.t) != null ? deltaTag(E.a, toMin(p.t)) : '') : esc(p.t || '')} <span class="chev">›</span></span></div>
+        ${op ? `<div class="pzb"><button class="btn" data-pzm="up" ${k <= 0 ? 'disabled' : ''}>⬆ Plus tôt</button><button class="btn" data-pzm="down" ${k >= nv ? 'disabled' : ''}>⬇ Plus tard</button><button class="btn p" data-pzm="now">🍽 Maintenant</button></div>
+        <div class="pzb"><button class="btn" data-pzm="m15">− 15 min</button><button class="btn" data-pzm="p15">+ 15 min</button><button class="btn" data-pzm="reset" ${Z ? '' : 'disabled'}>↺ Comme prévu</button></div>` : ''}</div></div>`;
       prevDep = toMin(p.t) != null ? toMin(p.t) + (+p.du || 0) : prevDep; return;
     }
     vn++; const s = stOf(cur, i), open = OPEN.has(cur + '_' + i), isNext = i === nextI;
@@ -419,7 +484,7 @@ function render() {
       p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null),
       p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}`] : null, p.cm ? ['📝', esc(p.cm)] : null
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
-    html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min</div>` : ''}<div class="it ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
+    html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
       <div class="rail"><span class="dot">${s.v ? '✓' : vn}</span></div>
       <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
       ${open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
@@ -479,6 +544,16 @@ document.addEventListener('click', e => {
     else if (a === 'reset') { if (!confirm('Revenir aux heures du planning ? (les visites cochées restent cochées)')) return; delete S.lv[cur]; }
     else if (a === 'edit') { const v = prompt('Heure de départ (HH:MM)', fmt((S.lv[cur] && S.lv[cur].dep) ?? nowMin())); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 08:45'); S.lv[cur] = { dep: m }; }
     store(); render();
+  }
+  else if (b.dataset.rt) { if (b.dataset.rt === 'go') refreshRoutes(); else { if (S.rt) delete S.rt[cur]; store(); render(); toast('Trajets du planning rétablis'); } }
+  else if (b.dataset.pzm) {
+    const a = b.dataset.pzm, d = T.days[cur], ord = orderOf(cur), pz = d.s.findIndex(x => x.pz); if (pz < 0) return;
+    if (a === 'now') return lunchNow();
+    S.lz = S.lz || {}; const Z = Object.assign({}, S.lz[cur] || {}), k = Z.k != null ? Z.k : visBefore(cur, ord, pz), nv = d.s.filter(x => !x.pz).length;
+    if (a === 'reset') { delete S.lz[cur]; store(); render(); toast('Déjeuner remis comme prévu'); return; }
+    if (a === 'up') { Z.k = Math.max(0, k - 1); delete Z.at; } else if (a === 'down') { Z.k = Math.min(nv, k + 1); delete Z.at; }
+    else { const du = Z.du != null ? Z.du : (+d.s[pz].du || 60); Z.du = Math.max(0, du + (a === 'p15' ? 15 : -15)); if (Z.k == null) Z.k = k; }
+    S.lz[cur] = Z; store(); render();
   }
   else if (b.dataset.vt != null) { const s = stOf(cur, +b.dataset.vt); const v = prompt('Heure de fin de visite (HH:MM)', s.t || nowHM()); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 10:45'); s.t = fmt(m); store(); render(); }
   else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
