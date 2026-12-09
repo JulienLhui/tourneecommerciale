@@ -32,7 +32,8 @@ main{padding:12px}
 .hero .eta{text-align:right;font-weight:800;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}.hero .eta small{display:block;font-size:11px;font-weight:500;opacity:.85;margin-top:3px}
 .hero .ad{font-size:13px;opacity:.9;margin-top:4px}
 .hero .chips{margin-top:8px}.hero .chip{background:#ffffff26;color:#fff}.hero .chip.w{background:#ffd43b;color:#5c3c00}
-.hero .acts{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;margin-top:12px}.hero .acts.tel{grid-template-columns:1.6fr 1fr 1fr .8fr}
+.hero .acts{display:grid;grid-template-columns:2.4fr 1fr 1fr;gap:8px;margin-top:12px}.hero .acts.tel{grid-template-columns:2.2fr 1fr 1fr 1fr}
+img.svc{width:26px;height:26px;border-radius:6px;display:block;background:#fff}.btns.nav .btn.ic{flex:0 0 58px;display:flex;align-items:center;justify-content:center;padding:8px}
 .hero .hb{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:12px;padding:12px 6px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;background:#ffffff26;color:#fff}
 .hero .hb.pri{background:#fff;color:var(--b);white-space:nowrap;font-size:13.5px}
 .hero .vis{width:100%;margin-top:8px;border:2px solid #ffffffb3;background:transparent;color:#fff;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:15px}
@@ -109,6 +110,10 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 .hnote .qn button{background:#ffffff26;color:#fff;border-color:#ffffff40}
 .hnote .hl{font-size:12px;font-weight:700;opacity:.9;margin:0 2px 6px;display:flex;justify-content:space-between}
 .na{display:flex;gap:6px;margin-top:8px}.na input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--ln,#d5dbe3);border-radius:10px;background:var(--card,#fff);color:inherit}.na input[type=date]{flex:0 0 140px}
+.frise{margin:10px 16px 2px}.frise .fb{position:relative;height:12px;border-radius:6px;background:var(--ln,#e3e8ef);overflow:hidden}.frise .fb i{position:absolute;top:0;bottom:0}
+.frise .dr{background:repeating-linear-gradient(135deg,#9aa5b1 0 3px,#c4ccd6 3px 6px)}.frise .wt{background:#e9edf2}.frise .vi{background:#0b5cad}.frise .ok{background:#2f9e44}.frise .pz{background:#f2b705}
+.frise .fb b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#e03131}.frise .fh{position:relative;height:14px;font-size:10px;opacity:.6}.frise .fh i{position:absolute;transform:translateX(-50%);font-style:normal}
+[data-theme=dark] .frise .wt{background:#2a3140}
 </style>
 </head>
 <body>
@@ -187,7 +192,12 @@ async function writeEnc(snap) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, SKEY, new TextEncoder().encode(snap)));
   localStorage.setItem(LSK2, JSON.stringify({ v: 1, s: b64uEnc(SSALT), i: b64uEnc(iv), c: b64uEnc(ct) }));
 }
+let storeT = 0;
+function storeSoon() { clearTimeout(storeT); storeT = setTimeout(store, 600); }
+addEventListener('pagehide', () => { if (storeT) { clearTimeout(storeT); store(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && storeT) { clearTimeout(storeT); store(); } });
 function store() {
+  storeT = 0;
   if (!SKEY || !T) return;
   ALL[T.id] = { T, S }; ALL._last = T.id;
   const snap = JSON.stringify(ALL);
@@ -214,6 +224,7 @@ async function unlock(pin, code) {
   T = null; S = null;
   if (incoming) { const msg = adopt(incoming, ALL[incoming.id]); setTimeout(() => toast(msg), 300); }
   else if (ALL._last && ALL[ALL._last]) { T = ALL[ALL._last].T; S = migrateS(ALL[ALL._last].S, T); }
+  const cleaned = T ? cleanOld() : 0; if (cleaned) setTimeout(() => toast(`${cleaned} ancienne${cleaned > 1 ? 's' : ''} tournée${cleaned > 1 ? 's' : ''} (déjà envoyée${cleaned > 1 ? 's' : ''}, + de 30 jours) effacée${cleaned > 1 ? 's' : ''} du téléphone`), 3500);
   if (T) store(); else if (leg) wChain = wChain.then(() => writeEnc(JSON.stringify(ALL)));
   if (!T) { showEmpty(); return; }
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
@@ -334,6 +345,16 @@ function tourDiff(oldT, newT, S0) {
 }
 const genTxt = g => { const m = String(g || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${m[3]}/${m[2]} ${m[4]}:${m[5]}` : ''; };
 /* Adopte une tournée reçue en gardant les notes déjà saisies. Retourne le message à afficher, ou null si refusée. */
+function cleanOld() {
+  const lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), keepT = T, keepS = S; let n = 0;
+  for (const id of Object.keys(ALL)) {
+    if (id === '_last' || (keepT && id === keepT.id)) continue; const o = ALL[id]; if (!o || !o.T || !o.S) continue;
+    const lastD = o.T.days.map(d => d.d).sort().pop() || ''; if (!lastD || lastD >= lim) continue;
+    T = o.T; S = migrateS(o.S, o.T); let left = 1; try { left = unsent().length; } catch (e) { }
+    if (!left) { delete ALL[id]; n++; }
+  }
+  T = keepT; S = keepS; return n;
+}
 function adopt(inc, prev) {
   const oldT = prev ? prev.T : null, S0 = migrateS(prev ? prev.S : { st: {}, x: [] }, oldT);
   if (oldT && inc.gen && oldT.gen && inc.gen < oldT.gen && !confirm(`Ce lien est plus ancien (PC du ${genTxt(inc.gen)}) que la tournée déjà sur ce téléphone (PC du ${genTxt(oldT.gen)}).\n\nLe charger quand même ? Vos notes sont gardées dans les deux cas.`)) { T = oldT; S = S0; return 'Version plus récente conservée'; }
@@ -363,8 +384,10 @@ async function shareNav(p, label) {
     try { await navigator.clipboard.writeText(u); toast('Partage indisponible : lien copié'); } catch (e) { toast('Partage indisponible sur ce navigateur'); }
   }
 }
+/* Icône officielle du service (favicon chargé depuis son site) ; le nom s'affiche si elle ne charge pas (hors ligne) */
+const ico = (dom, name) => `<img class="svc" src="https://www.google.com/s2/favicons?domain=${dom}&sz=64" alt="${name}" title="${name}" onerror="this.replaceWith(document.createTextNode('${name}'))">`;
 function navBtns(p, i) {
-  return `<div class="btns nav"><button class="btn p wc" data-nav="${i}">🚗 Waze + Coyote</button><a class="btn" href="${wz(p)}" target="_blank" rel="noopener">Waze</a><a class="btn" href="${gm(p)}" target="_blank" rel="noopener">Maps</a></div>`;
+  return `<div class="btns nav"><button class="btn p wc" data-nav="${i}">🚗 Waze + Coyote</button><a class="btn ic" href="${wz(p)}" target="_blank" rel="noopener" aria-label="Waze">${ico('waze.com', 'Waze')}</a><a class="btn ic" href="${gm(p)}" target="_blank" rel="noopener" aria-label="Google Maps">${ico('maps.google.com', 'Maps')}</a></div>`;
 }
 function wd(d) { return new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); }
 const fr = d => d ? d.split('-').reverse().join('/') : '';
@@ -419,7 +442,7 @@ function plan(di) {
           if (!drv && c < LF && c + lg > LF) { a = LF; drv = LF - c; }
         }
       }
-      eta[i] = { a, du, w: drv ? (a - c > drv ? 'site' : 'route') : '' }; c = a + du - drv; return;
+      eta[i] = { a, du, drv, w: drv ? (a - c > drv ? 'site' : 'route') : '' }; c = a + du - drv; return;
     }
     const s = !p.pz && S.st[key(di, i)];
     let leg = legs[i], a;
@@ -493,7 +516,7 @@ function smsLink(i) {
 }
 function heroNav(p, i) {
   const ph = phoneOf(p.c);
-  return `<div class="acts ${ph ? 'tel' : ''}"><button class="hb pri" data-nav="${i}">🚗 Waze + Coyote</button><a class="hb" href="${wz(p)}" target="_blank" rel="noopener">Waze</a><a class="hb" href="${gm(p)}" target="_blank" rel="noopener">Maps</a>${ph ? `<a class="hb" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div>${ph ? `<div class="hx"><button class="hb2" data-sms="${i}">✉️ Prévenir de mon heure d'arrivée</button></div>` : ''}`;
+  return `<div class="acts ${ph ? 'tel' : ''}"><button class="hb pri" data-nav="${i}">🚗 Waze + Coyote</button><a class="hb" href="${wz(p)}" target="_blank" rel="noopener" aria-label="Waze">${ico('waze.com', 'Waze')}</a><a class="hb" href="${gm(p)}" target="_blank" rel="noopener" aria-label="Google Maps">${ico('maps.google.com', 'Maps')}</a>${ph ? `<a class="hb" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div>${ph ? `<div class="hx"><button class="hb2" data-sms="${i}">✉️ Prévenir de mon heure d'arrivée</button></div>` : ''}`;
 }
 function chipsOf(p, s, E, P) {
   const c = [];
@@ -506,7 +529,34 @@ function chipsOf(p, s, E, P) {
   if (s.na || s.nd) c.push(`<span class="chip ok">➡ ${s.nd ? 'relance ' + s.nd.slice(8, 10) + '/' + s.nd.slice(5, 7) : 'action'}</span>`);
   return c.join('');
 }
+/* Frise : route, attente, visites, déjeuner, et l'heure actuelle (aujourd'hui) */
+function frise(P) {
+  if (!P) return '';
+  const d = T.days[cur], segs = [], add = (a, b, k, tip) => { if (b - a >= 1) segs.push([a, b, k, tip]); };
+  let t = P.st, carry = 0;
+  P.ord.forEach(i => {
+    const p = d.s[i], E = P.eta[i]; if (!E) return;
+    if (p.pz) { const dv = Math.min(E.drv || 0, Math.max(0, E.a - t)); add(t, t + dv, 'dr', 'Route'); add(t + dv, E.a, 'wt', 'Attente'); add(E.a, E.a + E.du, 'pz', 'Déjeuner ' + fmt(E.a)); t = E.a + E.du; carry = E.drv || 0; return; }
+    const st = S.st[key(cur, i)] || {}, du = +(p.du ?? p.vd) || 0;
+    if (E.done && toMin(st.t) != null) { const e = toMin(st.t); add(Math.max(t, e - du), e, 'ok', p.n + ' ✓'); t = e; carry = 0; return; }
+    const lg = Math.max(0, (P.used[i] ? P.used[i].min : 0) - carry); carry = 0;
+    add(t, Math.min(E.a, t + lg), 'dr', 'Route vers ' + p.n); add(t + lg, E.a, 'wt', 'Attente ' + p.n); add(E.a, E.a + du, 'vi', p.n + ' ' + fmt(E.a)); t = Math.max(t, E.a + du);
+  });
+  if (P.end != null) add(t, P.end, 'dr', 'Retour');
+  const t0 = Math.floor(P.st / 60) * 60, t1 = Math.max(t0 + 120, Math.ceil(((P.end ?? t) + 1) / 60) * 60), W = t1 - t0, pc = m => ((m - t0) / W * 100).toFixed(2) + '%';
+  const now = nowMin(), hrs = []; for (let h = t0; h <= t1; h += W > 600 ? 120 : 60) hrs.push(`<i style="left:${pc(h)}">${h / 60}h</i>`);
+  return `<div class="frise" aria-hidden="true"><div class="fb">${segs.map(([a, b, k, tip]) => `<i class="${k}" style="left:${pc(a)};width:${((b - a) / W * 100).toFixed(2)}%" title="${esc(tip)}"></i>`).join('')}${isToday(d) && now > t0 && now < t1 ? `<b style="left:${pc(now)}"></b>` : ''}</div><div class="fh">${hrs.join('')}</div></div>`;
+}
+/* Redessine sans faire sauter la page : position de défilement et champ en cours gardés */
+function softRender() {
+  const y = scrollY, a = document.activeElement, sel = a && a.dataset ? Object.entries(a.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${v}"]`).join('') : '', pos = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+  render(); scrollTo(0, y);
+  if (sel) { const b = document.querySelector(sel); if (b) { b.focus({ preventScroll: true }); if (pos) try { b.setSelectionRange(...pos); } catch (e) { } } }
+}
+let lastSig = '';
+const planSig = () => { const P = plan(cur); return P ? P.ord.map(i => P.eta[i] ? Math.round(P.eta[i].a) : '').join(',') + '|' + P.end + '|' + Math.floor(nowMin() / 5) : ''; };
 function render() {
+  lastSig = T ? planSig() : '';
   const d = T.days[cur], P = plan(cur), L = liveOf(cur);
   $('title').textContent = T.n;
   $('days').innerHTML = T.days.map((x, i) => `<button class="${i === cur ? 'on' : ''} ${x.d === today() ? 'td' : ''}" data-day="${i}">J${i + 1} · ${wd(x.d)}</button>`).join('');
@@ -516,7 +566,7 @@ function render() {
   $('hstat').innerHTML = `<b>${nDone}/${stops.length}</b> visites${endTxt ? ` · fin <b>${esc(endTxt)}</b>` : ''}${sens.length ? ` <button class="sensi" id="sensi">⚠ sensible</button>` : ''}`;
   $('prog').hidden = false; $('prog').firstChild.style.width = (stops.length ? nDone / stops.length * 100 : 0) + '%';
   const nextI = (stops.find(x => !stOf(cur, x.i).v) || {}).i;
-  let html = '';
+  let html = frise(P);
   /* ---- Prochaine étape ---- */
   const started = !!(L && L.dep != null);
   const startStrip = P ? `<div class="start"><span>🏁 ${esc(d.sl || 'Départ')} · ${started ? `parti à <b>${fmt(L.dep)}</b>${deltaTag(L.dep, P.st)}` : `départ prévu <b>${fmt(P.st)}</b>`}</span><span class="grow"></span>${started ? `<button class="sec" data-live="edit">✏</button><button class="sec" data-live="reset">↺</button>` : `<button data-live="go">▶ Je pars</button><button class="sec" data-live="edit">✏</button>`}</div>` : '';
@@ -651,10 +701,10 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; store(); const hl = t.closest('.hnote'); if (hl) hl.querySelector('.hl span:last-child').textContent = t.value.trim() ? '✓ enregistrées' : ''; const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
-  if (t.dataset.na != null || t.dataset.nd != null) { const s = stOf(cur, +(t.dataset.na ?? t.dataset.nd)); if (t.dataset.na != null) s.na = t.value; else s.nd = t.value; store(); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
-  if (t.dataset.xn != null) { S.x[+t.dataset.xn].n = t.value; store(); }
-  if (t.dataset.on != null && S.st[t.dataset.on]) { S.st[t.dataset.on].n = t.value; store(); }
+  if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; storeSoon(); const hl = t.closest('.hnote'); if (hl) hl.querySelector('.hl span:last-child').textContent = t.value.trim() ? '✓ enregistrées' : ''; const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
+  if (t.dataset.na != null || t.dataset.nd != null) { const s = stOf(cur, +(t.dataset.na ?? t.dataset.nd)); if (t.dataset.na != null) s.na = t.value; else s.nd = t.value; storeSoon(); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
+  if (t.dataset.xn != null) { S.x[+t.dataset.xn].n = t.value; storeSoon(); }
+  if (t.dataset.on != null && S.st[t.dataset.on]) { S.st[t.dataset.on].n = t.value; storeSoon(); }
 });
 /* Empreinte du contenu d'une ligne : le PC reconnaît ce qu'il a déjà importé, le téléphone ce qui a déjà été envoyé */
 function hsh(x) { let h = 0x811c9dc5; for (const c of String(x)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
@@ -754,7 +804,7 @@ $('pasteClip').onclick = async () => {
   let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { return toast('Accès au presse-papiers refusé : collez manuellement (appui long dans la zone)'); }
   if (await loadFrom(t)) $('dlgLoad').close(); else $('loadTxt').value = t;
 };
-setInterval(() => { if (!T || document.hidden) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; const P = plan(cur); if (P && P.active) render(); }, 60000);
+setInterval(() => { if (!T || document.hidden) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; if (planSig() !== lastSig) softRender(); }, 60000);
 /* Application installable (PWA) : uniquement quand la page est servie en https (GitHub Pages) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 boot();
