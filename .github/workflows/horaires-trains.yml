@@ -1,0 +1,42 @@
+name: Horaires trains SNCF
+
+# Chaque mercredi matin (la SNCF publie le fichier GTFS le mardi soir),
+# à la main depuis l'onglet Actions, ou quand le script change.
+on:
+  schedule:
+    - cron: '23 4 * * 3'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/build_trains.py
+      - .github/workflows/horaires-trains.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: horaires-trains
+  cancel-in-progress: true
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger les horaires théoriques SNCF (GTFS)
+        run: |
+          mkdir -p /tmp/gtfs
+          curl -fsSL --retry 3 -o /tmp/gtfs/g.zip https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip
+          unzip -q -o /tmp/gtfs/g.zip -d /tmp/gtfs/x
+      - name: Extraire les trains directs gare <-> Paris
+        run: python3 tools/build_trains.py /tmp/gtfs/x trains
+      - name: Publier si quelque chose a changé
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add -A trains
+          if git diff --cached --quiet; then echo "Aucun changement"; exit 0; fi
+          git commit -m "Horaires trains SNCF du $(date +%F)"
+          git push
