@@ -110,7 +110,11 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 .hnote textarea{margin:0;min-height:58px;background:#ffffffeb;color:#1d2433;border:0}
 .hnote .qn button{background:#ffffff26;color:#fff;border-color:#ffffff40}
 .hnote .hl{font-size:12px;font-weight:700;opacity:.9;margin:0 2px 6px;display:flex;justify-content:space-between}
-.na{display:flex;gap:6px;margin-top:8px}.na input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--ln,#d5dbe3);border-radius:10px;background:var(--card,#fff);color:inherit}.na input[type=date]{flex:0 0 140px}
+.na{display:flex;gap:6px;margin-top:8px}.na input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--ln,#d5dbe3);border-radius:10px;background:var(--card,#fff);color:inherit}
+.hero .na input{background:#fff;color:#1b2430;border-color:transparent}[data-theme=dark] .hero .na input{background:#1b2230;color:#e8edf4}
+.ndb{flex:0 0 auto;border:0;border-radius:10px;padding:0 10px;font:inherit;font-size:13px;font-weight:600;background:#e7f0fb;color:#0b5cad}.ndb.def{background:#eef1f5;color:#5b6675}
+.ndo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ndo button{border:0;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;background:#e7f0fb;color:#0b5cad}.ndo .ndx{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.ndo .ndx.on{position:static;opacity:1;width:auto;height:auto;pointer-events:auto;font:inherit;padding:5px;border-radius:8px;border:1px solid #c9d3df}
+[data-theme=dark] .ndb,[data-theme=dark] .ndo button{background:#20324a;color:#9cc4f2}[data-theme=dark] .ndb.def{background:#262c36;color:#a9b3c1}
 .frise{margin:10px 16px 2px}.frise .fb{position:relative;height:12px;border-radius:6px;background:var(--ln,#e3e8ef);overflow:hidden}.frise .fb i{position:absolute;top:0;bottom:0}
 .frise .dr{background:repeating-linear-gradient(135deg,#9aa5b1 0 3px,#c4ccd6 3px 6px)}.frise .wt{background:#e9edf2}.frise .vi{background:#0b5cad}.frise .ok{background:#2f9e44}.frise .pz{background:#f2b705}
 .frise .fb b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#e03131}.frise .fh{position:relative;height:14px;font-size:10px;opacity:.6}.frise .fh i{position:absolute;transform:translateX(-50%);font-style:normal}
@@ -135,7 +139,9 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="closeSend">Fermer</button></div>
 </dialog>
 <dialog id="dlgMore"><h3>Options</h3>
-  <div class="btns"><button class="btn p" id="openLoad">📋 Charger une nouvelle tournée</button></div>
+  <div class="btns"><button class="btn p" id="updClip">🔄 Mettre à jour la tournée</button></div>
+  <p class="small">Copiez le nouveau lien (sur le PC : « 📱 Fiche mobile » › « 📋 Copier le lien », puis envoyez-le-vous par Teams ou Outlook), puis appuyez ici. Ou scannez simplement le nouveau QR code. Vos notes et coches sont gardées : inutile d'effacer la tournée.</p>
+  <div class="btns"><button class="btn" id="openLoad">📋 Coller une autre tournée</button></div>
   <div class="btns"><button class="btn" id="icsBtn">📅 Ajouter les RDV à l'agenda</button></div>
   <label>Thème</label><div class="seg3" id="themeSeg"><button data-th="auto">Auto</button><button data-th="light">☀️ Clair</button><button data-th="dark">🌙 Sombre</button></div>
   <p class="small" id="fieldsInfo"></p>
@@ -503,8 +509,18 @@ function closeAt(h, a) { /* repère une heure de fermeture dans les horaires (ex
 const OPEN = new Set();
 const QUICK = ['✅ Commande passée', '📅 À rappeler', '🙅 Responsable absent', '🎯 Présentation gamme', '📦 Réassort à faire', '🏷️ PLV / implantation', '💬 Devis demandé'];
 /* Prochaine action + date de relance : partent dans le retour (note du compte, donc « Note tournée » dans Excel) */
-const naBlock = i => { const s = stOf(cur, i); return `<div class="na"><input data-na="${i}" value="${esc(s.na || '')}" placeholder="➡ Prochaine action (ex. envoyer le devis)"><input type="date" data-nd="${i}" value="${esc(s.nd || '')}" aria-label="Date de relance"></div>`; };
-const naTxt = s => (s.na || s.nd) ? `➡ Prochaine action : ${s.na || '(à préciser)'}${s.nd ? ' — relance le ' + s.nd.split('-').reverse().join('/') : ''}` : '';
+/* Date de relance : par défaut le lundi qui suit la tournée ; choix rapide « Ce soir · J1 PT · J2 PT · Autre » (PT = post-tournée, jours ouvrés) */
+const isoOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const tourEnd = () => T.days.map(d => d.d).sort().pop();
+const nextMon = iso => { const d = new Date(iso + 'T12:00'); do d.setDate(d.getDate() + 1); while (d.getDay() !== 1); return isoOf(d); };
+const addWD = (iso, n) => { const d = new Date(iso + 'T12:00'); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return isoOf(d); };
+const ndOf = s => s.nd || nextMon(tourEnd());
+const ndShort = iso => new Date(iso + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'numeric' }).replace('.', '');
+let NDOPEN = null;
+const naBlock = i => { const s = stOf(cur, i), op = NDOPEN === cur + '_' + i;
+  return `<div class="na"><input data-na="${i}" value="${esc(s.na || '')}" placeholder="➡ Prochaine action"><button type="button" class="ndb ${s.nd ? '' : 'def'}" data-ndm="${i}" title="Date de relance${s.nd ? '' : ' (par défaut : le lundi après la tournée)'}">📅 ${ndShort(ndOf(s))}</button></div>`
+    + (op ? `<div class="ndo"><button data-ndv="${i}" data-v="0">Ce soir</button><button data-ndv="${i}" data-v="1">J1 PT</button><button data-ndv="${i}" data-v="2">J2 PT</button><button data-ndv="${i}" data-v="x">Autre…</button><input type="date" data-nd="${i}" value="${esc(ndOf(s))}" class="ndx" aria-label="Autre date"></div>` : ''); };
+const naTxt = s => { const nd = s.nd || (s.na ? ndOf(s) : ''); return (s.na || s.nd) ? `➡ Prochaine action : ${s.na || '(à préciser)'}${nd ? ' — relance le ' + nd.split('-').reverse().join('/') : ''}` : ''; };
 const phoneOf = c => { const m = String(c || '').match(/(\+33\s?|0)[1-9](?:[ .-]?\d{2}){4}/); return m ? m[0].replace(/[^\d+]/g, '') : ''; };
 /* SMS déjà rempli avec l'heure d'arrivée recalculée (arrondie aux 5 min supérieures) */
 function smsLink(i) {
@@ -527,7 +543,7 @@ function chipsOf(p, s, E, P) {
   if (E && !s.v && P && P.active) { const w = closeAt(p.h, E.a); if (w) c.push('<span class="chip w">⚠ horaires</span>'); }
   if (p.fq && !s.v && (p.fq[0] == null || p.fq[0] >= p.fq[1])) c.push(`<span class="chip w">🔁 ${p.fq[0] == null ? 'jamais vu' : 'retard ' + (p.fq[0] - p.fq[1]) + ' j'}</span>`);
   if (s.n && s.n.trim()) c.push('<span class="chip ok">📝 note</span>');
-  if (s.na || s.nd) c.push(`<span class="chip ok">➡ ${s.nd ? 'relance ' + s.nd.slice(8, 10) + '/' + s.nd.slice(5, 7) : 'action'}</span>`);
+  if (s.na || s.nd) { const nd = ndOf(s); c.push(`<span class="chip ok">➡ relance ${nd.slice(8, 10)}/${nd.slice(5, 7)}</span>`); }
   return c.join('');
 }
 /* Frise : route, attente, visites, déjeuner, et l'heure actuelle (aujourd'hui) */
@@ -697,13 +713,19 @@ document.addEventListener('click', e => {
   }
   else if (b.dataset.vt != null) { const s = stOf(cur, +b.dataset.vt); const v = prompt('Heure de fin de visite (HH:MM)', s.t || nowHM()); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 10:45'); s.t = fmt(m); store(); render(); }
   else if (b.dataset.odel != null) { if (confirm('Supprimer cette note d\'une étape retirée ? Elle ne sera pas envoyée.')) { delete S.st[b.dataset.odel]; store(); render(); } }
+  else if (b.dataset.ndm != null) { const k = cur + '_' + b.dataset.ndm; NDOPEN = NDOPEN === k ? null : k; softRender(); }
+  else if (b.dataset.ndv != null) {
+    const i = +b.dataset.ndv, s = stOf(cur, i), v = b.dataset.v;
+    if (v === 'x') { const x = document.querySelector(`.ndo input[data-nd="${i}"]`); x.classList.add('on'); try { x.showPicker(); } catch (e) { x.focus(); } return; }
+    s.nd = v === '0' ? isoOf(new Date()) : addWD(tourEnd(), +v); NDOPEN = null; store(); softRender(); toast('Relance le ' + ndShort(s.nd));
+  }
   else if (b.dataset.sms != null) { const u = smsLink(+b.dataset.sms); if (!u) return toast('Heure ou numéro de téléphone inconnus'); location.href = u; }
   else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; storeSoon(); const hl = t.closest('.hnote'); if (hl) hl.querySelector('.hl span:last-child').textContent = t.value.trim() ? '✓ enregistrées' : ''; const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
-  if (t.dataset.na != null || t.dataset.nd != null) { const s = stOf(cur, +(t.dataset.na ?? t.dataset.nd)); if (t.dataset.na != null) s.na = t.value; else s.nd = t.value; storeSoon(); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
+  if (t.dataset.na != null || t.dataset.nd != null) { const s = stOf(cur, +(t.dataset.na ?? t.dataset.nd)); if (t.dataset.na != null) s.na = t.value; else { s.nd = t.value; NDOPEN = null; store(); softRender(); return; } storeSoon(); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
   if (t.dataset.xn != null) { S.x[+t.dataset.xn].n = t.value; storeSoon(); }
   if (t.dataset.on != null && S.st[t.dataset.on]) { S.st[t.dataset.on].n = t.value; storeSoon(); }
 });
@@ -799,6 +821,11 @@ async function loadFrom(txt) {
 }
 function openLoad() { $('loadTxt').value = ''; try { $('dlgMore').close(); } catch (e) { } $('dlgLoad').showModal(); }
 $('openLoad').onclick = openLoad;
+$('updClip').onclick = async () => {
+  let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { }
+  if (t && extractCode(t)) { if (await loadFrom(t)) { try { $('dlgMore').close(); } catch (e) { } return; } }
+  toast(t ? 'Le presse-papiers ne contient pas de lien de tournée : collez-le ci-dessous' : 'Collez le nouveau lien ci-dessous'); openLoad();
+};
 $('loadCancel').onclick = () => $('dlgLoad').close();
 $('loadOk').onclick = async () => { if (await loadFrom($('loadTxt').value)) $('dlgLoad').close(); };
 $('pasteClip').onclick = async () => {
