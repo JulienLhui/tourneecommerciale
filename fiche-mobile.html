@@ -120,7 +120,9 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 </div>
 <dialog id="dlgAcc"><div id="accBody"></div><div class="btns"><button class="btn" id="closeAcc">Fermer</button></div></dialog>
 <dialog id="dlgSend"><h3>Envoyer le retour</h3>
-  <p class="small">Le retour contient uniquement les visites cochées et vos notes. Collez-le ensuite dans l'appli PC (bouton « 📥 Retour terrain »).</p>
+  <p class="small">Le retour contient les visites cochées et vos notes. Collez-le ensuite dans l'appli PC (bouton « 📥 Retour terrain »). Renvoyer tout est sans risque : le PC ignore ce qu'il a déjà importé.</p>
+  <p class="small" id="sendInfo"></p>
+  <label class="chk2" style="margin:6px 0 10px"><input type="checkbox" id="onlyNew"> Seulement ce qui n'a pas encore été envoyé</label>
   <div class="btns"><a class="btn p" id="mail">✉ Ouvrir dans Outlook</a></div>
   <div class="btns"><button class="btn" id="copy">📋 Copier</button><button class="btn" id="share">↗ Partager</button></div>
   <div class="btns"><button class="btn" id="closeSend">Fermer</button></div>
@@ -160,7 +162,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const nowHM = () => new Date().toTimeString().slice(0, 5);
 const FIELD_LBL = { addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' };
 const SENSITIVE = ['contact', 'ca'];
-function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', 2600); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', m.length > 70 ? 6000 : 2600); }
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 function b64uEnc(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 const cryptoOk = () => !!(window.crypto && crypto.subtle);
@@ -208,11 +210,8 @@ async function unlock(pin, code) {
   const leg = localStorage.getItem(LSK);
   if (leg) { try { const o = JSON.parse(leg); for (const k in o) if (k !== '_last' && !ALL[k]) ALL[k] = o[k]; if (!ALL._last && o._last) ALL._last = o._last; } catch (e) { } localStorage.removeItem(LSK); }
   T = null; S = null;
-  if (incoming) {
-    T = incoming; const prev = ALL[T.id];
-    S = prev ? prev.S : { st: {}, x: [] };
-    toast(prev ? 'Tournée mise à jour – vos notes sont conservées' : 'Tournée « ' + T.n + ' » chargée');
-  } else if (ALL._last && ALL[ALL._last]) { T = ALL[ALL._last].T; S = ALL[ALL._last].S; }
+  if (incoming) { const msg = adopt(incoming, ALL[incoming.id]); setTimeout(() => toast(msg), 300); }
+  else if (ALL._last && ALL[ALL._last]) { T = ALL[ALL._last].T; S = migrateS(ALL[ALL._last].S, T); }
   if (T) store(); else if (leg) wChain = wChain.then(() => writeEnc(JSON.stringify(ALL)));
   if (!T) { showEmpty(); return; }
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
@@ -293,8 +292,57 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = Date.now();
   else if (PIN && !REMEMBERED && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) wChain.finally(relock);
 });
-const key = (di, i) => di + '_' + i;
-function stOf(di, i) { return S.st[key(di, i)] || (S.st[key(di, i)] = { v: false, t: '', n: '' }); }
+/* Identifiant d'une étape : date + code compte (ou nom pour une adresse libre). Il ne bouge pas quand le PC
+   ajoute, retire ou réordonne des étapes : les coches et les notes restent sur le bon magasin. */
+const slug = x => norm2(x).slice(0, 40) || 'x';
+const kOf = p => p.k ? String(p.k).replace(/\s+/g, '') : 'L:' + slug(p.n);
+function sidOf(d, i) { const p = d.s[i], k = kOf(p); let n = 0; for (let j = 0; j < i; j++) if (!d.s[j].pz && kOf(d.s[j]) === k) n++; return d.d + '/' + k + (n ? '#' + (n + 1) : ''); }
+const key = (di, i) => sidOf(T.days[di], i);
+function sidMap(t) { const m = new Map(); t.days.forEach(d => d.s.forEach((p, i) => { if (!p.pz) m.set(sidOf(d, i), { p, d: d.d }); })); return m; }
+const filled = s => s && (s.v || (s.n && s.n.trim()));
+/* Ancien format (clé « jour_rang ») : repris avec la tournée à laquelle les notes appartenaient */
+function migrateS(S0, T0) {
+  S0.st = S0.st || {}; S0.x = S0.x || []; S0.sent = S0.sent || {};
+  for (const k of Object.keys(S0.st)) {
+    const m = k.match(/^(\d+)_(\d+)$/); if (!m) continue;
+    const d = T0 && T0.days[+m[1]], p = d && d.s[+m[2]], v = S0.st[k]; delete S0.st[k];
+    if (!p || p.pz) { if (filled(v)) S0.st['?/' + k] = v; continue; }
+    const nk = sidOf(d, +m[2]); v.nm = p.n; v.k = p.k || null; v.d = d.d; v.rid = v.rid || nk; if (!S0.st[nk] || !filled(S0.st[nk])) S0.st[nk] = v;
+  }
+  S0.x.forEach(x => { if (!x.d && T0 && T0.days[x.di]) x.d = T0.days[x.di].d; if (!x.id) x.id = Math.random().toString(36).slice(2, 8); });
+  return S0;
+}
+/* Nouvelle version de la tournée : jours repérés par leur date (départ réel, déjeuner déplacé), trajets actualisés à refaire */
+function remapDays(S0, oldT, newT) {
+  const A = sidMap(oldT), B = sidMap(newT), same = (o, n) => { const a = [...A.keys()].filter(k => k.startsWith(o.d + '/')).join(), b = [...B.keys()].filter(k => k.startsWith(n.d + '/')).join(); return a === b; };
+  const re = (obj, keep) => { const o2 = {}; for (const k in obj || {}) { const od = oldT.days[k]; if (!od) continue; const ni = newT.days.findIndex(x => x.d === od.d); if (ni >= 0 && keep(od, newT.days[ni])) o2[ni] = obj[k]; } return o2; };
+  S0.lv = re(S0.lv, () => true); S0.lz = re(S0.lz, same); S0.rt = {};
+  S0.x.forEach(x => { const ni = newT.days.findIndex(d => d.d === x.d); x.di = ni; });
+}
+/* Résumé de ce qui a changé depuis la version précédente envoyée par le PC */
+function tourDiff(oldT, newT, S0) {
+  const A = sidMap(oldT), B = sidMap(newT), base = k => k.split('/').slice(1).join('/'); let add = 0, del = 0, mv = 0, day = 0;
+  B.forEach((x, k) => { const y = A.get(k); if (!y) add++; else if ((y.p.r || '') !== (x.p.r || '') || (y.p.t || '') !== (x.p.t || '')) mv++; });
+  A.forEach((x, k) => { if (!B.has(k)) del++; });
+  const gone = [...A.keys()].filter(k => !B.has(k)).map(base), come = [...B.keys()].filter(k => !A.has(k)).map(base);
+  gone.forEach(g => { const i = come.indexOf(g); if (i >= 0) { come.splice(i, 1); day++; add--; del--; } });
+  const notes = Object.values(S0.st).filter(filled).length + S0.x.length, orph = Object.keys(S0.st).filter(k => filled(S0.st[k]) && !B.has(k)).length;
+  const parts = [add && `+${add} visite${add > 1 ? 's' : ''}`, del && `−${del} retirée${del > 1 ? 's' : ''}`, day && `${day} changée${day > 1 ? 's' : ''} de jour`, mv && `${mv} horaire${mv > 1 ? 's' : ''} changé${mv > 1 ? 's' : ''}`, newT.days.length !== oldT.days.length && `${newT.days.length} jours`].filter(Boolean);
+  return `Tournée mise à jour${newT.gen ? ' (PC du ' + genTxt(newT.gen) + ')' : ''} : ${parts.length ? parts.join(', ') : 'aucun changement de visites'}${notes ? ` · vos ${notes} note${notes > 1 ? 's' : ''}/coche${notes > 1 ? 's' : ''} conservée${notes > 1 ? 's' : ''}` : ''}${orph ? ` · ${orph} sur des étapes retirées (gardée${orph > 1 ? 's' : ''} en bas de page)` : ''}`;
+}
+const genTxt = g => { const m = String(g || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${m[3]}/${m[2]} ${m[4]}:${m[5]}` : ''; };
+/* Adopte une tournée reçue en gardant les notes déjà saisies. Retourne le message à afficher, ou null si refusée. */
+function adopt(inc, prev) {
+  const oldT = prev ? prev.T : null, S0 = migrateS(prev ? prev.S : { st: {}, x: [] }, oldT);
+  if (oldT && inc.gen && oldT.gen && inc.gen < oldT.gen && !confirm(`Ce lien est plus ancien (PC du ${genTxt(inc.gen)}) que la tournée déjà sur ce téléphone (PC du ${genTxt(oldT.gen)}).\n\nLe charger quand même ? Vos notes sont gardées dans les deux cas.`)) { T = oldT; S = S0; return 'Version plus récente conservée'; }
+  if (oldT) { const B = sidMap(inc), base = k => k.split('/').slice(1).join('/').replace(/#\d+$/, '');
+    for (const k of Object.keys(S0.st)) { const v = S0.st[k]; if (!filled(v) || B.has(k) || !base(k) || k[0] === '?') continue;
+      const tgt = [...B.keys()].find(n => base(n) === base(k) && !filled(S0.st[n])); if (tgt) { v.rid = v.rid || k; v.d = B.get(tgt).d; S0.st[tgt] = v; delete S0.st[k]; } } }
+  const msg = oldT ? tourDiff(oldT, inc, S0) : 'Tournée « ' + inc.n + ' » chargée';
+  if (oldT) remapDays(S0, oldT, inc);
+  T = inc; S = S0; return msg;
+}
+function stOf(di, i) { const k = key(di, i), d = T.days[di], p = d.s[i], s = S.st[k] || (S.st[k] = { v: false, t: '', n: '' }); if (!s.rid) s.rid = k; s.nm = p.n; s.k = p.k || null; s.d = d.d; return s; }
 function gm(p) { return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(p.g ? p.g.join(',') : p.a); }
 function wz(p) { return p.g ? `https://waze.com/ul?ll=${p.g.join(',')}&navigate=yes` : 'https://waze.com/ul?navigate=yes&q=' + encodeURIComponent(p.a); }
 /* Lien pour le script Termux v6 : ?nav=1&ll=lat,lon (coordonnées exactes) ou ?nav=1&q=adresse */
@@ -517,8 +565,14 @@ function render() {
   /* Imprévues */
   const xs = S.x.filter(x => x.di === cur);
   if (xs.length) html += `<div class="sec-t" style="margin-top:14px"><span>Visites imprévues</span><span>${xs.length}</span></div><div class="xtra">` + xs.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea><div class="btns"><button class="btn" data-xdel="${S.x.indexOf(x)}">Retirer</button></div></div></div>`).join('') + '</div>';
+  /* Notes sur des étapes retirées par le PC */
+  const OR = orphans(), XO = S.x.filter(x => x.di < 0);
+  if (OR.length || XO.length) html += `<div class="sec-t" style="margin-top:14px"><span>Notes d'étapes retirées par le PC</span><span>${OR.length + XO.length}</span></div><p class="small" style="margin:0 16px 8px">Ces étapes ne sont plus dans la tournée, mais vos notes sont gardées et partiront avec le retour.</p><div class="xtra">`
+    + OR.map(({ k, s }) => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(s.nm || 'Étape')}</b> <span class="small">${s.d ? esc(wd(s.d)) : ''}</span></div><div class="tm">${s.v ? '✓ ' + esc(s.t || '') : 'non visité'}</div></div><div class="body"><textarea data-on="${esc(k)}" placeholder="Notes…">${esc(s.n || '')}</textarea><div class="btns"><button class="btn" data-odel="${esc(k)}">🗑 Supprimer cette note</button></div></div></div>`).join('')
+    + XO.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea></div></div>`).join('') + '</div>';
+  if (T.gen) html += `<p class="small" style="text-align:center;opacity:.65;margin:14px 0 4px">Version du PC : ${genTxt(T.gen)}${S.sentAt ? ` · dernier retour envoyé le ${genTxt(S.sentAt)}` : ''}</p>`;
   $('main').innerHTML = html;
-  const n = retour().n, bd = $('sendN'); bd.hidden = !n; bd.textContent = n;
+  const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n;
   const sb = $('sensi'); if (sb) sb.onclick = () => toast(`Données sensibles sur ce téléphone (${sens.map(f => FIELD_LBL[f]).join(', ')}). Effacez la tournée (⋯ Plus) après l'envoi du retour.`);
 }
 const isToday = d => d.d === today();
@@ -573,45 +627,62 @@ document.addEventListener('click', e => {
     S.lz[cur] = Z; store(); render();
   }
   else if (b.dataset.vt != null) { const s = stOf(cur, +b.dataset.vt); const v = prompt('Heure de fin de visite (HH:MM)', s.t || nowHM()); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 10:45'); s.t = fmt(m); store(); render(); }
+  else if (b.dataset.odel != null) { if (confirm('Supprimer cette note d\'une étape retirée ? Elle ne sera pas envoyée.')) { delete S.st[b.dataset.odel]; store(); render(); } }
   else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; store(); const hl = t.closest('.hnote'); if (hl) hl.querySelector('.hl span:last-child').textContent = t.value.trim() ? '✓ enregistrées' : ''; const n = retour().n, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
+  if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; store(); const hl = t.closest('.hnote'); if (hl) hl.querySelector('.hl span:last-child').textContent = t.value.trim() ? '✓ enregistrées' : ''; const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
   if (t.dataset.xn != null) { S.x[+t.dataset.xn].n = t.value; store(); }
+  if (t.dataset.on != null && S.st[t.dataset.on]) { S.st[t.dataset.on].n = t.value; store(); }
 });
-function retour() {
-  const L = [`RETOUR TOURNÉE — ${T.n}`, `(à coller dans l'appli PC : bouton « 📥 Retour terrain »)`, '', `#TOURNEE ${T.id}`];
-  let n = 0; const clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim();
-  T.days.forEach((d, di) => d.s.forEach((p, i) => {
-    if (p.pz) return; const s = S.st[key(di, i)]; if (!s || (!s.v && !s.n.trim())) return;
-    n++; L.push(`#V ${p.k || 'L:' + clean(p.n)} | ${clean(p.n)} | ${d.d}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'}`);
-    if (s.n.trim()) L.push(s.n.trim().replace(/^#/gm, '♯'));
-  }));
-  S.x.forEach(x => { n++; L.push(`#V ? | ${clean(x.name)} | ${T.days[x.di].d} ${x.t} | VISITE`); if (x.n.trim()) L.push(x.n.trim().replace(/^#/gm, '♯')); });
-  L.push('#FIN');
-  return { txt: L.join('\n'), n };
+/* Empreinte du contenu d'une ligne : le PC reconnaît ce qu'il a déjà importé, le téléphone ce qui a déjà été envoyé */
+function hsh(x) { let h = 0x811c9dc5; for (const c of String(x)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+/* Notes et coches sur des étapes que le PC a retirées depuis : gardées et envoyées quand même */
+function orphans() { const B = T ? sidMap(T) : new Map(); return Object.keys(S.st).filter(k => filled(S.st[k]) && !B.has(k)).map(k => ({ k, s: S.st[k] })); }
+function retLines() {
+  const clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim(), out = [];
+  const add = (id, k, name, date, s) => { const note = (s.n || '').trim(), h = hsh((s.v ? 1 : 0) + '|' + (s.t || '') + '|' + note);
+    out.push({ id, h, txt: `#V ${k} | ${clean(name)} | ${date}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'} | #R ${id}~${h}` + (note ? '\n' + note.replace(/^#/gm, '♯') : '') }); };
+  T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id]; if (filled(s)) add(s.rid || id, p.k || 'L:' + clean(p.n), p.n, d.d, s); }));
+  orphans().forEach(({ k, s }) => add(s.rid || k, s.k || 'L:' + clean(s.nm || '?'), s.nm || 'Étape retirée', s.d || (k.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] || T.days[0].d, s));
+  S.x.forEach(x => add('x/' + x.id, '?', x.name, x.d || (T.days[x.di] || T.days[0]).d, { v: true, t: x.t, n: x.n }));
+  return out;
+}
+const unsent = () => retLines().filter(l => (S.sent || {})[l.id] !== l.h);
+function retour(onlyNew) {
+  const all = retLines(), L0 = onlyNew ? all.filter(l => (S.sent || {})[l.id] !== l.h) : all;
+  const L = [`RETOUR TOURNÉE — ${T.n}`, `(à coller dans l'appli PC : bouton « 📥 Retour terrain »)`, '', `#TOURNEE ${T.id}`, ...L0.map(l => l.txt), '#FIN'];
+  return { txt: L.join('\n'), n: L0.length, lines: L0 };
+}
+function markSent(r) { S.sent = S.sent || {}; r.lines.forEach(l => S.sent[l.id] = l.h); S.sentAt = new Date().toISOString().slice(0, 16); store(); render(); }
+const curRet = () => retour($('onlyNew').checked);
+function sendPrep() {
+  const r = curRet(), all = retLines().length, nw = unsent().length;
+  $('sendInfo').innerHTML = `<b>${nw}</b> nouveauté${nw > 1 ? 's' : ''} ou modification${nw > 1 ? 's' : ''} pas encore envoyée${nw > 1 ? 's' : ''} sur ${all} ligne${all > 1 ? 's' : ''}${S.sentAt ? ` · dernier envoi le ${genTxt(S.sentAt)}` : ''}.`;
+  $('mail').href = 'mailto:' + encodeURIComponent(T.m || '') + '?subject=' + encodeURIComponent('Retour tournée ' + T.n) + '&body=' + encodeURIComponent(r.txt).replace(/%0A/g, '%0D%0A');
 }
 $('send').onclick = () => {
-  const r = retour(); if (!r.n) return toast('Aucune visite cochée ni note pour l\'instant');
-  $('mail').href = 'mailto:' + encodeURIComponent(T.m || '') + '?subject=' + encodeURIComponent('Retour tournée ' + T.n) + '&body=' + encodeURIComponent(r.txt).replace(/%0A/g, '%0D%0A');
-  $('dlgSend').showModal();
+  if (!retLines().length) return toast('Aucune visite cochée ni note pour l\'instant');
+  $('onlyNew').checked = false; sendPrep(); $('dlgSend').showModal();
 };
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(retour().txt); toast('Copié – collez-le dans un e-mail Outlook à votre adresse'); } catch (e) { toast('Copie impossible : utilisez « Ouvrir dans Outlook »'); } };
-$('share').onclick = async () => { if (!navigator.share) return toast('Partage non disponible'); try { await navigator.share({ title: 'Retour tournée ' + T.n, text: retour().txt }); } catch (e) { } };
+$('onlyNew').onchange = () => { if ($('onlyNew').checked && !curRet().n) { $('onlyNew').checked = false; toast('Rien de nouveau depuis le dernier envoi'); } sendPrep(); };
+$('mail').addEventListener('click', () => markSent(curRet()));
+$('copy').onclick = async () => { const r = curRet(); try { await navigator.clipboard.writeText(r.txt); markSent(r); toast('Copié – collez-le dans un e-mail Outlook à votre adresse'); } catch (e) { toast('Copie impossible : utilisez « Ouvrir dans Outlook »'); } };
+$('share').onclick = async () => { if (!navigator.share) return toast('Partage non disponible'); const r = curRet(); try { await navigator.share({ title: 'Retour tournée ' + T.n, text: r.txt }); markSent(r); } catch (e) { } };
 $('closeSend').onclick = () => $('dlgSend').close();
-$('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' : ''; $('dlgMore').showModal(); };
+$('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' + (T.gen ? ' Version du PC : ' + genTxt(T.gen) + '.' : '') : ''; $('dlgMore').showModal(); };
 $('closeAcc').onclick = () => $('dlgAcc').close();
 $('themeBtn').onclick = () => { applyTheme(isDark() ? 'light' : 'dark'); toast(isDark() ? 'Thème sombre' : 'Thème clair'); };
 document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => applyTheme(b.dataset.th));
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
 applyTheme();
 $('closeMore').onclick = () => $('dlgMore').close();
-$('wipe').onclick = async () => { if (!confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
+$('wipe').onclick = async () => { const nu = T ? unsent().length : 0; if (!confirm(nu ? `⚠ ${nu} note${nu > 1 ? 's' : ''} ou coche${nu > 1 ? 's' : ''} n'${nu > 1 ? 'ont' : 'a'} jamais été envoyée${nu > 1 ? 's' : ''} au PC.\n\nEffacer quand même la tournée et toutes les notes de ce téléphone ?` : 'Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
 $('lockNow').onclick = async () => { await forgetPin(); wChain.finally(relock); };
 $('addX').onclick = () => { $('xName').value = ''; $('xNote').value = ''; $('dlgX').showModal(); };
 $('xCancel').onclick = () => $('dlgX').close();
-$('xOk').onclick = () => { const n = $('xName').value.trim(); if (!n) return toast('Indiquez le nom'); S.x.push({ di: cur, name: n, n: $('xNote').value, t: nowHM() }); store(); $('dlgX').close(); render(); };
+$('xOk').onclick = () => { const n = $('xName').value.trim(); if (!n) return toast('Indiquez le nom'); S.x.push({ di: cur, d: T.days[cur].d, id: Math.random().toString(36).slice(2, 8), name: n, n: $('xNote').value, t: nowHM() }); store(); $('dlgX').close(); render(); };
 function showEmpty(msg) {
   $('bar').hidden = true; $('title').textContent = 'Fiche tournée'; $('days').innerHTML = ''; $('hstat').innerHTML = ''; $('prog').hidden = true;
   $('main').innerHTML = `<div class="empty">${msg ? esc(msg) + '<br><br>' : ''}Aucune tournée chargée.<br><br>Sur le PC, cliquez sur « 📱 Fiche mobile », scannez le QR code avec l'appareil photo puis choisissez « Copier ».</div>
@@ -630,11 +701,10 @@ async function loadFrom(txt) {
   if (!PIN) { showLock(code); return true; }
   let inc; try { inc = await unpack(code); if (!inc || !inc.days) throw 0; }
   catch (e) { if (e instanceof PinError) { showLock(code, 'Cette tournée utilise un autre code.'); return true; } toast('Code illisible : texte incomplet ? Regénérez le QR code.'); return false; }
-  const prev = ALL[inc.id];
-  T = inc; S = prev ? prev.S : { st: {}, x: [] }; store();
+  const msg = adopt(inc, ALL[inc.id]); store();
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
   $('bar').hidden = false; render(); scrollTo(0, 0);
-  toast(prev ? 'Tournée mise à jour – vos notes sont conservées' : 'Tournée « ' + T.n + ' » chargée');
+  toast(msg);
   return true;
 }
 function openLoad() { $('loadTxt').value = ''; try { $('dlgMore').close(); } catch (e) { } $('dlgLoad').showModal(); }
