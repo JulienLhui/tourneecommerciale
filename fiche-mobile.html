@@ -602,8 +602,8 @@ const planSig = () => { const P = plan(cur); return P ? P.ord.map(i => P.eta[i] 
 const PHM = {};
 function phaseAuto(di) {
   const d = T.days[di]; if (!d) return 'avant'; const td = today();
-  if (d.d > td) return 'avant'; const st = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz), done = st.filter(x => stOf(di, x.i).v).length;
-  if (d.d < td) return 'apres'; if (st.length && done === st.length) return 'apres';
+  const st = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz), done = st.filter(x => stOf(di, x.i).v).length;
+  if (st.length && done === st.length) return 'apres'; if (d.d < td) return 'apres';
   const L = liveOf(di), arr = st.some(x => stOf(di, x.i).ar); return L && L.dep != null || done || arr ? 'pendant' : 'avant';
 }
 const phaseOf = di => PHM[di] || phaseAuto(di);
