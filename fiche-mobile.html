@@ -150,7 +150,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 </div>
 <dialog id="dlgAcc"><div id="accBody"></div><div class="btns"><button class="btn" id="closeAcc">Fermer</button></div></dialog>
 <dialog id="dlgSend"><h3>Envoyer le retour</h3>
-  <p class="small">Le retour contient les visites cochées et vos notes. Collez-le ensuite dans l'appli PC (bouton « 📥 Retour terrain »). Renvoyer tout est sans risque : le PC ignore ce qu'il a déjà importé.</p>
+  <p class="small">Le retour contient les visites cochées, vos notes et les contacts notés. Collez-le ensuite dans l'appli PC (bouton « 📥 Retour terrain »). Renvoyer tout est sans risque : le PC ignore ce qu'il a déjà importé.</p>
   <p class="small" id="sendInfo"></p>
   <label class="chk2" style="margin:6px 0 10px"><input type="checkbox" id="onlyNew"> Seulement ce qui n'a pas encore été envoyé</label>
   <div class="btns"><a class="btn p" id="mail">✉ Ouvrir dans Outlook</a></div>
@@ -692,7 +692,7 @@ function render() {
     const city = String(p.a || '').match(/\b\d{5}\s+([^,]+)/); const sub = city && norm2(city[1]) !== norm2(p.n) ? city[1] : '';
     const kv = [
       p.a ? ['📍', esc(adr(p))] : null, p.h ? ['🕘', esc(p.h).replace(/\n/g, '<br>')] : null, p.ob ? ['🎯', esc(p.ob)] : null,
-      p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null), fqTxt(p) ? ['🔁', fqTxt(p)] : null, p.lc ? ['✉', 'Dernier contact ' + fr(p.lc)] : null,
+      p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null), fqTxt(p) ? ['🔁', fqTxt(p)] : null, ctOf(p) ? ['✉', 'Dernier contact ' + fr(ctOf(p))] : null,
       p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}`] : null, p.cm ? ['📝', esc(p.cm)] : null
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
     html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${p.r ? 'isrdv' : ''} ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
@@ -738,7 +738,8 @@ const norm2 = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const adr = p => String(p.a || '').replace(/^Bureau Vallée,\s*/, '').replace(new RegExp('^' + String(p.n || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ',\\s*'), '');
 /* Fiche du compte : appui sur le haut de la carte (nom, heure, adresse) */
 /* « BV : 120 j sans visite · idéal 90 j → en retard de 30 j » */
-function fqTxt(p) { if (!p.fq) return ''; const [ds, f, ty] = p.fq; if (ds == null) return `${ty} : jamais visité · idéal tous les ${f} j`; return `${ty} : ${ds} j sans visite · idéal ${f} j${ds >= f ? ` → <b style="color:var(--warn,#c77700)">en retard de ${ds - f} j</b>` : ` → dans les temps (${f - ds} j)`}`; }
+function fqTxt(p) { if (!p.fq) return ''; const [ds, f, ty, u0] = p.fq; if (ds == null) return `${ty} : jamais visité · idéal tous les ${f} j`; const u = u0 == null ? ds : u0, sh = ds - u; return `${ty} : ${ds} j sans visite · idéal ${f} j${u >= f ? ` → <b style="color:var(--warn,#c77700)">en retard de ${u - f} j</b>` : ` → dans les temps (${f - u} j)`}${sh > 0 ? ` <small>(contact récent : visite repoussée de ${sh} j)</small>` : ''}`; }
+const ctOf = p => { const c = p && p.k && (S.ct || {})[kOf(p)]; return [p && p.lc, c && c.d].filter(Boolean).sort().pop() || ''; };
 function openAcc(i) {
   const p = T.days[cur].s[i]; if (!p) return;
   const row = (l, v) => v ? `<span>${l}</span><span>${v}</span>` : '';
@@ -748,16 +749,18 @@ function openAcc(i) {
       ${bf.na ? `<div class="${late ? 'lt' : ''}">➡ <b>Action promise</b> : ${esc(bf.na)} · relance ${late ? 'échue le ' : 'le '}${fr(bf.nd)}</div>` : ''}
       ${bf.op ? `<div>💼 <b>Opportunités en cours</b> : ${bf.op.map(esc).join(' · ')}</div>` : ''}</div>` : (T.f || []).includes('brief') ? '' : '<p class="small" style="margin:6px 0">Brief non envoyé : sur le PC, cochez « Brief de visite » dans la fiche mobile.</p>';
   $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}
-    <div class="btns" style="margin:8px 0"><button class="btn p" data-note2="${i}">📝 Écrire la note de visite</button></div>${p.a ? `<div>${esc(p.a)}</div>` : ''}
+    <div class="btns" style="margin:8px 0"><button class="btn p" data-note2="${i}">📝 Écrire la note de visite</button>${p.k ? `<button class="btn" data-ct="${i}" ${ctOf(p) === today() ? 'disabled' : ''}>✉ Contact aujourd’hui</button>` : ''}</div>${p.a ? `<div>${esc(p.a)}</div>` : ''}
     <div class="fl">${row('Arrivée prévue', esc(p.t || ''))}${row('Sur place', p.du ? p.du + ' min' : '')}
       ${row('RDV', p.r ? esc(p.r) + (p.rs === 'ok' ? ' ✓ confirmé' : '') : p.rs === 'a_prendre' ? 'à prendre' : '')}
       ${row('Horaires', p.h ? esc(p.h).replace(/\n/g, '<br>') : '')}${row('Objectif', p.ob ? esc(p.ob) : '')}
-      ${row('Dernière visite', p.lv ? fr(p.lv) : '')}${row('Fréquence', fqTxt(p))}${row('Dernier contact', p.lc ? fr(p.lc) + ' <small>(information, ne remplace pas une visite)</small>' : '')}${row('Contact', p.c ? tel(p.c) : '')}
+      ${row('Dernière visite', p.lv ? fr(p.lv) : '')}${row('Fréquence', fqTxt(p))}${row('Dernier contact', ctOf(p) ? fr(ctOf(p)) + (ctOf(p) === today() ? ' <small>(aujourd’hui)</small>' : '') : '—')}${row('Contact', p.c ? tel(p.c) : '')}
       ${row('CA YTD', p.ca ? `${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}` : '')}${row('Commentaire', p.cm ? esc(p.cm) : '')}</div>
     ${hasGps(p) ? navBtns(p, i) : ''}`;
   $('dlgAcc').showModal();
 }
 document.addEventListener('click', e => {
+  const cb = e.target.closest('[data-ct]');
+  if (cb) { const p = T.days[cur].s[+cb.dataset.ct]; if (!p || !p.k) return; S.ct = S.ct || {}; S.ct[kOf(p)] = { d: today(), nm: p.n, k: p.k }; store(); render(); openAcc(+cb.dataset.ct); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; if (navigator.vibrate) navigator.vibrate(20); toast('Contact noté : il partira avec « Envoyer le retour »'); return; }
   const ab = e.target.closest('[data-arr],[data-acc],[data-note2]');
   if (ab) { const i = +(ab.dataset.arr ?? ab.dataset.acc ?? ab.dataset.note2);
     if (ab.dataset.arr != null) { const s = stOf(cur, i); s.ar = nowHM(); delete PHM[cur]; store(); render(); if (navigator.vibrate) navigator.vibrate(20); openAcc(i); return; }
@@ -822,6 +825,7 @@ function retLines() {
   T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id]; if (filled(s)) add(s.rid || id, p.k || 'L:' + clean(p.n), p.n, d.d, s); }));
   orphans().forEach(({ k, s }) => add(s.rid || k, s.k || 'L:' + clean(s.nm || '?'), s.nm || 'Étape retirée', s.d || (k.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] || T.days[0].d, s));
   S.x.forEach(x => add('x/' + x.id, '?', x.name, x.d || (T.days[x.di] || T.days[0]).d, { v: true, t: x.t, n: x.n }));
+  Object.entries(S.ct || {}).forEach(([k, c]) => { const id = 'c/' + k, h = hsh('c|' + c.d); out.push({ id, h, txt: `#C ${c.k || k} | ${clean(c.nm)} | ${c.d} | CONTACT | #R ${id}~${h}` }); });
   return out;
 }
 const unsent = () => retLines().filter(l => (S.sent || {})[l.id] !== l.h);
