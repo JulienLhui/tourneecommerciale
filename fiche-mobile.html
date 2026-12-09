@@ -61,6 +61,10 @@ img.svc{width:32px;height:32px;display:block;filter:drop-shadow(0 1px 2px #0004)
 .ch .chev{color:var(--mu);font-size:13px;transition:transform .2s}.it.open .chev{transform:rotate(90deg)}
 .pzw{flex:1}.pzr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:var(--warn);padding:7px 4px 12px;cursor:pointer}.pzr .chev{display:inline-block;margin-left:4px}.it.pz.open .pzr .chev{transform:rotate(90deg)}
 .pzb{display:flex;gap:6px;margin:0 0 8px}.pzb .btn{min-width:0;padding:9px 4px;font-size:13px}.pzb .btn:disabled{opacity:.4}
+.harr{display:flex;gap:8px;align-items:center;margin-top:10px}.harr>span{flex:1;font-size:13.5px}.harr .hb2{flex:1}.hb2.arrb{background:#fff;color:var(--b)}
+.brf{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}.brf .lt{color:var(--bad,#c92a2a)}
+.abc{display:inline-block;min-width:18px;padding:0 5px;border-radius:5px;color:#fff;font-weight:700;font-size:12px;text-align:center}.abc.A{background:#2b8a3e}.abc.B{background:#1c7ed6}.abc.C{background:#adb5bd}
+
 .hx{display:flex;gap:8px;margin-top:8px}.hb2{flex:1;border:0;border-radius:12px;padding:10px 6px;font:inherit;font-size:13.5px;font-weight:600;background:#ffffff26;color:#fff}
 .rtinfo{font-size:12px;opacity:.9;margin-top:6px}.lnk2{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0}
 .rtk{font-size:11px;color:var(--b)}
@@ -175,8 +179,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const nowHM = () => new Date().toTimeString().slice(0, 5);
-const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' };
-const SENSITIVE = ['contact', 'ca'];
+const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' , brief: 'brief de visite'};
+const SENSITIVE = ['contact', 'ca', 'brief'];
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', m.length > 70 ? 6000 : 2600); }
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 function b64uEnc(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -509,6 +513,13 @@ function closeAt(h, a) { /* repère une heure de fermeture dans les horaires (ex
 }
 const OPEN = new Set();
 const QUICK = ['✅ Commande passée', '📅 À rappeler', '🙅 Responsable absent', '🎯 Présentation gamme', '📦 Réassort à faire', '🏷️ PLV / implantation', '💬 Devis demandé'];
+/* Notes rapides selon le type de compte (BV = exécution en magasin ; RM = projets ; prospect = qualification) */
+const QK = {
+  BV: ['✅ Commande passée', '📦 Rupture en rayon', '🏷️ Implantation / PLV OK', '🔧 Implantation à revoir', '🎯 Nouveautés présentées', '🎓 Formation vendeurs', '💬 Devis demandé', '🥊 Concurrence en rayon', '🙅 Responsable absent'],
+  CI: ['✅ Commande passée', '🏗️ Projet d’aménagement en cours', '💬 Devis demandé', '🎯 Nouveautés présentées', '📐 Démo / échantillon laissé', '📚 Tarif / catalogue remis', '🥊 Concurrence en place', '📅 RDV à fixer', '🙅 Responsable absent'],
+  Prospect: ['🤝 Premier contact', '👍 Intéressé', '👎 Pas intéressé pour l’instant', '📇 Bon interlocuteur identifié', '💬 Devis demandé', '📚 Tarif / catalogue remis', '🥊 Concurrence en place', '📅 RDV à fixer', '🙅 Responsable absent']
+};
+const quickOf = p => QK[p && p.ty] || QUICK;
 /* Prochaine action + date de relance : partent dans le retour (note du compte, donc « Note tournée » dans Excel) */
 /* Date de relance : par défaut le lundi qui suit la tournée ; choix rapide « Ce soir · J1 PT · J2 PT · Autre » (PT = post-tournée, jours ouvrés) */
 const isoOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -598,9 +609,10 @@ function render() {
       <div class="chips">${chipsOf(p, s, E, P)}${p.ob ? `<span class="chip">🎯 ${esc(p.ob)}</span>` : ''}</div>
       ${w ? `<div class="warnh" style="color:#ffe066">${w}</div>` : ''}
       ${hasGps(p) ? heroNav(p, nextI) : ''}
+      <div class="harr">${s.ar ? `<span>📍 Arrivé à <b>${esc(s.ar)}</b></span><button class="hb2" data-acc="${nextI}">📋 Fiche du magasin</button>` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé · ouvrir la fiche</button>`}</div>
       <div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
-        <div class="qn">${QUICK.map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
+        <div class="qn">${quickOf(p).map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
       <button class="vis" data-vis="${nextI}">✓ Visité — je repars</button>
       ${(() => { const R = rtOf(cur), pz = d.s.findIndex(x => x.pz), pzE = pz >= 0 && P ? P.eta[pz] : null, now = nowMin(), lunchSoon = pz >= 0 && isToday(d) && pzE && pzE.a > now - 5 && now >= 660 && now <= 870;
         return `<div class="hx"><button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
@@ -637,9 +649,9 @@ function render() {
       <div class="rail"><span class="dot">${s.v ? '✓' : vn}</span></div>
       <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
       ${open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
-        <div class="btns"><button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité à ' + esc(s.t) + ' · annuler' : '✓ Marquer visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏ Heure</button>` : ''}</div>
+        <div class="btns">${s.v || isNext ? '' : `<button class="btn" style="flex:0 0 auto" data-arr="${i}">📍 Arrivé</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋</button><button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité à ' + esc(s.t) + ' · annuler' : '✓ Marquer visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏ Heure</button>` : ''}</div>
         ${isNext ? '<div class="small" style="margin-top:8px">📝 Les notes de ce magasin sont dans la carte du haut.</div>' : `<textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea>
-        <div class="qn">${QUICK.map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}`}</div>` : ''}</div></div>`;
+        <div class="qn">${quickOf(p).map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}`}</div>` : ''}</div></div>`;
     prevDep = toMin(p.t) != null ? toMin(p.t) + (+p.du || 0) : prevDep;
   });
   /* Arrivée */
@@ -677,7 +689,13 @@ function fqTxt(p) { if (!p.fq) return ''; const [ds, f, ty] = p.fq; if (ds == nu
 function openAcc(i) {
   const p = T.days[cur].s[i]; if (!p) return;
   const row = (l, v) => v ? `<span>${l}</span><span>${v}</span>` : '';
-  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${p.a ? `<div>${esc(p.a)}</div>` : ''}
+  const st = stOf(cur, i), bf = p.bf || {}, late = bf.nd && bf.nd <= today();
+  const brief = p.bf ? `<div class="brf">${bf.ab || bf.al ? `<div>${bf.ab ? `<span class="abc ${bf.ab}">${bf.ab}</span> catégorie ${bf.ab}` : ''}${bf.al ? ` <span class="chip w">${bf.al === 'dormant' ? '💤 dormant' : '⚠ ' + esc(bf.al)}</span>` : ''}</div>` : ''}
+      ${bf.ln ? `<div>🗒 <b>Dernière note</b> (${fr(bf.ld)}) : ${esc(bf.ln)}</div>` : '<div>🗒 Pas de note de la dernière visite</div>'}
+      ${bf.na ? `<div class="${late ? 'lt' : ''}">➡ <b>Action promise</b> : ${esc(bf.na)} · relance ${late ? 'échue le ' : 'le '}${fr(bf.nd)}</div>` : ''}
+      ${bf.op ? `<div>💼 <b>Opportunités en cours</b> : ${bf.op.map(esc).join(' · ')}</div>` : ''}</div>` : (T.f || []).includes('brief') ? '' : '<p class="small" style="margin:6px 0">Brief non envoyé : sur le PC, cochez « Brief de visite » dans la fiche mobile.</p>';
+  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}
+    <div class="btns" style="margin:8px 0"><button class="btn p" data-note2="${i}">📝 Écrire la note de visite</button></div>${p.a ? `<div>${esc(p.a)}</div>` : ''}
     <div class="fl">${row('Arrivée prévue', esc(p.t || ''))}${row('Sur place', p.du ? p.du + ' min' : '')}
       ${row('RDV', p.r ? esc(p.r) + (p.rs === 'ok' ? ' ✓ confirmé' : '') : p.rs === 'a_prendre' ? 'à prendre' : '')}
       ${row('Horaires', p.h ? esc(p.h).replace(/\n/g, '<br>') : '')}${row('Objectif', p.ob ? esc(p.ob) : '')}
@@ -687,13 +705,19 @@ function openAcc(i) {
   $('dlgAcc').showModal();
 }
 document.addEventListener('click', e => {
+  const ab = e.target.closest('[data-arr],[data-acc],[data-note2]');
+  if (ab) { const i = +(ab.dataset.arr ?? ab.dataset.acc ?? ab.dataset.note2);
+    if (ab.dataset.arr != null) { const s = stOf(cur, i); s.ar = nowHM(); store(); render(); if (navigator.vibrate) navigator.vibrate(20); openAcc(i); return; }
+    if (ab.dataset.acc != null) { openAcc(i); return; }
+    $('dlgAcc').close(); const nx = T.days[cur].s.findIndex((x, k) => !x.pz && !stOf(cur, k).v); if (i !== nx) { OPEN.add(cur + '_' + i); render(); }
+    setTimeout(() => { const ta = document.querySelector(`.hero textarea[data-note="${i}"]`) || document.querySelector(`textarea[data-note="${i}"]`); if (ta) { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); ta.focus(); } }, 60); return; }
   const tg = e.target.closest('[data-tog]');
   if (tg && !e.target.closest('a,button,textarea,input')) { const k = cur + '_' + tg.dataset.tog; if (OPEN.has(k)) OPEN.delete(k); else OPEN.add(k); render(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.nav != null) { const d = T.days[cur]; if (b.dataset.nav === 'end') shareNav({ a: d.ea, g: d.eg }, d.el); else { const p = d.s[+b.dataset.nav]; shareNav(p, p.n); } }
   else if (b.dataset.day != null) { cur = +b.dataset.day; OPEN.clear(); render(); scrollTo(0, 0); }
   else if (b.dataset.vis != null) { const i = +b.dataset.vis, s = stOf(cur, i); s.v = !s.v; s.t = s.v ? nowHM() : ''; if (s.v) { OPEN.delete(cur + '_' + i); toast('✓ Visite enregistrée à ' + s.t + (s.n.trim() ? '' : ' · ajoutez une note en ouvrant la carte')); if (navigator.vibrate) navigator.vibrate(30); } store(); render(); if (s.v) scrollTo({ top: 0, behavior: 'smooth' }); }
-  else if (b.dataset.qn != null) { const i = +b.dataset.qn, s = stOf(cur, i), q = QUICK[+b.dataset.q]; s.n = (s.n.trim() ? s.n.replace(/\s*$/, '') + '\n' : '') + q; store(); render(); const ta = document.querySelector(`.hero textarea[data-note="${i}"]`) || document.querySelector(`textarea[data-note="${i}"]`); if (ta) { ta.scrollTop = ta.scrollHeight; } toast('Ajouté à la note'); }
+  else if (b.dataset.qn != null) { const i = +b.dataset.qn, s = stOf(cur, i), q = quickOf(T.days[cur].s[i])[+b.dataset.q]; s.n = (s.n.trim() ? s.n.replace(/\s*$/, '') + '\n' : '') + q; store(); render(); const ta = document.querySelector(`.hero textarea[data-note="${i}"]`) || document.querySelector(`textarea[data-note="${i}"]`); if (ta) { ta.scrollTop = ta.scrollHeight; } toast('Ajouté à la note'); }
   else if (b.dataset.live) {
     if (!S.lv) S.lv = {};
     const a = b.dataset.live;
