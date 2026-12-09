@@ -344,16 +344,33 @@ function plan(di) {
   if (!ok) return null;
   /* Temps de route de chaque étape d'après le planning (ordre d'origine, pauses exclues) */
   const legs = []; let prevDep = st;
-  d.s.forEach((p, i) => { const a = toMin(p.t); legs[i] = p.pz ? 0 : Math.max(0, a - prevDep); prevDep = a + (+p.du || 0); });
+  /* lg : temps de route exact envoyé par le PC (sinon déduit des heures prévues) */
+  d.s.forEach((p, i) => { const a = toMin(p.t); legs[i] = p.pz ? 0 : p.lg != null ? +p.lg : Math.max(0, a - prevDep); prevDep = a + (+(p.lg != null ? p.du ?? p.vd : p.du) || 0); });
   const endLeg0 = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
   const L = liveOf(di), Z = lzOf(di), R = rtOf(di), ord = orderOf(di), isToday = d.d === today(), now = nowMin();
+  const endLegE = R && R.legs.end != null ? R.legs.end : endLeg0;
   const anyVis = d.s.some((p, i) => !p.pz && S.st[key(di, i)] && S.st[key(di, i)].v && S.st[key(di, i)].t);
   const live = !!(L && L.dep != null) || anyVis || !!R, active = live || !!Z;
   let c = L && L.dep != null ? L.dep : st, firstOpen = true;
   const eta = [], used = [];
   ord.forEach(i => {
     const p = d.s[i];
-    if (p.pz) { const du = Z && Z.du != null ? Z.du : (+p.du || 0); const a = Z && Z.at != null ? Math.max(c, Z.at) : c; eta[i] = { a, du }; c = a + du; return; }
+    /* Déjeuner : un bloc réservé, jamais pendant un trajet ou une visite. Pris sur place s'il reste un trou avant le RDV suivant,
+       en route si le créneau du midi commence pendant le trajet, sinon en sortant de la visite. */
+    if (p.pz) {
+      const du = Z && Z.du != null ? Z.du : (+(p.du ?? p.vd) || 0); let a = c, drv = 0;
+      if (Z && Z.at != null) a = Math.max(c, Z.at);
+      else if (T.lf) {
+        const pos = ord.indexOf(i), nx = ord.slice(pos + 1).find(j => !d.s[j].pz), sx = nx != null && S.st[key(di, nx)];
+        const lg = nx == null ? endLegE : (R && R.legs[nx] != null && !(sx && sx.v) ? R.legs[nx] : legs[nx]), LF = toMin(T.lf), LT = toMin(T.lt) ?? LF + 120;
+        if (lg != null && LF != null) {
+          const ar = c + lg, r = nx != null && d.s[nx].r ? toMin(d.s[nx].r) : null;
+          if (r != null && r - ar >= du) { const x = Math.max(ar, Math.min(Math.max(LF, ar), r - du)); if (x + du > LF && x < LT) { a = x; drv = lg; } }
+          if (!drv && c < LF && c + lg > LF) { a = LF; drv = LF - c; }
+        }
+      }
+      eta[i] = { a, du, w: drv ? (a - c > drv ? 'site' : 'route') : '' }; c = a + du - drv; return;
+    }
     const s = !p.pz && S.st[key(di, i)];
     let leg = legs[i], a;
     if (R && R.legs[i] != null && !(s && s.v)) leg = R.legs[i];
@@ -363,7 +380,7 @@ function plan(di) {
     if (s && s.v && toMin(s.t) != null) { c = toMin(s.t); eta[i] = { a, done: true }; return; }
     if (live && isToday && firstOpen && a < now) a = now;
     firstOpen = false;
-    c = a + (+p.du || 0);
+    c = a + (+(p.du ?? p.vd) || 0); /* vd : durée envoyée pour le calcul même si elle n'est pas affichée */
     eta[i] = { a };
   });
   const endLeg = R && R.legs.end != null ? R.legs.end : endLeg0;
@@ -471,7 +488,7 @@ function render() {
     if (p.pz) {
       if (!p.du && !Z) return;
       const du = E && E.du != null ? E.du : +p.du || 0, op = OPEN.has(cur + '_pz' + i), k = visBefore(cur, ORD, i), nv = d.s.filter(x => !x.pz).length;
-      html += `<div class="it pz ${last ? 'last' : ''} ${op ? 'open' : ''}"><div class="rail"><span class="dot">🍽</span></div><div class="pzw"><div class="pzr" data-tog="pz${i}"><span>Pause déjeuner · ${du} min${Z ? ' <span class="chip w">modifiée</span>' : ''}</span><span>${E ? fmt(E.a) + (P.active && toMin(p.t) != null ? deltaTag(E.a, toMin(p.t)) : '') : esc(p.t || '')} <span class="chev">›</span></span></div>
+      html += `<div class="it pz ${last ? 'last' : ''} ${op ? 'open' : ''}"><div class="rail"><span class="dot">🍽</span></div><div class="pzw"><div class="pzr" data-tog="pz${i}"><span>Pause déjeuner · ${du} min${E && E.w ? ` <span style="opacity:.7;font-weight:400">${E.w === 'site' ? 'sur place' : 'en route'}</span>` : ''}${Z ? ' <span class="chip w">modifiée</span>' : ''}</span><span>${E ? fmt(E.a) + (P.active && toMin(p.t) != null ? deltaTag(E.a, toMin(p.t)) : '') : esc(p.t || '')} <span class="chev">›</span></span></div>
         ${op ? `<div class="pzb"><button class="btn" data-pzm="up" ${k <= 0 ? 'disabled' : ''}>⬆ Plus tôt</button><button class="btn" data-pzm="down" ${k >= nv ? 'disabled' : ''}>⬇ Plus tard</button><button class="btn p" data-pzm="now">🍽 Maintenant</button></div>
         <div class="pzb"><button class="btn" data-pzm="m15">− 15 min</button><button class="btn" data-pzm="p15">+ 15 min</button><button class="btn" data-pzm="reset" ${Z ? '' : 'disabled'}>↺ Comme prévu</button></div>` : ''}</div></div>`;
       prevDep = toMin(p.t) != null ? toMin(p.t) + (+p.du || 0) : prevDep; return;
