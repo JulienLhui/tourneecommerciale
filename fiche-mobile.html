@@ -69,6 +69,9 @@ main{overflow-x:clip;touch-action:pan-y;min-height:75vh}main textarea{touch-acti
 .phs button.peek{background:color-mix(in srgb,var(--b) 25%,transparent);color:var(--tx)}
 .arrc{display:inline-flex;align-items:center;gap:6px;border:1px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:inherit;font:inherit;border-radius:10px;padding:6px 10px}.arrc .x{opacity:.75;font-size:12px}
 .arrq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}.arrq b{flex:1;min-width:120px}.arrq .hb2{flex:0 0 auto}.arrq .yes{background:#fff;color:#c92a2a;font-weight:700}
+.htp{margin:8px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.12);font-size:14px;line-height:1.35}.htp div+div{margin-top:3px}.tpl div{margin:2px 0 0 4px}
+#undoB{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 12px 12px 16px;border-radius:12px;background:#1f2937;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;overflow:hidden}
+#undoB.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#undoB button{border:0;background:none;color:#8fc1ff;font:inherit;font-weight:700;padding:4px 6px;white-space:nowrap}#undoB i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#8fc1ff}#undoB.run i{width:0;transition:width 4s linear}
 .phs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:8px 12px 4px;padding:4px;background:var(--card);border-radius:14px;box-shadow:var(--sh)}
 .phs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;font-weight:600;background:none;color:var(--mu)}.phs button.on{background:var(--b);color:#fff}
 .bdg2{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;line-height:18px}
@@ -147,6 +150,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 <body>
 <header><div class="hrow"><h1 id="title">Fiche tournée</h1><span id="hstat" class="hstat"></span><button class="thb" id="themeBtn" aria-label="Thème clair ou sombre">🌙</button></div><div class="prog" id="prog" hidden><i></i></div><div class="days" id="days"></div></header>
 <main id="main"></main>
+<div id="undoB" role="status"></div>
 <div class="bar" id="bar" hidden>
   <button class="btn" id="addX"><span class="ic">＋</span>Imprévue</button>
   <button class="btn p" id="send"><span class="ic">📤</span>Envoyer le retour<span class="bdg" id="sendN" hidden></span></button>
@@ -292,7 +296,7 @@ function showLock(code, msg) {
     <p class="small" style="margin-top:14px">Code oublié ? Choisissez-en un nouveau sur le PC et regénérez le QR code. Les notes non envoyées enregistrées avec l'ancien code seront perdues.<br><button type="button" class="lnk" id="pinWipe">Effacer les données de ce téléphone</button></p>
   </form>`;
   $('pinShow').onchange = e => { $('pin').type = e.target.checked ? 'text' : 'password'; };
-  $('pinWipe').onclick = async () => { if (confirm('Effacer la tournée et toutes les notes de ce téléphone ?')) { await forgetPin(); localStorage.removeItem(LSK2); localStorage.removeItem(LSK); location.replace(location.pathname); } };
+  $('pinWipe').onclick = () => undoBar('Tournée et notes effacées de ce téléphone', null, async () => { await forgetPin(); localStorage.removeItem(LSK2); localStorage.removeItem(LSK); location.replace(location.pathname); });
   let fails = 0;
   $('lockF').onsubmit = async e => {
     e.preventDefault();
@@ -712,7 +716,8 @@ function render() {
       <div class="chips">${chipsOf(p, s, E, P)}${p.ob ? `<span class="chip">🎯 ${esc(p.ob)}</span>` : ''}</div>
       ${w ? `<div class="warnh" style="color:#ffe066">${w}</div>` : ''}
       ${hasGps(p) && !s.ar ? heroNav(p, nextI) : ''}
-      <div class="harr">${s.ar ? `<button class="arrc" data-arrx="ask" data-i="${nextI}" title="Appuyer pour annuler l’arrivée">📍 Sur place depuis <b>${esc(s.ar)}</b><span class="x">✕</span></button><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
+      <div class="harr">${s.ar ? `<button class="arrc" data-arrx="ask" data-i="${nextI}" title="Appuyer pour annuler l’arrivée (bandeau Annuler pendant 4 s)">📍 Sur place depuis <b>${esc(s.ar)}</b><span class="x">✕</span></button><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
+      ${s.ar && p.bf && p.bf.tp ? `<div class="htp">${p.bf.tp.map(t => `<div>📌 ${esc(t)}</div>`).join('')}</div>` : ''}
       ${s.ar ? `<div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
         <div class="qn wrap">${quickOf(p).map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
@@ -798,7 +803,8 @@ function openAcc(i) {
   const p = T.days[cur].s[i]; if (!p) return;
   const row = (l, v) => v ? `<span>${l}</span><span>${v}</span>` : '';
   const st = stOf(cur, i), bf = p.bf || {}, late = bf.nd && bf.nd <= today();
-  const brief = p.bf ? `<div class="brf">${bf.ab || bf.al ? `<div>${bf.ab ? `<span class="abc ${bf.ab}">${bf.ab}</span> catégorie ${bf.ab}` : ''}${bf.al ? ` <span class="chip w">${bf.al === 'dormant' ? '💤 dormant' : '⚠ ' + esc(bf.al)}</span>` : ''}</div>` : ''}
+  const brief = p.bf ? `<div class="brf">${bf.ab || bf.al || bf.pt ? `<div>${bf.ab ? `<span class="abc ${bf.ab}">${bf.ab}</span> catégorie ${bf.ab}` : ''}${bf.al ? ` <span class="chip w">${bf.al === 'dormant' ? '💤 dormant' : '⚠ ' + esc(bf.al)}</span>` : ''}${bf.pt ? ` <span class="chip">Potentiel : ${esc(bf.pt)}</span>` : ''}</div>` : ''}
+      ${bf.tp ? `<div class="tpl">📌 <b>À pousser</b>${bf.tp.map(t => `<div>• ${esc(t)}</div>`).join('')}</div>` : ''}
       ${bf.ln ? `<div>🗒 <b>Dernière note</b> (${fr(bf.ld)}) : ${esc(bf.ln)}</div>` : '<div>🗒 Pas de note de la dernière visite</div>'}
       ${bf.na ? `<div class="${late ? 'lt' : ''}">➡ <b>Action promise</b> : ${esc(bf.na)} · relance ${late ? 'échue le ' : 'le '}${fr(bf.nd)}</div>` : ''}
       ${bf.op ? `<div>💼 <b>Opportunités en cours</b> : ${bf.op.map(esc).join(' · ')}</div>` : ''}</div>` : (T.f || []).includes('brief') ? '' : '<p class="small" style="margin:6px 0">Brief non envoyé : sur le PC, cochez « Brief de visite » dans la fiche mobile.</p>';
@@ -812,23 +818,21 @@ function openAcc(i) {
     ${hasGps(p) ? navBtns(p, i) : ''}`;
   $('dlgAcc').showModal();
 }
-/* Annuler une arrivée pointée par erreur : confirmation dans la carte, sans fenêtre ; la note déjà écrite est gardée */
-let ARRX = null;
-function arrxClose() { if (!ARRX) return; clearTimeout(ARRX.t); const h = document.querySelector('.hero .harr'); if (h && ARRX.html != null) h.innerHTML = ARRX.html; ARRX = null; }
+/* Suppressions et annulations : l'action est faite tout de suite, un bandeau « ↶ Annuler » reste 4 s en bas de l'écran */
+let UNDO = null;
+function undoBar(msg, onUndo, onCommit) {
+  undoFlush(); const el = $('undoB');
+  UNDO = { onUndo, onCommit, t: setTimeout(() => { const u = UNDO; UNDO = null; el.className = ''; if (u && u.onCommit) u.onCommit(); }, 4000) };
+  el.innerHTML = `<span>${esc(msg)}</span><button type="button" id="undoGo">↶ Annuler</button><i></i>`; el.className = 'show'; void el.offsetWidth; el.classList.add('run');
+  $('undoGo').onclick = e => { e.stopPropagation(); const u = UNDO; if (!u) return; clearTimeout(u.t); UNDO = null; el.className = ''; if (u.onUndo) u.onUndo(); };
+}
+function undoFlush() { if (!UNDO) return; const u = UNDO; clearTimeout(u.t); UNDO = null; $('undoB').className = ''; if (u.onCommit) u.onCommit(); }
+addEventListener('pagehide', undoFlush);
+/* « Sur place depuis HH:MM ✕ » : un appui annule l'arrivée ; la note déjà écrite est gardée */
 function arrxClick(b) {
-  const h = b.closest('.harr'); if (!h) return;
-  if (b.dataset.arrx === 'ask') {
-    arrxClose(); const i = +b.dataset.i, s = stOf(cur, i);
-    ARRX = { i, html: h.innerHTML, t: setTimeout(arrxClose, 6000) };
-    h.innerHTML = `<div class="arrq"><b>Annuler l’arrivée de ${esc(s.ar)} ?${s.n && s.n.trim() ? '<br><small style="font-weight:400;opacity:.85">Votre note est gardée.</small>' : ''}</b><button class="hb2 yes" data-arrx="yes">Oui, annuler</button><button class="hb2" data-arrx="no">Non</button></div>`;
-    if (navigator.vibrate) navigator.vibrate(10); return;
-  }
-  if (b.dataset.arrx === 'no') { arrxClose(); return; }
-  if (b.dataset.arrx === 'yes' && ARRX) {
-    const i = ARRX.i; clearTimeout(ARRX.t); ARRX = null; const s = stOf(cur, i), kept = !!(s.n && s.n.trim());
-    delete s.ar; PHM[cur] = 'pendant'; store(); render();
-    toast(kept ? 'Arrivée annulée · votre note est gardée' : 'Arrivée annulée');
-  }
+  const i = +b.dataset.i, s = stOf(cur, i), old = s.ar; if (!old) return;
+  delete s.ar; PHM[cur] = 'pendant'; store(); render(); if (navigator.vibrate) navigator.vibrate(10);
+  undoBar(`Arrivée de ${old} annulée${s.n && s.n.trim() ? ' · note gardée' : ''}`, () => { stOf(cur, i).ar = old; store(); render(); });
 }
 document.addEventListener('click', e => {
   const ax = e.target.closest('[data-arrx]'); if (ax) { arrxClick(ax); return; }
@@ -855,7 +859,7 @@ document.addEventListener('click', e => {
     if (!S.lv) S.lv = {};
     const a = b.dataset.live;
     if (a === 'go') { delete PHM[cur]; S.lv[cur] = { dep: nowMin() }; toast('Départ ' + fmt(nowMin()) + ' – heures recalculées'); }
-    else if (a === 'reset') { if (!confirm('Revenir aux heures du planning ? (les visites cochées restent cochées)')) return; delete S.lv[cur]; }
+    else if (a === 'reset') { const old = S.lv[cur], c0 = cur; delete S.lv[cur]; store(); render(); undoBar('Heures du planning rétablies', () => { S.lv[c0] = old; store(); render(); }); return; }
     else if (a === 'edit') { const v = prompt('Heure de départ (HH:MM)', fmt((S.lv[cur] && S.lv[cur].dep) ?? nowMin())); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 08:45'); S.lv[cur] = { dep: m }; }
     store(); render();
   }
@@ -870,7 +874,7 @@ document.addEventListener('click', e => {
     S.lz[cur] = Z; store(); render();
   }
   else if (b.dataset.vt != null) { const s = stOf(cur, +b.dataset.vt); const v = prompt('Heure de fin de visite (HH:MM)', s.t || nowHM()); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 10:45'); s.t = fmt(m); store(); render(); }
-  else if (b.dataset.odel != null) { if (confirm('Supprimer cette note d\'une étape retirée ? Elle ne sera pas envoyée.')) { delete S.st[b.dataset.odel]; store(); render(); } }
+  else if (b.dataset.odel != null) { const k = b.dataset.odel, old = S.st[k]; delete S.st[k]; store(); render(); undoBar('Note supprimée', () => { S.st[k] = old; store(); render(); }); }
   else if (b.dataset.ndm != null) { const k = cur + '_' + b.dataset.ndm; NDOPEN = NDOPEN === k ? null : k; softRender(); }
   else if (b.dataset.ndv != null) {
     const i = +b.dataset.ndv, s = stOf(cur, i), v = b.dataset.v;
@@ -878,7 +882,7 @@ document.addEventListener('click', e => {
     s.nd = v === '0' ? isoOf(new Date()) : addWD(tourEnd(), +v); NDOPEN = null; store(); softRender(); toast('Relance le ' + ndShort(s.nd));
   }
   else if (b.dataset.sms != null) { const u = smsLink(+b.dataset.sms); if (!u) return toast('Heure ou numéro de téléphone inconnus'); location.href = u; }
-  else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
+  else if (b.dataset.xdel != null) { const k = +b.dataset.xdel, old = S.x[k]; S.x.splice(k, 1); store(); render(); undoBar(`Visite imprévue « ${old.name} » retirée`, () => { S.x.splice(Math.min(k, S.x.length), 0, old); store(); render(); }); }
 });
 document.addEventListener('input', e => {
   const t = e.target;
@@ -949,7 +953,9 @@ $('icsBtn').onclick = async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   toast(`${r.n} RDV : ouvrez le fichier téléchargé pour l'ajouter à l'agenda`);
 };
-$('wipe').onclick = async () => { const nu = T ? unsent().length : 0; if (!confirm(nu ? `⚠ ${nu} note${nu > 1 ? 's' : ''} ou coche${nu > 1 ? 's' : ''} n'${nu > 1 ? 'ont' : 'a'} jamais été envoyée${nu > 1 ? 's' : ''} au PC.\n\nEffacer quand même la tournée et toutes les notes de ce téléphone ?` : 'Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
+$('wipe').onclick = () => { const nu = T ? unsent().length : 0; document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('main').style.opacity = '.35';
+  undoBar(nu ? `Tournée effacée (⚠ ${nu} non envoyée${nu > 1 ? 's' : ''} au PC)` : 'Tournée effacée de ce téléphone', () => { $('main').style.opacity = ''; }, wipeNow); };
+async function wipeNow() { await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); }
 $('lockNow').onclick = async () => { await forgetPin(); wChain.finally(relock); };
 $('addX').onclick = () => { $('xName').value = ''; $('xNote').value = ''; $('dlgX').showModal(); };
 $('xCancel').onclick = () => $('dlgX').close();
