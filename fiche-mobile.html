@@ -65,6 +65,10 @@ img.svc{width:32px;height:32px;display:block;filter:drop-shadow(0 1px 2px #0004)
 .brf{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}.brf .lt{color:var(--bad,#c92a2a)}
 .abc{display:inline-block;min-width:18px;padding:0 5px;border-radius:5px;color:#fff;font-weight:700;font-size:12px;text-align:center}.abc.A{background:#2b8a3e}.abc.B{background:#1c7ed6}.abc.C{background:#adb5bd}
 
+main{overflow-x:clip;touch-action:pan-y;min-height:75vh}main textarea{touch-action:pan-y}
+.phs button.peek{background:color-mix(in srgb,var(--b) 25%,transparent);color:var(--tx)}
+.arrc{display:inline-flex;align-items:center;gap:6px;border:1px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:inherit;font:inherit;border-radius:10px;padding:6px 10px}.arrc .x{opacity:.75;font-size:12px}
+.arrq{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}.arrq b{flex:1;min-width:120px}.arrq .hb2{flex:0 0 auto}.arrq .yes{background:#fff;color:#c92a2a;font-weight:700}
 .phs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:8px 12px 4px;padding:4px;background:var(--card);border-radius:14px;box-shadow:var(--sh)}
 .phs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;font-weight:600;background:none;color:var(--mu)}.phs button.on{background:var(--b);color:#fff}
 .bdg2{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;line-height:18px}
@@ -607,6 +611,56 @@ function phaseAuto(di) {
   const L = liveOf(di), arr = st.some(x => stOf(di, x.i).ar); return L && L.dep != null || done || arr ? 'pendant' : 'avant';
 }
 const phaseOf = di => PHM[di] || phaseAuto(di);
+/* Changer d'onglet (appui ou glissé) : chaque onglet retrouve l'endroit où on l'avait laissé */
+const PH = ['avant', 'pendant', 'apres'], PHY = {};
+function setPhase(ph) {
+  const old = phaseOf(cur); if (ph === old) return; PHY[cur + old] = scrollY;
+  PHM[cur] = ph; render(); scrollTo(0, Math.min(PHY[cur + ph] || 0, document.documentElement.scrollHeight));
+}
+/* Glisser horizontalement pour passer d'un onglet à l'autre : le contenu suit le doigt, bascule au-delà de 25 % de la largeur
+   (ou d'un geste vif). Ignoré : défilement vertical, champs de saisie, rangées qui défilent, bords de l'écran (geste retour). */
+const SW = { id: null, on: false, block: 0 };
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || !e.isPrimary) return;
+  const pc = document.getElementById('phc'), mn = document.getElementById('main'); if (!pc || !mn.contains(e.target) || e.target.closest('.phs')) return;
+  if (e.target.closest('input,textarea,select,[contenteditable],.qn,.noswipe')) return;
+  if (e.clientX < 28 || e.clientX > innerWidth - 28) return;
+  Object.assign(SW, { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, lock: null, pc, on: false });
+}, { passive: true });
+function swPeek(j) { document.querySelectorAll('.phs button').forEach((b, k) => b.classList.toggle('peek', k === j)); }
+document.addEventListener('pointermove', e => {
+  if (SW.id !== e.pointerId) return;
+  const dx = e.clientX - SW.x0, dy = e.clientY - SW.y0;
+  if (!SW.lock) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    SW.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? 'h' : 'v';
+    if (SW.lock === 'v') { SW.id = null; return; }
+    SW.on = true; SW.pc.style.transition = 'none'; SW.x0 = e.clientX - Math.sign(dx) * 10;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  const i = PH.indexOf(phaseOf(cur)), raw = e.clientX - SW.x0, edge = (i === 0 && raw > 0) || (i === PH.length - 1 && raw < 0);
+  const d = edge ? raw / 4 : raw; SW.dx = d;
+  SW.pc.style.transform = `translateX(${d}px)`; SW.pc.style.opacity = String(1 - Math.min(0.4, Math.abs(d) / innerWidth * 0.7));
+  swPeek(!edge && Math.abs(d) > innerWidth * 0.25 ? i + (d < 0 ? 1 : -1) : -1);
+}, { passive: true });
+function swEnd(e) {
+  if (SW.id !== e.pointerId) return; SW.id = null; if (!SW.on) return; SW.on = false; swPeek(-1);
+  const W = innerWidth, d = SW.dx, v = Math.abs(d) / Math.max(1, performance.now() - SW.t0), i = PH.indexOf(phaseOf(cur)), j = i + (d < 0 ? 1 : -1);
+  const go = e.type === 'pointerup' && j >= 0 && j < PH.length && (Math.abs(d) > W * 0.25 || (v > 0.6 && Math.abs(d) > 60));
+  SW.block = Date.now(); const pc = SW.pc;
+  pc.style.transition = 'transform .18s ease-out, opacity .18s';
+  if (!go) { pc.style.transform = ''; pc.style.opacity = ''; return; }
+  pc.style.transform = `translateX(${d < 0 ? -W : W}px)`; pc.style.opacity = '0';
+  setTimeout(() => {
+    setPhase(PH[j]); if (navigator.vibrate) navigator.vibrate(8);
+    const n = document.getElementById('phc'); if (!n) return;
+    n.style.transition = 'none'; n.style.transform = `translateX(${d < 0 ? W * 0.3 : -W * 0.3}px)`; n.style.opacity = '0'; void n.offsetWidth;
+    n.style.transition = 'transform .2s ease-out, opacity .2s'; n.style.transform = ''; n.style.opacity = '';
+  }, 170);
+}
+document.addEventListener('pointerup', swEnd); document.addEventListener('pointercancel', swEnd);
+/* Après un glissé, le relâcher du doigt ne doit pas « cliquer » le bouton qui était dessous */
+document.addEventListener('click', e => { if (Date.now() - SW.block < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
 const phTabs = ph => `<nav class="phs">${[['avant', 'Avant'], ['pendant', 'Pendant'], ['apres', 'Après']].map(([k, l]) => `<button class="${ph === k ? 'on' : ''}" data-ph="${k}">${l}${k === 'apres' && unsent().length ? ` <span class="bdg2">${unsent().length}</span>` : ''}</button>`).join('')}</nav>`;
 function avantHtml(d, P, L, stops, nDone) {
   const started = !!(L && L.dep != null), endTxt = P && P.end != null ? fmt(P.end) : (d.et || ''), items = [];
@@ -658,7 +712,7 @@ function render() {
       <div class="chips">${chipsOf(p, s, E, P)}${p.ob ? `<span class="chip">🎯 ${esc(p.ob)}</span>` : ''}</div>
       ${w ? `<div class="warnh" style="color:#ffe066">${w}</div>` : ''}
       ${hasGps(p) && !s.ar ? heroNav(p, nextI) : ''}
-      <div class="harr">${s.ar ? `<span>📍 Sur place depuis <b>${esc(s.ar)}</b></span><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
+      <div class="harr">${s.ar ? `<button class="arrc" data-arrx="ask" data-i="${nextI}" title="Appuyer pour annuler l’arrivée">📍 Sur place depuis <b>${esc(s.ar)}</b><span class="x">✕</span></button><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
       ${s.ar ? `<div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
         <div class="qn wrap">${quickOf(p).map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
@@ -718,7 +772,7 @@ function render() {
     + OR.map(({ k, s }) => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(s.nm || 'Étape')}</b> <span class="small">${s.d ? esc(wd(s.d)) : ''}</span></div><div class="tm">${s.v ? '✓ ' + esc(s.t || '') : 'non visité'}</div></div><div class="body"><textarea data-on="${esc(k)}" placeholder="Notes…">${esc(s.n || '')}</textarea><div class="btns"><button class="btn" data-odel="${esc(k)}">🗑 Supprimer cette note</button></div></div></div>`).join('')
     + XO.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea></div></div>`).join('') + '</div>';
   const XTRA = html;
-  html = phTabs(ph) + (ph === 'avant' ? FR + avantHtml(d, P, L, stops, nDone) + PROG : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + PROG + XTRA);
+  html = phTabs(ph) + '<div id="phc">' + (ph === 'avant' ? FR + avantHtml(d, P, L, stops, nDone) + PROG : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + PROG + XTRA) + '</div>';
   if (T.gen) html += `<p class="small" style="text-align:center;opacity:.65;margin:14px 0 4px">Version du PC : ${genTxt(T.gen)}${S.sentAt ? ` · dernier retour envoyé le ${genTxt(S.sentAt)}` : ''}</p>`;
   $('main').innerHTML = html;
   const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n;
@@ -758,7 +812,26 @@ function openAcc(i) {
     ${hasGps(p) ? navBtns(p, i) : ''}`;
   $('dlgAcc').showModal();
 }
+/* Annuler une arrivée pointée par erreur : confirmation dans la carte, sans fenêtre ; la note déjà écrite est gardée */
+let ARRX = null;
+function arrxClose() { if (!ARRX) return; clearTimeout(ARRX.t); const h = document.querySelector('.hero .harr'); if (h && ARRX.html != null) h.innerHTML = ARRX.html; ARRX = null; }
+function arrxClick(b) {
+  const h = b.closest('.harr'); if (!h) return;
+  if (b.dataset.arrx === 'ask') {
+    arrxClose(); const i = +b.dataset.i, s = stOf(cur, i);
+    ARRX = { i, html: h.innerHTML, t: setTimeout(arrxClose, 6000) };
+    h.innerHTML = `<div class="arrq"><b>Annuler l’arrivée de ${esc(s.ar)} ?${s.n && s.n.trim() ? '<br><small style="font-weight:400;opacity:.85">Votre note est gardée.</small>' : ''}</b><button class="hb2 yes" data-arrx="yes">Oui, annuler</button><button class="hb2" data-arrx="no">Non</button></div>`;
+    if (navigator.vibrate) navigator.vibrate(10); return;
+  }
+  if (b.dataset.arrx === 'no') { arrxClose(); return; }
+  if (b.dataset.arrx === 'yes' && ARRX) {
+    const i = ARRX.i; clearTimeout(ARRX.t); ARRX = null; const s = stOf(cur, i), kept = !!(s.n && s.n.trim());
+    delete s.ar; PHM[cur] = 'pendant'; store(); render();
+    toast(kept ? 'Arrivée annulée · votre note est gardée' : 'Arrivée annulée');
+  }
+}
 document.addEventListener('click', e => {
+  const ax = e.target.closest('[data-arrx]'); if (ax) { arrxClick(ax); return; }
   const cb = e.target.closest('[data-ct]');
   if (cb) { const p = T.days[cur].s[+cb.dataset.ct]; if (!p || !p.k) return; S.ct = S.ct || {}; S.ct[kOf(p)] = { d: today(), nm: p.n, k: p.k }; store(); render(); openAcc(+cb.dataset.ct); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; if (navigator.vibrate) navigator.vibrate(20); toast('Contact noté : il partira avec « Envoyer le retour »'); return; }
   const ab = e.target.closest('[data-arr],[data-acc],[data-note2]');
@@ -771,7 +844,7 @@ document.addEventListener('click', e => {
   if (tg && !e.target.closest('a,button,textarea,input')) { const k = cur + '_' + tg.dataset.tog; if (OPEN.has(k)) OPEN.delete(k); else OPEN.add(k); render(); return; }
   const pn = e.target.closest('[data-pn]'); if (pn) { OPEN.add(cur + '_n' + pn.dataset.pn); render(); const ta = document.querySelector(`textarea[data-note="${pn.dataset.pn}"]`); if (ta) ta.focus(); return; }
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ph) { PHM[cur] = b.dataset.ph; render(); scrollTo(0, 0); return; }
+  if (b.dataset.ph) { setPhase(b.dataset.ph); return; }
   if (b.dataset.sendnow) { $('send').click(); return; }
   if (b.dataset.ics) { $('icsBtn').click(); return; }
   if (b.dataset.nav != null) { const d = T.days[cur]; if (b.dataset.nav === 'end') shareNav({ a: d.ea, g: d.eg }, d.el); else { const p = d.s[+b.dataset.nav]; shareNav(p, p.n); } }
@@ -918,7 +991,7 @@ $('pasteClip').onclick = async () => {
   let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { return toast('Accès au presse-papiers refusé : collez manuellement (appui long dans la zone)'); }
   if (await loadFrom(t)) $('dlgLoad').close(); else $('loadTxt').value = t;
 };
-setInterval(() => { if (!T || document.hidden) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; if (planSig() !== lastSig) softRender(); }, 60000);
+setInterval(() => { if (!T || document.hidden || SW.on) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; if (planSig() !== lastSig) softRender(); }, 60000);
 /* Application installable (PWA) : uniquement quand la page est servie en https (GitHub Pages) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 boot();
