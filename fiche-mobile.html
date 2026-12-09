@@ -65,6 +65,20 @@ img.svc{width:32px;height:32px;display:block;filter:drop-shadow(0 1px 2px #0004)
 .brf{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}.brf .lt{color:var(--bad,#c92a2a)}
 .abc{display:inline-block;min-width:18px;padding:0 5px;border-radius:5px;color:#fff;font-weight:700;font-size:12px;text-align:center}.abc.A{background:#2b8a3e}.abc.B{background:#1c7ed6}.abc.C{background:#adb5bd}
 
+.phs{position:sticky;top:0;z-index:5;display:flex;gap:4px;margin:8px 12px 4px;padding:4px;background:var(--card);border-radius:14px;box-shadow:var(--sh)}
+.phs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font:inherit;font-size:14px;font-weight:600;background:none;color:var(--mu)}.phs button.on{background:var(--b);color:#fff}
+.bdg2{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#e03131;color:#fff;font-size:11px;line-height:18px}
+.pre,.post{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin:10px 12px;padding:12px 14px}
+.pre-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}.pre-h b{font-size:17px}.pre-h span{color:var(--mu);font-size:13px}
+.pre-t{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:12px 0 4px}
+.prel{margin:0;padding:0;list-style:none}.prel li{padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.prel li:last-child{border-bottom:0}.prel .lt{color:var(--bad)}
+.go1{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:17px;font-weight:700;background:var(--b);color:#fff;margin:6px 0 4px}
+.lnk2{border:0;background:none;color:var(--b);font:inherit;font-size:13px;text-decoration:underline;padding:4px 0}
+.post-it{border-top:1px solid var(--ln);padding:10px 0}.post-it:first-of-type{border-top:0}.post-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.post-h>span:first-child{font-weight:700;width:16px}.post-it.ok .post-h>span:first-child{color:var(--ok)}.post-it.no .post-h>span:first-child{color:var(--bad)}
+.post-it textarea{width:100%;box-sizing:border-box;margin-top:6px;min-height:64px}.post-n{font-size:14px;margin:4px 0 0 24px;color:var(--tx)}
+.qn.wrap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;justify-content:start;overflow-x:auto}.qn.wrap>*{white-space:nowrap}
+.hero .vis.full{background:#fff;color:var(--b);border-color:#fff;font-size:17px;padding:15px}.hero .vis.lite{border:0;background:none;font-weight:600;font-size:13px;opacity:.9;padding:8px;text-decoration:underline}
+.hero .lbl,.hero .ad{opacity:1}
 .hx{display:flex;gap:8px;margin-top:8px}.hb2{flex:1;border:0;border-radius:12px;padding:10px 6px;font:inherit;font-size:13.5px;font-weight:600;background:#ffffff26;color:#fff}
 .rtinfo{font-size:12px;opacity:.9;margin-top:6px}.lnk2{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:0}
 .rtk{font-size:11px;color:var(--b)}
@@ -584,6 +598,41 @@ function softRender() {
 }
 let lastSig = '';
 const planSig = () => { const P = plan(cur); return P ? P.ord.map(i => P.eta[i] ? Math.round(P.eta[i].a) : '').join(',') + '|' + P.end + '|' + Math.floor(nowMin() / 5) : ''; };
+/* Moment de la journée : avant le départ, pendant la tournée, après la dernière visite (choix manuel possible) */
+const PHM = {};
+function phaseAuto(di) {
+  const d = T.days[di]; if (!d) return 'avant'; const td = today();
+  if (d.d > td) return 'avant'; const st = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz), done = st.filter(x => stOf(di, x.i).v).length;
+  if (d.d < td) return 'apres'; if (st.length && done === st.length) return 'apres';
+  const L = liveOf(di), arr = st.some(x => stOf(di, x.i).ar); return L && L.dep != null || done || arr ? 'pendant' : 'avant';
+}
+const phaseOf = di => PHM[di] || phaseAuto(di);
+const phTabs = ph => `<nav class="phs">${[['avant', 'Avant'], ['pendant', 'Pendant'], ['apres', 'Après']].map(([k, l]) => `<button class="${ph === k ? 'on' : ''}" data-ph="${k}">${l}${k === 'apres' && unsent().length ? ` <span class="bdg2">${unsent().length}</span>` : ''}</button>`).join('')}</nav>`;
+function avantHtml(d, P, L, stops, nDone) {
+  const started = !!(L && L.dep != null), endTxt = P && P.end != null ? fmt(P.end) : (d.et || ''), items = [];
+  stops.forEach(({ p, i }) => { const bf = p.bf || {}, E = P && P.eta[i];
+    if (p.rs === 'a_prendre') { const ph = phoneOf(p.c); items.push(`<li>📞 <b>RDV à prendre</b> : ${esc(p.n)}${ph ? ` · <a href="tel:${ph}">appeler</a>` : ''}</li>`); }
+    const w = E ? closeAt(p.h, E.a) : ''; if (w) items.push(`<li>🕘 <b>${esc(p.n)}</b> : ${esc(w.replace(/^⚠\s*/, ''))}</li>`);
+    if (bf.na && bf.nd && bf.nd <= today()) items.push(`<li class="lt">➡ <b>${esc(p.n)}</b> : action promise en retard, « ${esc(bf.na)} »</li>`);
+    if (bf.al) items.push(`<li>${bf.al === 'dormant' ? '💤' : '⚠'} <b>${esc(p.n)}</b> : ${esc(bf.al)}</li>`);
+    if (bf.op) items.push(`<li>💼 <b>${esc(p.n)}</b> : ${bf.op.length > 1 ? bf.op.length + ' opportunités en cours' : esc(bf.op[0])}</li>`); });
+  const nR = stops.filter(x => x.p.r).length;
+  return `<section class="pre"><div class="pre-h"><b>${esc(wd(d.d)).replace(/^./, c => c.toUpperCase())}</b><span>${stops.length} visite${stops.length > 1 ? 's' : ''}${P ? ` · départ ${fmt(P.st)}` : ''}${endTxt ? ` · fin ${esc(endTxt)}` : ''}</span></div>
+    ${isToday(d) && !started ? `<button class="go1" data-live="go">▶ Je pars</button><button class="lnk2" data-live="edit">Saisir une autre heure de départ</button>` : started ? `<div class="small">Parti à ${fmt(L.dep)} · <button class="lnk2" data-ph="pendant">aller à « Pendant »</button></div>` : ''}
+    <div class="pre-t">À préparer</div>${items.length ? `<ul class="prel">${items.join('')}</ul>` : '<p class="small">Rien de particulier : pas de RDV à prendre ni d’alerte sur les magasins du jour.</p>'}
+    ${nR ? `<button class="btn" data-ics="1" style="width:100%;margin-top:8px">📅 Ajouter ${nR > 1 ? 'les ' + nR + ' RDV' : 'le RDV'} à l'agenda</button>` : ''}
+    <p class="small" style="margin:8px 0 0">Touchez un magasin puis 📋 pour voir sa fiche et son brief.</p></section>`;
+}
+function apresHtml(d, P, stops, nDone) {
+  const rows = stops.map(({ p, i }) => { const s = stOf(cur, i), miss = s.v && !(s.n || '').trim();
+    return `<div class="post-it ${s.v ? 'ok' : 'no'}"><div class="post-h"><span>${s.v ? '✓' : '✗'}</span><b>${esc(p.n)}</b><span class="small">${s.v ? 'visité ' + esc(s.t || '') : 'non visité'}</span>${miss ? '<span class="chip w">note à écrire</span>' : ''}</div>
+      ${miss || !s.v || OPEN.has(cur + '_n' + i) ? `<textarea data-note="${i}" placeholder="${s.v ? 'Ce qui s’est dit, commande, à rappeler…' : 'Pourquoi non visité ? (fermé, pas le temps…)'}">${esc(s.n || '')}</textarea>${s.v ? `<div class="qn wrap">${quickOf(p).map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}` : ''}`
+        : `<div class="post-n" data-pn="${i}">${esc(s.n).replace(/\n/g, '<br>')}${s.na ? `<div class="small">➡ ${esc(s.na)} · ${esc(ndShort(ndOf(s)))}</div>` : ''}<span class="small"> · modifier</span></div>`}</div>`; }).join('');
+  const n = unsent().length;
+  return `<section class="post"><div class="pre-h"><b>Bilan de la journée</b><span>${nDone}/${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div>${rows}
+    <button class="go1" data-sendnow="1">📤 Envoyer le retour${n ? ` (${n})` : ''}</button>
+    ${stops.length - nDone ? '<p class="small">Les magasins non visités sont à replanifier sur le PC (Construire ou Réorganiser).</p>' : ''}</section>`;
+}
 function render() {
   lastSig = T ? planSig() : '';
   const d = T.days[cur], P = plan(cur), L = liveOf(cur);
@@ -595,7 +644,7 @@ function render() {
   $('hstat').innerHTML = `<b>${nDone}/${stops.length}</b> visites${endTxt ? ` · fin <b>${esc(endTxt)}</b>` : ''}${sens.length ? ` <button class="sensi" id="sensi">⚠ sensible</button>` : ''}`;
   $('prog').hidden = false; $('prog').firstChild.style.width = (stops.length ? nDone / stops.length * 100 : 0) + '%';
   const nextI = (stops.find(x => !stOf(cur, x.i).v) || {}).i;
-  let html = frise(P);
+  let html = ''; const FR = frise(P), ph = phaseOf(cur);
   /* ---- Prochaine étape ---- */
   const started = !!(L && L.dep != null);
   const startStrip = P ? `<div class="start"><span>🏁 ${esc(d.sl || 'Départ')} · ${started ? `parti à <b>${fmt(L.dep)}</b>${deltaTag(L.dep, P.st)}` : `départ prévu <b>${fmt(P.st)}</b>`}</span><span class="grow"></span>${started ? `<button class="sec" data-live="edit">✏</button><button class="sec" data-live="reset">↺</button>` : `<button data-live="go">▶ Je pars</button><button class="sec" data-live="edit">✏</button>`}</div>` : '';
@@ -608,20 +657,21 @@ function render() {
       ${p.a ? `<div class="ad">${esc(adr(p))}</div>` : ''}
       <div class="chips">${chipsOf(p, s, E, P)}${p.ob ? `<span class="chip">🎯 ${esc(p.ob)}</span>` : ''}</div>
       ${w ? `<div class="warnh" style="color:#ffe066">${w}</div>` : ''}
-      ${hasGps(p) ? heroNav(p, nextI) : ''}
-      <div class="harr">${s.ar ? `<span>📍 Arrivé à <b>${esc(s.ar)}</b></span><button class="hb2" data-acc="${nextI}">📋 Fiche du magasin</button>` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé · ouvrir la fiche</button>`}</div>
-      <div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
+      ${hasGps(p) && !s.ar ? heroNav(p, nextI) : ''}
+      <div class="harr">${s.ar ? `<span>📍 Sur place depuis <b>${esc(s.ar)}</b></span><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
+      ${s.ar ? `<div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
-        <div class="qn">${quickOf(p).map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
-      <button class="vis" data-vis="${nextI}">✓ Visité — je repars</button>
+        <div class="qn wrap">${quickOf(p).map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
+      <button class="vis full" data-vis="${nextI}">✓ Visité — je repars</button>` : `<button class="vis lite" data-vis="${nextI}">Déjà fait ? ✓ Marquer visité</button>`}
       ${(() => { const R = rtOf(cur), pz = d.s.findIndex(x => x.pz), pzE = pz >= 0 && P ? P.eta[pz] : null, now = nowMin(), lunchSoon = pz >= 0 && isToday(d) && pzE && pzE.a > now - 5 && now >= 660 && now <= 870;
-        return `<div class="hx"><button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
+        return s.ar && !lunchSoon && !R ? '' : `<div class="hx">${s.ar ? '' : '<button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>'}${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
         ${R ? `<div class="rtinfo">🔄 Trajets actualisés à ${fmt(R.t)} depuis la ${esc(R.src)} · sans trafic <button class="lnk2" data-rt="off">annuler</button></div>` : ''}`; })()}
-      ${nDone === 0 ? startStrip : ''}</section>`;
+      ${nDone === 0 && started ? startStrip : ''}</section>`;
   } else if (stops.length) {
     html += `<section class="hero go"><div class="done-all"><b>🎉 Journée terminée</b>${nDone} visite${nDone > 1 ? 's' : ''} faite${nDone > 1 ? 's' : ''}. Pensez à envoyer le retour.</div>
       ${d.ea || d.eg ? heroNav({ a: d.ea, g: d.eg }, 'end') : ''}</section>`;
   }
+  const HERO = html; html = '';
   /* ---- Étapes ---- */
   html += `<div class="sec-t"><span>Programme</span><span>${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div><div class="tl">`;
   let vn = 0, prevDep = P ? P.st : null;
@@ -658,6 +708,7 @@ function render() {
   const endP = { a: d.ea, g: d.eg };
   html += `<div class="it last"><div class="rail"><span class="dot">🛏</span></div><div class="cd" style="border-style:dashed"><div class="ch" data-tog="end"><div class="nm"><b>${esc(d.el || 'Arrivée')}</b><small>${esc(d.ea || '')}</small></div><div class="tm">${P && P.end != null ? fmt(P.end) + (P.active ? deltaTag(P.end, P.planEnd) : '') : esc(d.et || '')}<small>arrivée</small></div><span class="chev">›</span></div>
     ${OPEN.has(cur + '_end') && hasGps(endP) ? `<div class="body">${navBtns(endP, 'end')}</div>` : ''}</div></div></div>`;
+  const PROG = html; html = '';
   /* Imprévues */
   const xs = S.x.filter(x => x.di === cur);
   if (xs.length) html += `<div class="sec-t" style="margin-top:14px"><span>Visites imprévues</span><span>${xs.length}</span></div><div class="xtra">` + xs.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea><div class="btns"><button class="btn" data-xdel="${S.x.indexOf(x)}">Retirer</button></div></div></div>`).join('') + '</div>';
@@ -666,6 +717,8 @@ function render() {
   if (OR.length || XO.length) html += `<div class="sec-t" style="margin-top:14px"><span>Notes d'étapes retirées par le PC</span><span>${OR.length + XO.length}</span></div><p class="small" style="margin:0 16px 8px">Ces étapes ne sont plus dans la tournée, mais vos notes sont gardées et partiront avec le retour.</p><div class="xtra">`
     + OR.map(({ k, s }) => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(s.nm || 'Étape')}</b> <span class="small">${s.d ? esc(wd(s.d)) : ''}</span></div><div class="tm">${s.v ? '✓ ' + esc(s.t || '') : 'non visité'}</div></div><div class="body"><textarea data-on="${esc(k)}" placeholder="Notes…">${esc(s.n || '')}</textarea><div class="btns"><button class="btn" data-odel="${esc(k)}">🗑 Supprimer cette note</button></div></div></div>`).join('')
     + XO.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea></div></div>`).join('') + '</div>';
+  const XTRA = html;
+  html = phTabs(ph) + (ph === 'avant' ? FR + avantHtml(d, P, L, stops, nDone) + PROG : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + PROG + XTRA);
   if (T.gen) html += `<p class="small" style="text-align:center;opacity:.65;margin:14px 0 4px">Version du PC : ${genTxt(T.gen)}${S.sentAt ? ` · dernier retour envoyé le ${genTxt(S.sentAt)}` : ''}</p>`;
   $('main').innerHTML = html;
   const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n;
@@ -707,21 +760,25 @@ function openAcc(i) {
 document.addEventListener('click', e => {
   const ab = e.target.closest('[data-arr],[data-acc],[data-note2]');
   if (ab) { const i = +(ab.dataset.arr ?? ab.dataset.acc ?? ab.dataset.note2);
-    if (ab.dataset.arr != null) { const s = stOf(cur, i); s.ar = nowHM(); store(); render(); if (navigator.vibrate) navigator.vibrate(20); openAcc(i); return; }
+    if (ab.dataset.arr != null) { const s = stOf(cur, i); s.ar = nowHM(); delete PHM[cur]; store(); render(); if (navigator.vibrate) navigator.vibrate(20); openAcc(i); return; }
     if (ab.dataset.acc != null) { openAcc(i); return; }
     $('dlgAcc').close(); const nx = T.days[cur].s.findIndex((x, k) => !x.pz && !stOf(cur, k).v); if (i !== nx) { OPEN.add(cur + '_' + i); render(); }
     setTimeout(() => { const ta = document.querySelector(`.hero textarea[data-note="${i}"]`) || document.querySelector(`textarea[data-note="${i}"]`); if (ta) { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); ta.focus(); } }, 60); return; }
   const tg = e.target.closest('[data-tog]');
   if (tg && !e.target.closest('a,button,textarea,input')) { const k = cur + '_' + tg.dataset.tog; if (OPEN.has(k)) OPEN.delete(k); else OPEN.add(k); render(); return; }
+  const pn = e.target.closest('[data-pn]'); if (pn) { OPEN.add(cur + '_n' + pn.dataset.pn); render(); const ta = document.querySelector(`textarea[data-note="${pn.dataset.pn}"]`); if (ta) ta.focus(); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ph) { PHM[cur] = b.dataset.ph; render(); scrollTo(0, 0); return; }
+  if (b.dataset.sendnow) { $('send').click(); return; }
+  if (b.dataset.ics) { $('icsBtn').click(); return; }
   if (b.dataset.nav != null) { const d = T.days[cur]; if (b.dataset.nav === 'end') shareNav({ a: d.ea, g: d.eg }, d.el); else { const p = d.s[+b.dataset.nav]; shareNav(p, p.n); } }
-  else if (b.dataset.day != null) { cur = +b.dataset.day; OPEN.clear(); render(); scrollTo(0, 0); }
-  else if (b.dataset.vis != null) { const i = +b.dataset.vis, s = stOf(cur, i); s.v = !s.v; s.t = s.v ? nowHM() : ''; if (s.v) { OPEN.delete(cur + '_' + i); toast('✓ Visite enregistrée à ' + s.t + (s.n.trim() ? '' : ' · ajoutez une note en ouvrant la carte')); if (navigator.vibrate) navigator.vibrate(30); } store(); render(); if (s.v) scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (b.dataset.day != null) { cur = +b.dataset.day; delete PHM[cur]; OPEN.clear(); render(); scrollTo(0, 0); }
+  else if (b.dataset.vis != null) { const i = +b.dataset.vis, s = stOf(cur, i); s.v = !s.v; delete PHM[cur]; s.t = s.v ? nowHM() : ''; if (s.v) { OPEN.delete(cur + '_' + i); toast('✓ Visite enregistrée à ' + s.t + (s.n.trim() ? '' : ' · ajoutez une note en ouvrant la carte')); if (navigator.vibrate) navigator.vibrate(30); } store(); render(); if (s.v) scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (b.dataset.qn != null) { const i = +b.dataset.qn, s = stOf(cur, i), q = quickOf(T.days[cur].s[i])[+b.dataset.q]; s.n = (s.n.trim() ? s.n.replace(/\s*$/, '') + '\n' : '') + q; store(); render(); const ta = document.querySelector(`.hero textarea[data-note="${i}"]`) || document.querySelector(`textarea[data-note="${i}"]`); if (ta) { ta.scrollTop = ta.scrollHeight; } toast('Ajouté à la note'); }
   else if (b.dataset.live) {
     if (!S.lv) S.lv = {};
     const a = b.dataset.live;
-    if (a === 'go') { S.lv[cur] = { dep: nowMin() }; toast('Départ ' + fmt(nowMin()) + ' – heures recalculées'); }
+    if (a === 'go') { delete PHM[cur]; S.lv[cur] = { dep: nowMin() }; toast('Départ ' + fmt(nowMin()) + ' – heures recalculées'); }
     else if (a === 'reset') { if (!confirm('Revenir aux heures du planning ? (les visites cochées restent cochées)')) return; delete S.lv[cur]; }
     else if (a === 'edit') { const v = prompt('Heure de départ (HH:MM)', fmt((S.lv[cur] && S.lv[cur].dep) ?? nowMin())); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 08:45'); S.lv[cur] = { dep: m }; }
     store(); render();
