@@ -32,8 +32,9 @@ main{padding:12px}
 .hero .eta{text-align:right;font-weight:800;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}.hero .eta small{display:block;font-size:11px;font-weight:500;opacity:.85;margin-top:3px}
 .hero .ad{font-size:13px;opacity:.9;margin-top:4px}
 .hero .chips{margin-top:8px}.hero .chip{background:#ffffff26;color:#fff}.hero .chip.w{background:#ffd43b;color:#5c3c00}
-.hero .acts{display:grid;grid-template-columns:2.4fr 1fr 1fr;gap:8px;margin-top:12px}.hero .acts.tel{grid-template-columns:2.2fr 1fr 1fr 1fr}
-img.svc{width:26px;height:26px;border-radius:6px;display:block;background:#fff}.btns.nav .btn.ic{flex:0 0 58px;display:flex;align-items:center;justify-content:center;padding:8px}
+.hero .acts{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:12px;align-items:center}.hero .acts.tel{grid-template-columns:1fr auto auto 52px}
+.hero .hb.ic,.btns.nav .btn.ic{background:none;border:0;box-shadow:none;padding:4px 6px;min-width:0;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+img.svc{width:32px;height:32px;display:block;filter:drop-shadow(0 1px 2px #0004)}
 .hero .hb{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:12px;padding:12px 6px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;background:#ffffff26;color:#fff}
 .hero .hb.pri{background:#fff;color:var(--b);white-space:nowrap;font-size:13.5px}
 .hero .vis{width:100%;margin-top:8px;border:2px solid #ffffffb3;background:transparent;color:#fff;border-radius:12px;padding:12px;font:inherit;font-weight:700;font-size:15px}
@@ -516,7 +517,7 @@ function smsLink(i) {
 }
 function heroNav(p, i) {
   const ph = phoneOf(p.c);
-  return `<div class="acts ${ph ? 'tel' : ''}"><button class="hb pri" data-nav="${i}">🚗 Waze + Coyote</button><a class="hb" href="${wz(p)}" target="_blank" rel="noopener" aria-label="Waze">${ico('waze.com', 'Waze')}</a><a class="hb" href="${gm(p)}" target="_blank" rel="noopener" aria-label="Google Maps">${ico('maps.google.com', 'Maps')}</a>${ph ? `<a class="hb" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div>${ph ? `<div class="hx"><button class="hb2" data-sms="${i}">✉️ Prévenir de mon heure d'arrivée</button></div>` : ''}`;
+  return `<div class="acts ${ph ? 'tel' : ''}"><button class="hb pri" data-nav="${i}">🚗 Waze + Coyote</button><a class="hb ic" href="${wz(p)}" target="_blank" rel="noopener" aria-label="Waze">${ico('waze.com', 'Waze')}</a><a class="hb ic" href="${gm(p)}" target="_blank" rel="noopener" aria-label="Google Maps">${ico('maps.google.com', 'Maps')}</a>${ph ? `<a class="hb" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div>${ph ? `<div class="hx"><button class="hb2" data-sms="${i}">✉️ Prévenir de mon heure d'arrivée</button></div>` : ''}`;
 }
 function chipsOf(p, s, E, P) {
   const c = [];
