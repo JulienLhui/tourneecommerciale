@@ -108,6 +108,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 .hnote textarea{margin:0;min-height:58px;background:#ffffffeb;color:#1d2433;border:0}
 .hnote .qn button{background:#ffffff26;color:#fff;border-color:#ffffff40}
 .hnote .hl{font-size:12px;font-weight:700;opacity:.9;margin:0 2px 6px;display:flex;justify-content:space-between}
+.na{display:flex;gap:6px;margin-top:8px}.na input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border:1px solid var(--ln,#d5dbe3);border-radius:10px;background:var(--card,#fff);color:inherit}.na input[type=date]{flex:0 0 140px}
 </style>
 </head>
 <body>
@@ -129,6 +130,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 </dialog>
 <dialog id="dlgMore"><h3>Options</h3>
   <div class="btns"><button class="btn p" id="openLoad">📋 Charger une nouvelle tournée</button></div>
+  <div class="btns"><button class="btn" id="icsBtn">📅 Ajouter les RDV à l'agenda</button></div>
   <label>Thème</label><div class="seg3" id="themeSeg"><button data-th="auto">Auto</button><button data-th="light">☀️ Clair</button><button data-th="dark">🌙 Sombre</button></div>
   <p class="small" id="fieldsInfo"></p>
   <div class="btns"><button class="btn" id="lockNow">🔒 Verrouiller et oublier ce téléphone</button></div>
@@ -160,7 +162,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const nowHM = () => new Date().toTimeString().slice(0, 5);
-const FIELD_LBL = { addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' };
+const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' };
 const SENSITIVE = ['contact', 'ca'];
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', m.length > 70 ? 6000 : 2600); }
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
@@ -299,7 +301,7 @@ const kOf = p => p.k ? String(p.k).replace(/\s+/g, '') : 'L:' + slug(p.n);
 function sidOf(d, i) { const p = d.s[i], k = kOf(p); let n = 0; for (let j = 0; j < i; j++) if (!d.s[j].pz && kOf(d.s[j]) === k) n++; return d.d + '/' + k + (n ? '#' + (n + 1) : ''); }
 const key = (di, i) => sidOf(T.days[di], i);
 function sidMap(t) { const m = new Map(); t.days.forEach(d => d.s.forEach((p, i) => { if (!p.pz) m.set(sidOf(d, i), { p, d: d.d }); })); return m; }
-const filled = s => s && (s.v || (s.n && s.n.trim()));
+const filled = s => s && (s.v || (s.n && s.n.trim()) || s.na || s.nd);
 /* Ancien format (clé « jour_rang ») : repris avec la tournée à laquelle les notes appartenaient */
 function migrateS(S0, T0) {
   S0.st = S0.st || {}; S0.x = S0.x || []; S0.sent = S0.sent || {};
@@ -475,11 +477,23 @@ function closeAt(h, a) { /* repère une heure de fermeture dans les horaires (ex
   return '⚠ Arrivée prévue ' + fmt(a) + ' : vérifier les horaires';
 }
 const OPEN = new Set();
-const QUICK = ['✅ Commande passée', '📦 Réassort à faire', '📅 À rappeler', '🙅 Responsable absent', '🏷️ PLV / implantation', '💬 Devis demandé'];
+const QUICK = ['✅ Commande passée', '📅 À rappeler', '🙅 Responsable absent', '🎯 Présentation gamme', '📦 Réassort à faire', '🏷️ PLV / implantation', '💬 Devis demandé'];
+/* Prochaine action + date de relance : partent dans le retour (note du compte, donc « Note tournée » dans Excel) */
+const naBlock = i => { const s = stOf(cur, i); return `<div class="na"><input data-na="${i}" value="${esc(s.na || '')}" placeholder="➡ Prochaine action (ex. envoyer le devis)"><input type="date" data-nd="${i}" value="${esc(s.nd || '')}" aria-label="Date de relance"></div>`; };
+const naTxt = s => (s.na || s.nd) ? `➡ Prochaine action : ${s.na || '(à préciser)'}${s.nd ? ' — relance le ' + s.nd.split('-').reverse().join('/') : ''}` : '';
 const phoneOf = c => { const m = String(c || '').match(/(\+33\s?|0)[1-9](?:[ .-]?\d{2}){4}/); return m ? m[0].replace(/[^\d+]/g, '') : ''; };
+/* SMS déjà rempli avec l'heure d'arrivée recalculée (arrondie aux 5 min supérieures) */
+function smsLink(i) {
+  const d = T.days[cur], p = d.s[i], ph = phoneOf(p.c); if (!ph) return null;
+  const P = plan(cur), E = P && P.eta[i], a = E ? E.a : toMin(p.t); if (a == null) return null;
+  const h = Math.ceil(a / 5) * 5, t = Math.floor(h / 60) + 'h' + String(h % 60).padStart(2, '0');
+  const late = p.r && toMin(p.r) != null && h > toMin(p.r);
+  const txt = `Bonjour, ${late ? `je vais avoir un peu de retard sur notre rendez-vous de ${p.r.replace(':', 'h')} : ` : ''}j'arriverai vers ${t}${late ? '' : p.r ? ' pour notre rendez-vous' : ''}. ${T.sg ? T.sg : 'Bonne journée'}`;
+  return 'sms:' + ph + '?body=' + encodeURIComponent(txt);
+}
 function heroNav(p, i) {
   const ph = phoneOf(p.c);
-  return `<div class="acts ${ph ? 'tel' : ''}"><button class="hb pri" data-nav="${i}">🚗 Waze + Coyote</button><a class="hb" href="${wz(p)}" target="_blank" rel="noopener">Waze</a><a class="hb" href="${gm(p)}" target="_blank" rel="noopener">Maps</a>${ph ? `<a class="hb" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div>`;
+  return `<div class="acts ${ph ? 'tel' : ''}"><button class="hb pri" data-nav="${i}">🚗 Waze + Coyote</button><a class="hb" href="${wz(p)}" target="_blank" rel="noopener">Waze</a><a class="hb" href="${gm(p)}" target="_blank" rel="noopener">Maps</a>${ph ? `<a class="hb" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div>${ph ? `<div class="hx"><button class="hb2" data-sms="${i}">✉️ Prévenir de mon heure d'arrivée</button></div>` : ''}`;
 }
 function chipsOf(p, s, E, P) {
   const c = [];
@@ -487,7 +501,9 @@ function chipsOf(p, s, E, P) {
   else if (p.rs === 'a_prendre') c.push('<span class="chip w">📞 RDV à prendre</span>');
   if (p.du) c.push(`<span class="chip">⏱ ${p.du} min</span>`);
   if (E && !s.v && P && P.active) { const w = closeAt(p.h, E.a); if (w) c.push('<span class="chip w">⚠ horaires</span>'); }
+  if (p.fq && !s.v && (p.fq[0] == null || p.fq[0] >= p.fq[1])) c.push(`<span class="chip w">🔁 ${p.fq[0] == null ? 'jamais vu' : 'retard ' + (p.fq[0] - p.fq[1]) + ' j'}</span>`);
   if (s.n && s.n.trim()) c.push('<span class="chip ok">📝 note</span>');
+  if (s.na || s.nd) c.push(`<span class="chip ok">➡ ${s.nd ? 'relance ' + s.nd.slice(8, 10) + '/' + s.nd.slice(5, 7) : 'action'}</span>`);
   return c.join('');
 }
 function render() {
@@ -516,7 +532,7 @@ function render() {
       ${hasGps(p) ? heroNav(p, nextI) : ''}
       <div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
-        <div class="qn">${QUICK.map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div></div>
+        <div class="qn">${QUICK.map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
       <button class="vis" data-vis="${nextI}">✓ Visité — je repars</button>
       ${(() => { const R = rtOf(cur), pz = d.s.findIndex(x => x.pz), pzE = pz >= 0 && P ? P.eta[pz] : null, now = nowMin(), lunchSoon = pz >= 0 && isToday(d) && pzE && pzE.a > now - 5 && now >= 660 && now <= 870;
         return `<div class="hx"><button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
@@ -546,7 +562,7 @@ function render() {
     const city = String(p.a || '').match(/\b\d{5}\s+([^,]+)/); const sub = city && norm2(city[1]) !== norm2(p.n) ? city[1] : '';
     const kv = [
       p.a ? ['📍', esc(adr(p))] : null, p.h ? ['🕘', esc(p.h).replace(/\n/g, '<br>')] : null, p.ob ? ['🎯', esc(p.ob)] : null,
-      p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null),
+      p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null), fqTxt(p) ? ['🔁', fqTxt(p)] : null, p.lc ? ['✉', 'Dernier contact ' + fr(p.lc)] : null,
       p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}`] : null, p.cm ? ['📝', esc(p.cm)] : null
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
     html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
@@ -555,7 +571,7 @@ function render() {
       ${open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
         <div class="btns"><button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité à ' + esc(s.t) + ' · annuler' : '✓ Marquer visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏ Heure</button>` : ''}</div>
         ${isNext ? '<div class="small" style="margin-top:8px">📝 Les notes de ce magasin sont dans la carte du haut.</div>' : `<textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea>
-        <div class="qn">${QUICK.map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>`}</div>` : ''}</div></div>`;
+        <div class="qn">${QUICK.map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}`}</div>` : ''}</div></div>`;
     prevDep = toMin(p.t) != null ? toMin(p.t) + (+p.du || 0) : prevDep;
   });
   /* Arrivée */
@@ -588,6 +604,8 @@ const norm2 = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, 
 /* Adresse à afficher : sans l'enseigne ajoutée pour la recherche GPS */
 const adr = p => String(p.a || '').replace(/^Bureau Vallée,\s*/, '').replace(new RegExp('^' + String(p.n || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ',\\s*'), '');
 /* Fiche du compte : appui sur le haut de la carte (nom, heure, adresse) */
+/* « BV : 120 j sans visite · idéal 90 j → en retard de 30 j » */
+function fqTxt(p) { if (!p.fq) return ''; const [ds, f, ty] = p.fq; if (ds == null) return `${ty} : jamais visité · idéal tous les ${f} j`; return `${ty} : ${ds} j sans visite · idéal ${f} j${ds >= f ? ` → <b style="color:var(--warn,#c77700)">en retard de ${ds - f} j</b>` : ` → dans les temps (${f - ds} j)`}`; }
 function openAcc(i) {
   const p = T.days[cur].s[i]; if (!p) return;
   const row = (l, v) => v ? `<span>${l}</span><span>${v}</span>` : '';
@@ -595,7 +613,7 @@ function openAcc(i) {
     <div class="fl">${row('Arrivée prévue', esc(p.t || ''))}${row('Sur place', p.du ? p.du + ' min' : '')}
       ${row('RDV', p.r ? esc(p.r) + (p.rs === 'ok' ? ' ✓ confirmé' : '') : p.rs === 'a_prendre' ? 'à prendre' : '')}
       ${row('Horaires', p.h ? esc(p.h).replace(/\n/g, '<br>') : '')}${row('Objectif', p.ob ? esc(p.ob) : '')}
-      ${row('Dernière visite', p.lv ? fr(p.lv) : '')}${row('Contact', p.c ? tel(p.c) : '')}
+      ${row('Dernière visite', p.lv ? fr(p.lv) : '')}${row('Fréquence', fqTxt(p))}${row('Dernier contact', p.lc ? fr(p.lc) + ' <small>(information, ne remplace pas une visite)</small>' : '')}${row('Contact', p.c ? tel(p.c) : '')}
       ${row('CA YTD', p.ca ? `${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}` : '')}${row('Commentaire', p.cm ? esc(p.cm) : '')}</div>
     ${hasGps(p) ? navBtns(p, i) : ''}`;
   $('dlgAcc').showModal();
@@ -628,11 +646,13 @@ document.addEventListener('click', e => {
   }
   else if (b.dataset.vt != null) { const s = stOf(cur, +b.dataset.vt); const v = prompt('Heure de fin de visite (HH:MM)', s.t || nowHM()); if (v == null) return; const m = toMin(v.trim()); if (m == null) return toast('Format attendu : 10:45'); s.t = fmt(m); store(); render(); }
   else if (b.dataset.odel != null) { if (confirm('Supprimer cette note d\'une étape retirée ? Elle ne sera pas envoyée.')) { delete S.st[b.dataset.odel]; store(); render(); } }
+  else if (b.dataset.sms != null) { const u = smsLink(+b.dataset.sms); if (!u) return toast('Heure ou numéro de téléphone inconnus'); location.href = u; }
   else if (b.dataset.xdel != null) { if (confirm('Retirer cette visite imprévue ?')) { S.x.splice(+b.dataset.xdel, 1); store(); render(); } }
 });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.note != null) { stOf(cur, +t.dataset.note).n = t.value; store(); const hl = t.closest('.hnote'); if (hl) hl.querySelector('.hl span:last-child').textContent = t.value.trim() ? '✓ enregistrées' : ''; const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
+  if (t.dataset.na != null || t.dataset.nd != null) { const s = stOf(cur, +(t.dataset.na ?? t.dataset.nd)); if (t.dataset.na != null) s.na = t.value; else s.nd = t.value; store(); const n = unsent().length, bd = $('sendN'); bd.hidden = !n; bd.textContent = n; }
   if (t.dataset.xn != null) { S.x[+t.dataset.xn].n = t.value; store(); }
   if (t.dataset.on != null && S.st[t.dataset.on]) { S.st[t.dataset.on].n = t.value; store(); }
 });
@@ -642,7 +662,7 @@ function hsh(x) { let h = 0x811c9dc5; for (const c of String(x)) { h ^= c.codePo
 function orphans() { const B = T ? sidMap(T) : new Map(); return Object.keys(S.st).filter(k => filled(S.st[k]) && !B.has(k)).map(k => ({ k, s: S.st[k] })); }
 function retLines() {
   const clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim(), out = [];
-  const add = (id, k, name, date, s) => { const note = (s.n || '').trim(), h = hsh((s.v ? 1 : 0) + '|' + (s.t || '') + '|' + note);
+  const add = (id, k, name, date, s) => { const note = [(s.n || '').trim(), naTxt(s)].filter(Boolean).join('\n'), h = hsh((s.v ? 1 : 0) + '|' + (s.t || '') + '|' + note);
     out.push({ id, h, txt: `#V ${k} | ${clean(name)} | ${date}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'} | #R ${id}~${h}` + (note ? '\n' + note.replace(/^#/gm, '♯') : '') }); };
   T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id]; if (filled(s)) add(s.rid || id, p.k || 'L:' + clean(p.n), p.n, d.d, s); }));
   orphans().forEach(({ k, s }) => add(s.rid || k, s.k || 'L:' + clean(s.nm || '?'), s.nm || 'Étape retirée', s.d || (k.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] || T.days[0].d, s));
@@ -678,6 +698,25 @@ document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => app
 matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
 applyTheme();
 $('closeMore').onclick = () => $('dlgMore').close();
+/* Fichier agenda (.ics) : un événement par RDV de la tournée, rappel 30 min avant. Heures locales du téléphone. */
+function icsText() {
+  const z = n => String(n).padStart(2, '0'), dt = (d, m) => d.replace(/-/g, '') + 'T' + z(Math.floor(m / 60)) + z(m % 60) + '00';
+  const esc2 = x => String(x || '').replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'), now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = [];
+  T.days.forEach(d => d.s.forEach((p, i) => { const r = toMin(p.r); if (p.pz || r == null) return;
+    const du = +(p.du ?? p.vd) || 60;
+    ev.push(['BEGIN:VEVENT', `UID:${hsh(T.id + sidOf(d, i))}-${d.d}@fiche-tournee`, `DTSTAMP:${now}`, `DTSTART:${dt(d.d, r)}`, `DTEND:${dt(d.d, r + du)}`,
+      `SUMMARY:${esc2('RDV ' + p.n)}`, p.a ? `LOCATION:${esc2(adr(p))}` : '', `DESCRIPTION:${esc2([p.ob && 'Objectif : ' + p.ob, p.c && 'Contact : ' + p.c, 'Tournée ' + T.n].filter(Boolean).join('\n'))}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc2('RDV ' + p.n)}`, 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n')); }));
+  return { n: ev.length, txt: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fiche tournee//FR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n') };
+}
+$('icsBtn').onclick = async () => {
+  const r = icsText(); if (!r.n) return toast('Aucun RDV avec une heure dans cette tournée');
+  const name = ('RDV ' + T.n).replace(/[^\w -]+/g, '_') + '.ics', file = new File([r.txt], name, { type: 'text/calendar' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'RDV ' + T.n }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  toast(`${r.n} RDV : ouvrez le fichier téléchargé pour l'ajouter à l'agenda`);
+};
 $('wipe').onclick = async () => { const nu = T ? unsent().length : 0; if (!confirm(nu ? `⚠ ${nu} note${nu > 1 ? 's' : ''} ou coche${nu > 1 ? 's' : ''} n'${nu > 1 ? 'ont' : 'a'} jamais été envoyée${nu > 1 ? 's' : ''} au PC.\n\nEffacer quand même la tournée et toutes les notes de ce téléphone ?` : 'Effacer la tournée et toutes les notes de ce téléphone ?')) return; await wChain; delete ALL[T.id]; delete ALL._last; const rest = Object.keys(ALL).length; T = null; if (rest) await writeEnc(JSON.stringify(ALL)); else localStorage.removeItem(LSK2); location.replace(location.pathname); };
 $('lockNow').onclick = async () => { await forgetPin(); wChain.finally(relock); };
 $('addX').onclick = () => { $('xName').value = ''; $('xNote').value = ''; $('dlgX').showModal(); };
