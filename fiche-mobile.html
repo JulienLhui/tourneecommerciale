@@ -119,6 +119,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 .frise .dr{background:repeating-linear-gradient(135deg,#9aa5b1 0 3px,#c4ccd6 3px 6px)}.frise .wt{background:#e9edf2}.frise .vi{background:#0b5cad}.frise .ok{background:#2f9e44}.frise .pz{background:#f2b705}
 .frise .fb b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#e03131}.frise .fh{position:relative;height:14px;font-size:10px;opacity:.6}.frise .fh i{position:absolute;transform:translateX(-50%);font-style:normal}
 [data-theme=dark] .frise .wt{background:#2a3140}
+.it.isrdv .cd{box-shadow:inset 4px 0 0 #7048e8}.it.isrdv .dot{background:#7048e8;color:#fff;border-color:#7048e8}.chip.rdvx{font-weight:700;box-shadow:0 0 0 1px currentColor inset}
 </style>
 </head>
 <body>
@@ -537,7 +538,7 @@ function heroNav(p, i) {
 }
 function chipsOf(p, s, E, P) {
   const c = [];
-  if (p.r) c.push(`<span class="chip ${p.rs === 'ok' ? 'ok' : ''}">RDV ${esc(p.r)}${p.rs === 'ok' ? ' ✓' : ''}</span>`);
+  if (p.r) c.push(`<span class="chip rdvx ${p.rs === 'ok' ? 'ok' : ''}">📅 RDV ${esc(p.r)}${p.rs === 'ok' ? ' ✓' : ''}</span>`);
   else if (p.rs === 'a_prendre') c.push('<span class="chip w">📞 RDV à prendre</span>');
   if (p.du) c.push(`<span class="chip">⏱ ${p.du} min</span>`);
   if (E && !s.v && P && P.active) { const w = closeAt(p.h, E.a); if (w) c.push('<span class="chip w">⚠ horaires</span>'); }
@@ -632,7 +633,7 @@ function render() {
       p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null), fqTxt(p) ? ['🔁', fqTxt(p)] : null, p.lc ? ['✉', 'Dernier contact ' + fr(p.lc)] : null,
       p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}`] : null, p.cm ? ['📝', esc(p.cm)] : null
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
-    html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
+    html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${p.r ? 'isrdv' : ''} ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
       <div class="rail"><span class="dot">${s.v ? '✓' : vn}</span></div>
       <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
       ${open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
