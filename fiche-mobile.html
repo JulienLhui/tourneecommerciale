@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-VDo4LJ2Fzz+wY74IAhqACv6z89lTm1Q/SdGWe4QFhTw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-a91ITU01uoxXH5MPCiNOGEFbcUiiMF/7hWKO7Jo/bCc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -881,7 +881,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v88</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v90</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. BV Auxerre">
@@ -1946,7 +1946,7 @@ function pxRowsOf(ws) { return XLSX.utils.sheet_to_json(ws, { header: 1, raw: tr
 /* Price list Bands ou Bureau Vallée : feuille « Price List - English », en-têtes « Fellowes European Code », « Future Band A EU € »… */
 function pxParseList(wb, src) {
   for (const sn of [...wb.SheetNames].sort((a, b) => /price list/i.test(b) - /price list/i.test(a))) {
-    const R = pxRowsOf(wb.Sheets[sn]); const hr = R.slice(0, 15).findIndex(r => (r || []).some(x => pxN(x).startsWith('fellowes european')));
+    const R = pxRowsOf(wb.Sheets[sn]); const hr = R.slice(0, 40).findIndex(r => (r || []).some(x => pxN(x).startsWith('fellowes european')));
     if (hr < 0) continue;
     const H = R[hr].map(x => pxN(x)), col = (...k) => H.findIndex(h => k.some(x => h.startsWith(x)));
     const c = { code: col('fellowes european'), cat: col('category'), sub: col('subcategory'), rrp: col('future rrp'), rrp0: col('current rrp'), dead: col('future dead net'), best: col('future best net'), st: col('item status'), ean: col('ean code'), h1: col('jan jun invoice'), h2: col('jul dec invoice') };
@@ -2023,8 +2023,24 @@ let PX = { items: new Map(), info: {} }, PXF = {}, PXC = { p: null, src: '', lvl
 const PXDIR_OK = typeof window.showDirectoryPicker === 'function';
 const pxIsXl = n => /\.(xlsx|xlsm|xlsb|xls)$/i.test(n) && !/^~\$/.test(n);
 /* Quel tarif ? D'après le nom (« Tarif DL », « Bands », « Price list BV »), sinon d'après le contenu */
+/* v90 : diagnostic lisible quand un tarif n'est pas reconnu (format du fichier, feuilles, en-têtes vus ; jamais de montant) */
+function pxSig(buf) { const u = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)); return [...u].map(x => x.toString(16).padStart(2, '0')).join(' '); }
+function pxDiag(wb) {
+  const isNum = v => typeof v === 'number' || /^[\s€$%.,+\-0-9]*$/.test(String(v));
+  return wb.SheetNames.slice(0, 6).map(sn => { const R = pxRowsOf(wb.Sheets[sn]);
+    const hr = R.slice(0, 60).find(r => (r || []).filter(x => x != null && x !== '' && !isNum(x)).length >= 4);
+    const hs = hr ? hr.filter(x => x != null && x !== '' && !isNum(x)).slice(0, 14).map(x => '« ' + String(x).replace(/\s+/g, ' ').trim().slice(0, 28) + ' »').join(', ') : 'aucune ligne d’en-têtes';
+    return `feuille « ${sn} » (${R.length} lignes) : ${hs}`; }).join(' ; ') + (wb.SheetNames.length > 6 ? ` ; et ${wb.SheetNames.length - 6} autres feuilles` : '');
+}
 function pxParseFile(name, buf) {
-  const wb = XLSX.read(buf, { type: 'array' }), nm = ' ' + pxN(name) + ' ';
+  const sig = pxSig(buf), zip = sig.startsWith('50 4b 03 04'), cfb = sig.startsWith('d0 cf 11 e0');
+  if (!buf.byteLength) throw new Error('fichier vide (0 octet lu)');
+  if (!zip && !cfb) throw new Error(`le téléphone donne un contenu qui n'est pas un classeur Excel (début du fichier : ${sig}). Le fichier est sans doute chiffré par la sécurité pro du téléphone : seules les applis Microsoft gérées peuvent l'ouvrir`);
+  let wb; try { wb = XLSX.read(buf, { type: 'array' }); } catch (e) { throw new Error(/password|encrypt/i.test(e.message) ? 'classeur protégé (mot de passe ou étiquette de confidentialité avec chiffrement) : illisible hors d’Excel' : 'lecture Excel impossible : ' + e.message); }
+  try { return pxParseFile2(name, wb); } catch (e) { throw new Error(e.message + '. Vu dans le fichier : ' + pxDiag(wb)); }
+}
+function pxParseFile2(name, wb) {
+  const nm = ' ' + pxN(name) + ' ';
   const byName = / dl | dealer | master /.test(nm) ? 'dl' : / bv | bureau | vallee /.test(nm) ? 'bv' : / bands? /.test(nm) ? 'band' : '';
   if (byName === 'dl') return pxParseDL(wb);
   let r; try { r = pxParseList(wb, 'band'); } catch (e) { if (byName) throw e; return pxParseDL(wb); }
