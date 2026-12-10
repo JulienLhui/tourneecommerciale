@@ -167,7 +167,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 </dialog>
 <dialog id="dlgMore"><h3>Options</h3>
   <div class="btns"><button class="btn p" id="updClip">🔄 Mettre à jour la tournée</button></div>
-  <p class="small">Copiez le nouveau lien (sur le PC : « 📱 Fiche mobile » › « 📋 Copier le lien », puis envoyez-le-vous par Teams ou Outlook), puis appuyez ici. Ou scannez simplement le nouveau QR code. Vos notes et coches sont gardées : inutile d'effacer la tournée.</p>
+  <p class="small">Sur le PC : « 📱 Fiche mobile » › « ✉ Préparer l'e-mail » (puis touchez le lien reçu), ou « 📋 Copier le lien » avec Mobile connecté (puis appuyez ici). Vos notes et coches sont gardées : inutile d'effacer la tournée.</p>
   <div class="btns"><button class="btn" id="openLoad">📋 Coller une autre tournée</button></div>
   <div class="btns"><button class="btn" id="icsBtn">📅 Ajouter les RDV à l'agenda</button></div>
   <label>Thème</label><div class="seg3" id="themeSeg"><button data-th="auto">Auto</button><button data-th="light">☀️ Clair</button><button data-th="dark">🌙 Sombre</button></div>
@@ -176,6 +176,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v83</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. BV Auxerre">
@@ -183,7 +184,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="xCancel">Annuler</button><button class="btn p" id="xOk">Ajouter</button></div>
 </dialog>
 <dialog id="dlgLoad"><h3>📋 Coller la tournée</h3>
-  <p class="small">1. Sur le PC : « 📱 Fiche mobile ». 2. Scannez le QR code avec l'appareil photo et choisissez <b>Copier</b>. 3. Collez ici.</p>
+  <p class="small">Sur le PC : « 📱 Fiche mobile » › « 📋 Copier le lien » (Mobile connecté), ou scannez le QR code et choisissez <b>Copier</b>. Puis collez ici. Un lien coupé est détecté : rien n'est chargé.</p>
   <div class="btns"><button class="btn p" id="pasteClip">📋 Coller depuis le presse-papiers</button></div>
   <label for="loadTxt">ou collez manuellement :</label>
   <textarea id="loadTxt" class="paste" placeholder="Code de la tournée…"></textarea>
@@ -213,6 +214,27 @@ async function deriveKey(pin, salt) {
 }
 async function inflate(u8) { const ds = new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer()); }
 class PinError extends Error { constructor() { super('pin'); } }
+const FICHE_V = 83;
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32s(str) { let c = 0xFFFFFFFF; for (let i = 0; i < str.length; i++) c = CRC_T[(c ^ str.charCodeAt(i)) & 255] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0'); }
+/* Contrôle du code reçu. Format « E » (PC v83+) : E<longueur base 36>.<crc32>.<données>.
+   Renvoie { code } prêt à déchiffrer (format interne « e… »), ou { err } avec un message clair. */
+function checkCode(raw) {
+  raw = String(raw || '').replace(/\s+/g, '');
+  try { raw = decodeURIComponent(raw); } catch (e) { }
+  if (raw[0] === 'E') {
+    const m = raw.match(/^E([0-9a-z]+)\.([0-9a-f]{8})\.([A-Za-z0-9_-]*)/);
+    if (!m) return { err: 'Lien incomplet ou abîmé (début illisible). Renvoyez-le depuis le PC : « ✉ Préparer l\'e-mail » ou « 📋 Copier le lien ».' };
+    const n = parseInt(m[1], 36); let b = m[3];
+    if (b.length < n) return { err: `Lien incomplet : ${b.length.toLocaleString('fr-FR')} caractères reçus sur ${n.toLocaleString('fr-FR')} attendus. Rien n'a été chargé. Renvoyez-le depuis le PC (« ✉ Préparer l'e-mail » ou « 📋 Copier le lien »), ou choisissez un jour à la fois.` };
+    b = b.slice(0, n);
+    if (crc32s(b) !== m[2]) return { err: 'Lien abîmé : le contrôle de cohérence a échoué. Rien n\'a été chargé. Renvoyez-le depuis le PC.' };
+    return { code: 'e' + b, checked: true };
+  }
+  if (raw[0] === 'e') return { code: raw.match(/^e[A-Za-z0-9_-]*/)[0], checked: false };
+  if (raw[0] === 'z' || raw[0] === 'j') return { err: "Ce lien n'est pas protégé par un code : il n'est plus accepté. Regénérez-le depuis le PC." };
+  return { err: 'Code de tournée non reconnu. Renvoyez le lien depuis le PC.' };
+}
 async function unpack(str) {
   if (str[0] !== 'e') throw new Error('plain');
   const bytes = b64uDec(str.slice(1));
@@ -317,22 +339,24 @@ function showLock(code, msg) {
 }
 async function boot() {
   const m = location.hash.match(/[#&]d=([^&]+)/);
-  const code = m ? m[1] : (typeof window.EMBED === 'string' ? window.EMBED : null);
+  let raw = m ? m[1] : (typeof window.EMBED === 'string' ? window.EMBED : null), code = null, checked = false, linkErr = '';
   if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } }
   if (!cryptoOk()) { showEmpty("Ce navigateur ne permet pas d'ouvrir une fiche protégée. Ouvrez le lien dans Chrome."); return; }
-  if (code && code[0] !== 'e') { showEmpty("Ce lien n'est pas protégé par un code : il n'est plus accepté. Regénérez le QR code depuis le PC."); return; }
-  if (!(code || localStorage.getItem(LSK2) || localStorage.getItem(LSK))) { showEmpty(); return; }
+  if (raw) { const r = checkCode(raw); if (r.err) linkErr = r.err; else { code = r.code; checked = r.checked; } }
+  const hasStore = !!(localStorage.getItem(LSK2) || localStorage.getItem(LSK));
+  if (!(code || hasStore)) { showEmpty(linkErr); return; }
   const rp = await recallPin();
   if (rp) {
-    try { await unlock(rp, code); REMEMBERED = true; return; }
+    try { await unlock(rp, code); REMEMBERED = true; if (linkErr) setTimeout(() => alert('⚠ ' + linkErr + '\n\nLa tournée déjà présente sur le téléphone reste affichée.'), 400); return; }
     catch (err) {
       PIN = null; SKEY = null; ALL = {};
+      if (err instanceof PinError && !checked && code) { showLock(code, 'Le lien a été refusé : code différent, ou lien incomplet. Saisissez votre code ; si l\'erreur revient, renvoyez le lien depuis le PC.'); return; }
       if (err instanceof PinError) { await forgetPin(); showLock(code, 'Le code a changé sur le PC : saisissez le nouveau code.'); return; }
       if (err && err.message === 'cancel') { showLock(code, 'Ouverture annulée.'); return; }
       showLock(code, code ? 'Lien illisible : regénérez le QR code depuis le PC.' : ''); return;
     }
   }
-  showLock(code);
+  showLock(code, linkErr ? linkErr + (hasStore ? ' Saisissez votre code pour ouvrir la tournée déjà présente.' : '') : '');
 }
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
@@ -962,22 +986,23 @@ $('xCancel').onclick = () => $('dlgX').close();
 $('xOk').onclick = () => { const n = $('xName').value.trim(); if (!n) return toast('Indiquez le nom'); S.x.push({ di: cur, d: T.days[cur].d, id: Math.random().toString(36).slice(2, 8), name: n, n: $('xNote').value, t: nowHM() }); store(); $('dlgX').close(); render(); };
 function showEmpty(msg) {
   $('bar').hidden = true; $('title').textContent = 'Fiche tournée'; $('days').innerHTML = ''; $('hstat').innerHTML = ''; $('prog').hidden = true;
-  $('main').innerHTML = `<div class="empty">${msg ? esc(msg) + '<br><br>' : ''}Aucune tournée chargée.<br><br>Sur le PC, cliquez sur « 📱 Fiche mobile », scannez le QR code avec l'appareil photo puis choisissez « Copier ».</div>
+  $('main').innerHTML = `<div class="empty">${msg ? esc(msg) + '<br><br>' : ''}Aucune tournée chargée.<br><br>Sur le PC, cliquez sur « 📱 Fiche mobile » puis « ✉ Préparer l'e-mail » et touchez le lien reçu, ou « 📋 Copier le lien » (Mobile connecté) puis « Coller la tournée ».</div>
    <div class="btns" style="padding:0 16px"><button class="btn p" id="emptyLoad">📋 Coller la tournée</button></div>`;
   $('emptyLoad').onclick = openLoad;
 }
 function extractCode(txt) {
   txt = String(txt || '').trim();
-  const m = txt.match(/(?:^|[#&?\s])d=([A-Za-z0-9_-]+)/); if (m) return m[1];
-  const c = txt.replace(/\s+/g, ''); if (/^[zje][A-Za-z0-9_-]{20,}$/.test(c)) return c;
+  const m = txt.match(/(?:^|[#&?\s])d=([A-Za-z0-9_.%-]+)/); if (m) return m[1];
+  const c = txt.replace(/\s+/g, ''); if (/^[zjeE][A-Za-z0-9_.-]{20,}$/.test(c)) return c;
   return null;
 }
 async function loadFrom(txt) {
-  const code = extractCode(txt); if (!code) { toast('Aucun code de tournée reconnu dans le texte collé'); return false; }
-  if (code[0] !== 'e') { toast("Lien non protégé : regénérez le QR code depuis le PC"); return false; }
+  const raw = extractCode(txt); if (!raw) { toast('Aucun code de tournée reconnu dans le texte collé'); return false; }
+  const ck = checkCode(raw); if (ck.err) { alert('⚠ ' + ck.err); return false; }
+  const code = ck.code;
   if (!PIN) { showLock(code); return true; }
   let inc; try { inc = await unpack(code); if (!inc || !inc.days) throw 0; }
-  catch (e) { if (e instanceof PinError) { showLock(code, 'Cette tournée utilise un autre code.'); return true; } toast('Code illisible : texte incomplet ? Regénérez le QR code.'); return false; }
+  catch (e) { if (e instanceof PinError) { showLock(code, ck.checked ? 'Cette tournée utilise un autre code.' : 'Lien refusé : autre code, ou lien incomplet.'); return true; } toast('Code illisible : texte incomplet ? Renvoyez le lien depuis le PC.'); return false; }
   const msg = adopt(inc, ALL[inc.id]); store();
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
   $('bar').hidden = false; render(); scrollTo(0, 0);
