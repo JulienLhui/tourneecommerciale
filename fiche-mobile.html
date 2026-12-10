@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-a91ITU01uoxXH5MPCiNOGEFbcUiiMF/7hWKO7Jo/bCc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-4UQnoi0EkUNpXfCWEKL/oCxKbljluFP6C3n9FGG52Bs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -785,6 +785,7 @@ main{overflow-x:clip;touch-action:pan-y;min-height:75vh}main textarea{touch-acti
 .chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--wbg);color:var(--warn)}.chip.bad{background:var(--bbg);color:var(--bad)}
 .ch .chips{margin-top:4px}
 .body{padding:0 12px 12px;border-top:1px solid var(--ln)}
+.ppw{margin:10px 0 0}.ppw textarea{margin-top:4px;min-height:72px}.brf .pi{margin:2px 0 0 6px}.ppr{border-left:3px solid #ffe066}
 .kv{display:grid;grid-template-columns:24px 1fr;gap:7px 6px;font-size:0.875rem;margin:10px 0}.kv span:nth-child(odd){text-align:center}.kv a{color:var(--b)}
 .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .btn{flex:1;min-width:80px;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:11px 8px;font:inherit;font-size:0.9062rem;font-weight:600;text-decoration:none}
@@ -881,7 +882,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v90</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v93</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. BV Auxerre">
@@ -1458,7 +1459,7 @@ function avantHtml(d, P, L, stops, nDone) {
     ${isToday(d) && !started ? `<button class="go1" data-live="go">▶ Je pars</button><button class="lnk2" data-live="edit">Saisir une autre heure de départ</button>` : started ? `<div class="small">Parti à ${fmt(L.dep)} · <button class="lnk2" data-ph="pendant">aller à « Pendant »</button></div>` : ''}
     <div class="pre-t">À préparer</div>${items.length ? `<ul class="prel">${items.join('')}</ul>` : '<p class="small">Rien de particulier : pas de RDV à prendre ni d’alerte sur les magasins du jour.</p>'}
     ${nR ? `<button class="btn" data-ics="1" style="width:100%;margin-top:8px">📅 Ajouter ${nR > 1 ? 'les ' + nR + ' RDV' : 'le RDV'} à l'agenda</button>` : ''}
-    <p class="small" style="margin:8px 0 0">Touchez un magasin puis 📋 pour voir sa fiche et son brief.</p></section>`;
+    <p class="small" style="margin:8px 0 0">Touchez un magasin pour voir son brief et écrire vos notes avant RDV.</p></section>`;
 }
 function apresHtml(d, P, stops, nDone) {
   const rows = stops.map(({ p, i }) => { const s = stOf(cur, i), miss = s.v && !(s.n || '').trim();
@@ -1494,7 +1495,7 @@ function render() {
       <div class="hn"><h2>${esc(p.n)}</h2><div class="eta">${esc(eta)}${delta}<small>${P && P.active && E && Math.abs(E.a - toMin(p.t)) >= 5 ? 'prévu ' + esc(p.t) : 'arrivée'}</small></div></div>
       ${p.a ? `<div class="ad">${esc(adr(p))}</div>` : ''}
       <div class="chips">${chipsOf(p, s, E, P)}${p.ob ? `<span class="chip">🎯 ${esc(p.ob)}</span>` : ''}</div>
-      ${brief30(p)}
+      ${brief30(p)}${(s.pp || '').trim() ? `<div class="b30 ppr"><div class="b30h">📝 Mes notes avant RDV</div><div>${esc(s.pp.trim()).replace(/\n/g, '<br>')}</div></div>` : ''}
       ${w ? `<div class="warnh" style="color:#ffe066">${w}</div>` : ''}
       ${hasGps(p) && !s.ar ? heroNav(p, nextI) : ''}
       <div class="harr">${s.ar ? `<button class="arrc" data-arrx="ask" data-i="${nextI}" title="Appuyer pour annuler l’arrivée (bandeau Annuler pendant 4 s)">📍 Sur place depuis <b>${esc(s.ar)}</b><span class="x">✕</span></button><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
@@ -1533,12 +1534,12 @@ function render() {
     const kv = [
       p.a ? ['📍', esc(adr(p))] : null, p.h ? ['🕘', esc(p.h).replace(/\n/g, '<br>')] : null, p.ob ? ['🎯', esc(p.ob)] : null,
       p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null), fqTxt(p) ? ['🔁', fqTxt(p)] : null, ctOf(p) ? ['✉', 'Dernier contact ' + fr(ctOf(p))] : null,
-      p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}`] : null, p.cm ? ['📝', esc(p.cm)] : null
+      p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}${caEvo(p)}`] : null, p.cm ? ['📝', esc(p.cm)] : null
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
     html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${p.r ? 'isrdv' : ''} ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
       <div class="rail"><span class="dot">${s.v ? '✓' : vn}</span></div>
       <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
-      ${open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
+      ${open && ph === 'avant' && !s.v ? prepBody(p, s, i, kv) : open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
         <div class="btns">${s.v || isNext ? '' : `<button class="btn" style="flex:0 0 auto" data-arr="${i}">📍 Arrivé</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋</button><button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité à ' + esc(s.t) + ' · annuler' : '✓ Marquer visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏ Heure</button>` : ''}</div>
         ${isNext ? '<div class="small" style="margin-top:8px">📝 Les notes de ce magasin sont dans la carte du haut.</div>' : `<textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea>
         <div class="qn">${quickOf(p).map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}`}</div>` : ''}</div></div>`;
@@ -1566,6 +1567,28 @@ function render() {
   const sb = $('sensi'); if (sb) sb.onclick = () => toast(`Données sensibles sur ce téléphone (${sens.map(f => FIELD_LBL[f]).join(', ')}). Effacez la tournée (⋯ Plus) après l'envoi du retour.`);
 }
 const isToday = d => d.d === today();
+/* v93 : onglet Avant = préparer la visite. Pas de GPS ni de « Marquer visité » ici (ils sont dans Pendant).
+   Notes avant RDV (s.pp) : gardées sur ce téléphone (chiffrées comme le reste), jamais dans le Retour terrain. */
+const caEvo = p => { const [a, b] = p.ca || []; if (a == null || !b) return ''; const e = Math.round((a - b) / Math.abs(b) * 100); return ` <b style="color:${e < 0 ? 'var(--bad,#c92a2a)' : 'var(--ok,#2b8a3e)'}">${e > 0 ? '+' : ''}${e} %</b>`; };
+function prepBody(p, s, i, kv) {
+  const bf = p.bf || {}, late = bf.nd && bf.nd <= today(), B = [];
+  const tags = [bf.ab ? `<span class="abc ${bf.ab}">${bf.ab}</span> <span class="small">catégorie ${bf.ab}</span>` : '', bf.al ? `<span class="chip w">${bf.al === 'dormant' ? '💤 dormant' : '⚠ ' + esc(bf.al)}</span>` : '', bf.pt ? `<span class="chip">Potentiel ${esc(bf.pt)}</span>` : ''].filter(Boolean).join(' ');
+  if (tags) B.push(`<div>${tags}</div>`);
+  if (bf.na) B.push(`<div class="${late ? 'lt' : ''}">➡ <b>Promis</b> : ${esc(bf.na)}${bf.nd ? ` · ${late ? 'échu le ' : 'pour le '}${fr(bf.nd)}` : ''}</div>`);
+  if (bf.op) B.push(`<div>💼 <b>En cours</b>${bf.op.map(o => `<div class="pi">• ${esc(o)}</div>`).join('')}</div>`);
+  if (bf.ln) B.push(`<div>🗒 <b>Dernière fois</b>${bf.ld ? ` (${fr(bf.ld)})` : ''} : ${esc(bf.ln)}</div>`);
+  if (bf.tp) B.push(`<div>📌 <b>À pousser</b>${bf.tp.map(t => `<div class="pi">• ${esc(t)}</div>`).join('')}</div>`);
+  const ph = p.c ? phoneOf(p.c) : '', has = (s.pp || '').trim(), ed = has || OPEN.has(cur + '_pp' + i);
+  return `<div class="body">${B.length ? `<div class="brf">${B.join('')}</div>` : ''}${kv ? `<div class="kv">${kv}</div>` : ''}
+    ${ed ? `<div class="ppw"><div class="small"><b>📝 Mes notes avant RDV</b> · restent sur ce téléphone</div><textarea data-pp="${i}" placeholder="Ce que je veux dire, montrer, demander…">${esc(s.pp || '')}</textarea></div>` : ''}
+    <div class="btns">${ed ? '' : `<button class="btn p" data-ppo="${i}">📝 Notes avant RDV</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋 Fiche</button>${ph ? `<a class="btn" style="flex:0 0 auto" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-ppo]'); if (!o) return;
+  const i = o.dataset.ppo; OPEN.add(cur + '_pp' + i); softRender();
+  const ta = document.querySelector(`textarea[data-pp="${i}"]`); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.pp != null) { stOf(cur, +t.dataset.pp).pp = t.value; storeSoon(); } });
 /* ===== Confort sur place (v85) ===== */
 function brief30(p) {
   const bf = p && p.bf; if (!bf) return '';
@@ -1732,13 +1755,13 @@ function openAcc(i) {
       ${bf.ln ? `<div>🗒 <b>Dernière note</b> (${fr(bf.ld)}) : ${esc(bf.ln)}</div>` : '<div>🗒 Pas de note de la dernière visite</div>'}
       ${bf.na ? `<div class="${late ? 'lt' : ''}">➡ <b>Action promise</b> : ${esc(bf.na)} · relance ${late ? 'échue le ' : 'le '}${fr(bf.nd)}</div>` : ''}
       ${bf.op ? `<div>💼 <b>Opportunités en cours</b> : ${bf.op.map(esc).join(' · ')}</div>` : ''}</div>` : (T.f || []).includes('brief') ? '' : '<p class="small" style="margin:6px 0">Brief non envoyé : sur le PC, cochez « Brief de visite » dans la fiche mobile.</p>';
-  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}
+  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}${(st.pp || '').trim() ? `<div class="brf"><div>📝 <b>Mes notes avant RDV</b> : ${esc(st.pp.trim()).replace(/\n/g, '<br>')}</div></div>` : ''}
     <div class="btns" style="margin:8px 0"><button class="btn p" data-note2="${i}">📝 Écrire la note de visite</button><button class="btn" data-px="${i}">💶 Prix</button>${p.k ? `<button class="btn" data-ct="${i}" ${ctOf(p) === today() ? 'disabled' : ''}>✉ Contact aujourd’hui</button>` : ''}</div>${p.a ? `<div>${esc(p.a)}</div>` : ''}
     <div class="fl">${row('Arrivée prévue', esc(p.t || ''))}${row('Sur place', p.du ? p.du + ' min' : '')}
       ${row('RDV', p.r ? esc(p.r) + (p.rs === 'ok' ? ' ✓ confirmé' : '') : p.rs === 'a_prendre' ? 'à prendre' : '')}
       ${row('Horaires', p.h ? esc(p.h).replace(/\n/g, '<br>') : '')}${row('Objectif', p.ob ? esc(p.ob) : '')}
       ${row('Dernière visite', p.lv ? fr(p.lv) : '')}${row('Fréquence', fqTxt(p))}${row('Dernier contact', ctRow(p, i))}${row('Contact', p.c ? tel(p.c) : '')}
-      ${row('CA YTD', p.ca ? `${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}` : '')}${row('Commentaire', p.cm ? esc(p.cm) : '')}</div>
+      ${row('CA YTD', p.ca ? `${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}${caEvo(p)}` : '')}${row('Commentaire', p.cm ? esc(p.cm) : '')}</div>
     ${hasGps(p) ? navBtns(p, i) : ''}`;
   $('dlgAcc').showModal();
 }
