@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-gdw0FFy3DtrtMma/K0d7VbhF/jf9E41kOXDRen1BGL0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-VDo4LJ2Fzz+wY74IAhqACv6z89lTm1Q/SdGWe4QFhTw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -1847,7 +1847,7 @@ const curRet = () => retour($('onlyNew').checked);
 function sendPrep() {
   const r = curRet(), all = retLines().length, nw = unsent().length;
   $('sendInfo').innerHTML = `<b>${nw}</b> nouveauté${nw > 1 ? 's' : ''} ou modification${nw > 1 ? 's' : ''} pas encore envoyée${nw > 1 ? 's' : ''} sur ${all} ligne${all > 1 ? 's' : ''}${S.sentAt ? ` · dernier envoi le ${genTxt(S.sentAt)}` : ''}.`;
-  $('mail').href = 'mailto:' + encodeURIComponent(T.m || '') + '?subject=' + encodeURIComponent('Retour tournée ' + T.n) + '&body=' + encodeURIComponent(r.txt).replace(/%0A/g, '%0D%0A');
+  $('mail').href = 'mailto:' + encodeURIComponent(T.m || '') + '?subject=' + encodeURIComponent('[TOURNEE>PC] Retour ' + T.n) + '&body=' + encodeURIComponent(r.txt).replace(/%0A/g, '%0D%0A');
 }
 $('send').onclick = () => {
   if (!retLines().length) return toast('Aucune visite cochée ni note pour l\'instant');
@@ -1856,7 +1856,7 @@ $('send').onclick = () => {
 $('onlyNew').onchange = () => { if ($('onlyNew').checked && !curRet().n) { $('onlyNew').checked = false; toast('Rien de nouveau depuis le dernier envoi'); } sendPrep(); };
 $('mail').addEventListener('click', () => markSent(curRet()));
 $('copy').onclick = async () => { const r = curRet(); try { await navigator.clipboard.writeText(r.txt); markSent(r); toast('Copié – collez-le dans un e-mail Outlook à votre adresse'); } catch (e) { toast('Copie impossible : utilisez « Ouvrir dans Outlook »'); } };
-$('share').onclick = async () => { if (!navigator.share) return toast('Partage non disponible'); const r = curRet(); try { await navigator.share({ title: 'Retour tournée ' + T.n, text: r.txt }); markSent(r); } catch (e) { } };
+$('share').onclick = async () => { if (!navigator.share) return toast('Partage non disponible'); const r = curRet(); try { await navigator.share({ title: '[TOURNEE>PC] Retour ' + T.n, text: r.txt }); markSent(r); } catch (e) { } };
 $('closeSend').onclick = () => $('dlgSend').close();
 $('more').onclick = () => { $('fieldsInfo').textContent = T && T.f ? 'Données sur ce téléphone : noms, ' + T.f.map(f => FIELD_LBL[f] || f).join(', ') + '.' + (T.gen ? ' Version du PC : ' + genTxt(T.gen) + '.' : '') : ''; $('dlgMore').showModal(); };
 $('closeAcc').onclick = () => $('dlgAcc').close();
