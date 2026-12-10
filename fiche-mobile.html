@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" id="tc" content="#0b5cad">
-<script>(function(){var t=localStorage.getItem('ficheTheme')||'auto';if(t!=='auto')document.documentElement.dataset.theme=t;})();</script>
+<script>(function(){var t=localStorage.getItem('ficheTheme')||'auto';if(t!=='auto')document.documentElement.dataset.theme=t;if(localStorage.getItem('ficheBig')==='1')document.documentElement.classList.add('big');})();</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -736,6 +736,15 @@ main{overflow-x:clip;touch-action:pan-y;min-height:75vh}main textarea{touch-acti
 .htp{margin:8px 0 2px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.12);font-size:14px;line-height:1.35}.htp div+div{margin-top:3px}.tpl div{margin:2px 0 0 4px}
 #undoB{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 12px 12px 16px;border-radius:12px;background:#1f2937;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;overflow:hidden}
 #undoB.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#undoB button{border:0;background:none;color:#8fc1ff;font:inherit;font-weight:700;padding:4px 6px;white-space:nowrap}#undoB i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#8fc1ff}#undoB.run i{width:0;transition:width 4s linear}
+/* Confort sur place (v85) */
+.b30{margin-top:8px;background:#ffffff1f;border-radius:12px;padding:7px 10px;font-size:13.5px;line-height:1.35}.b30 div+div{margin-top:3px}
+.b30h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;opacity:.8;margin-bottom:3px}.b30 .lt{color:#ffe066}
+.naopen{margin-top:8px;border:0;background:none;color:inherit;opacity:.9;font:inherit;font-size:13px;text-decoration:underline;padding:4px 2px}
+.hero .vis.full{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 6px 18px #0004}
+.genl{margin:4px 14px 0;color:var(--mu)}
+:root.big body{font-size:18px}:root.big{--mu:#454d5e}:root.big[data-theme=dark]{--mu:#c3cad8}
+:root.big .btn,:root.big .hb,:root.big .hb2,:root.big .phs button,:root.big .bar .btn{min-height:52px;font-size:17px}
+:root.big .qn button{padding:10px 14px;font-size:16px}:root.big .hero h2{font-size:25px}:root.big .eta{font-size:26px}:root.big .mk{transform:scale(1.15)}
 /* Carte (v84) */
 .mapbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;margin:6px 12px 0;font-size:14px}
 .mapbar .mg{font-weight:700;border-radius:10px;padding:2px 8px;background:var(--okbg);color:var(--ok)}.mapbar .mg.late{background:var(--bbg);color:var(--bad)}
@@ -852,12 +861,13 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="openLoad">📋 Coller une autre tournée</button></div>
   <div class="btns"><button class="btn" id="icsBtn">📅 Ajouter les RDV à l'agenda</button></div>
   <label>Thème</label><div class="seg3" id="themeSeg"><button data-th="auto">Auto</button><button data-th="light">☀️ Clair</button><button data-th="dark">🌙 Sombre</button></div>
+  <label class="chk2" style="margin:10px 0 4px"><input type="checkbox" id="bigChk"> 🚗 Mode voiture : grands boutons, texte plus gros et plus contrasté</label>
   <p class="small" id="fieldsInfo"></p>
   <div class="btns"><button class="btn" id="lockNow">🔒 Verrouiller et oublier ce téléphone</button></div>
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v84</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v85</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. BV Auxerre">
@@ -903,7 +913,7 @@ async function deriveKey(pin, salt) {
 }
 async function inflate(u8) { const ds = new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer()); }
 class PinError extends Error { constructor() { super('pin'); } }
-const FICHE_V = 84;
+const FICHE_V = 85;
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32s(str) { let c = 0xFFFFFFFF; for (let i = 0; i < str.length; i++) c = CRC_T[(c ^ str.charCodeAt(i)) & 255] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0'); }
 /* Contrôle du code reçu. Format « E » (PC v83+) : E<longueur base 36>.<crc32>.<données>.
@@ -1427,13 +1437,14 @@ function render() {
       <div class="hn"><h2>${esc(p.n)}</h2><div class="eta">${esc(eta)}${delta}<small>${P && P.active && E && Math.abs(E.a - toMin(p.t)) >= 5 ? 'prévu ' + esc(p.t) : 'arrivée'}</small></div></div>
       ${p.a ? `<div class="ad">${esc(adr(p))}</div>` : ''}
       <div class="chips">${chipsOf(p, s, E, P)}${p.ob ? `<span class="chip">🎯 ${esc(p.ob)}</span>` : ''}</div>
+      ${brief30(p)}
       ${w ? `<div class="warnh" style="color:#ffe066">${w}</div>` : ''}
       ${hasGps(p) && !s.ar ? heroNav(p, nextI) : ''}
       <div class="harr">${s.ar ? `<button class="arrc" data-arrx="ask" data-i="${nextI}" title="Appuyer pour annuler l’arrivée (bandeau Annuler pendant 4 s)">📍 Sur place depuis <b>${esc(s.ar)}</b><span class="x">✕</span></button><button class="hb2" data-acc="${nextI}">📋 Fiche</button>${hasGps(p) ? `<button class="hb2" data-nav="${nextI}" style="flex:0 0 auto">🧭</button>` : ''}` : `<button class="hb2 arrb" data-arr="${nextI}">📍 Je suis arrivé</button>`}</div>
       ${s.ar && p.bf && p.bf.tp ? `<div class="htp">${p.bf.tp.map(t => `<div>📌 ${esc(t)}</div>`).join('')}</div>` : ''}
       ${s.ar ? `<div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
-        <div class="qn wrap">${quickOf(p).map((q, k) => `<button data-qn="${nextI}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(nextI)}</div>
+        <div class="qn wrap">${qnLite(p, nextI)}</div>${s.na || OPEN.has(cur + '_na' + nextI) ? naBlock(nextI) : `<button type="button" class="naopen" data-naopen="${nextI}">➡ Ajouter une prochaine action</button>`}</div>
       <button class="vis full" data-vis="${nextI}">✓ Visité — je repars</button>` : `<button class="vis lite" data-vis="${nextI}">Déjà fait ? ✓ Marquer visité</button>`}
       ${(() => { const R = rtOf(cur), pz = d.s.findIndex(x => x.pz), pzE = pz >= 0 && P ? P.eta[pz] : null, now = nowMin(), lunchSoon = pz >= 0 && isToday(d) && pzE && pzE.a > now - 5 && now >= 660 && now <= 870;
         return s.ar && !lunchSoon && !R ? '' : `<div class="hx">${s.ar ? '' : '<button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>'}${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
@@ -1490,7 +1501,7 @@ function render() {
     + OR.map(({ k, s }) => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(s.nm || 'Étape')}</b> <span class="small">${s.d ? esc(wd(s.d)) : ''}</span></div><div class="tm">${s.v ? '✓ ' + esc(s.t || '') : 'non visité'}</div></div><div class="body"><textarea data-on="${esc(k)}" placeholder="Notes…">${esc(s.n || '')}</textarea><div class="btns"><button class="btn" data-odel="${esc(k)}">🗑 Supprimer cette note</button></div></div></div>`).join('')
     + XO.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea></div></div>`).join('') + '</div>';
   const XTRA = html;
-  html = phTabs(ph) + '<div id="phc">' + (ph === 'carte' ? carteHtml(d, P) : ph === 'avant' ? FR + avantHtml(d, P, L, stops, nDone) + PROG : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + PROG + XTRA) + '</div>';
+  html = phTabs(ph) + '<div id="phc">' + (ph === 'carte' ? carteHtml(d, P) : ph === 'avant' ? (T.gen ? `<p class="small genl">📨 Tournée envoyée par le PC le ${genTxt(T.gen)}</p>` : '') + FR + avantHtml(d, P, L, stops, nDone) + PROG : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + PROG + XTRA) + '</div>';
   if (T.gen) html += `<p class="small" style="text-align:center;opacity:.65;margin:14px 0 4px">Version du PC : ${genTxt(T.gen)}${S.sentAt ? ` · dernier retour envoyé le ${genTxt(S.sentAt)}` : ''}</p>`;
   $('main').innerHTML = html;
   if (ph === 'carte') mapMount();
@@ -1498,6 +1509,24 @@ function render() {
   const sb = $('sensi'); if (sb) sb.onclick = () => toast(`Données sensibles sur ce téléphone (${sens.map(f => FIELD_LBL[f]).join(', ')}). Effacez la tournée (⋯ Plus) après l'envoi du retour.`);
 }
 const isToday = d => d.d === today();
+/* ===== Confort sur place (v85) ===== */
+function brief30(p) {
+  const bf = p && p.bf; if (!bf) return '';
+  const late = bf.nd && bf.nd <= today(), L = [];
+  if (bf.na) L.push(`<div class="${late ? 'lt' : ''}">➡ <b>Promis</b> : ${esc(bf.na)}${bf.nd ? ` · ${late ? 'échu le ' : 'pour le '}${fr(bf.nd)}` : ''}</div>`);
+  if (bf.ln) L.push(`<div>🗒 <b>Dernière fois</b> : ${esc(bf.ln.length > 140 ? bf.ln.slice(0, 137) + '…' : bf.ln)}</div>`);
+  if (bf.op && bf.op.length) L.push(`<div>💼 <b>En cours</b> : ${esc(bf.op[0])}${bf.op.length > 1 ? ` (+${bf.op.length - 1})` : ''}</div>`);
+  return L.length ? `<div class="b30"><div class="b30h">Brief 30 secondes</div>${L.join('')}</div>` : '';
+}
+function qnLite(p, i) {
+  const all = quickOf(p), open = OPEN.has(cur + '_q' + i), show = open ? all : all.slice(0, 3);
+  return show.map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('') + (all.length > 3 ? `<button type="button" data-qmore="${i}">${open ? '−' : '＋ ' + (all.length - 3)}</button>` : '');
+}
+document.addEventListener('click', e => {
+  const q = e.target.closest('[data-qmore]'); if (q) { const k = cur + '_q' + q.dataset.qmore; if (OPEN.has(k)) OPEN.delete(k); else OPEN.add(k); softRender(); return; }
+  const n = e.target.closest('[data-naopen]'); if (n) { OPEN.add(cur + '_na' + n.dataset.naopen); softRender(); const inp = document.querySelector(`input[data-na="${n.dataset.naopen}"]`); if (inp) inp.focus(); }
+});
+function bigOn() { return localStorage.getItem('ficheBig') === '1'; }
 /* ===== Carte (v84) : étapes dans l'ordre de passage, trajets réels (OSRM, sans trafic) ou lignes droites ===== */
 const MAPC = { el: null, map: null, lay: null, me: null, meW: null, sel: null, all: false, busy: false, err: '', fail: {}, fit: null };
 const DAYCOL = ['#1971c2', '#e8590c', '#2f9e44', '#ae3ec9', '#f08c00', '#0c8599', '#c2255c'];
@@ -1832,6 +1861,8 @@ $('pasteClip').onclick = async () => {
 setInterval(() => { if (!T || document.hidden || SW.on) return; const a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return; if (document.querySelector('dialog[open]')) return; if (planSig() !== lastSig) softRender(); }, 60000);
 /* Application installable (PWA) : uniquement quand la page est servie en https (GitHub Pages) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+$('bigChk').checked = bigOn();
+$('bigChk').onchange = () => { localStorage.setItem('ficheBig', $('bigChk').checked ? '1' : '0'); document.documentElement.classList.toggle('big', $('bigChk').checked); if (T) softRender(); if (MAPC.map) setTimeout(() => MAPC.map.invalidateSize(), 50); };
 boot();
 </script>
 </body>
