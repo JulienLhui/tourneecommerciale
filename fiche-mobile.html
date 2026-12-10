@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-4UQnoi0EkUNpXfCWEKL/oCxKbljluFP6C3n9FGG52Bs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-y73o+PCrFiGuw4x2dDa822zhEtvGWOHFOj06kDwpl2M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -882,7 +882,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v93</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v94</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. BV Auxerre">
@@ -1568,7 +1568,7 @@ function render() {
 }
 const isToday = d => d.d === today();
 /* v93 : onglet Avant = préparer la visite. Pas de GPS ni de « Marquer visité » ici (ils sont dans Pendant).
-   Notes avant RDV (s.pp) : gardées sur ce téléphone (chiffrées comme le reste), jamais dans le Retour terrain. */
+   Notes avant RDV (s.pp) : chiffrées sur le téléphone ; v94 : envoyées au PC (lignes #P du Retour terrain). */
 const caEvo = p => { const [a, b] = p.ca || []; if (a == null || !b) return ''; const e = Math.round((a - b) / Math.abs(b) * 100); return ` <b style="color:${e < 0 ? 'var(--bad,#c92a2a)' : 'var(--ok,#2b8a3e)'}">${e > 0 ? '+' : ''}${e} %</b>`; };
 function prepBody(p, s, i, kv) {
   const bf = p.bf || {}, late = bf.nd && bf.nd <= today(), B = [];
@@ -1580,7 +1580,7 @@ function prepBody(p, s, i, kv) {
   if (bf.tp) B.push(`<div>📌 <b>À pousser</b>${bf.tp.map(t => `<div class="pi">• ${esc(t)}</div>`).join('')}</div>`);
   const ph = p.c ? phoneOf(p.c) : '', has = (s.pp || '').trim(), ed = has || OPEN.has(cur + '_pp' + i);
   return `<div class="body">${B.length ? `<div class="brf">${B.join('')}</div>` : ''}${kv ? `<div class="kv">${kv}</div>` : ''}
-    ${ed ? `<div class="ppw"><div class="small"><b>📝 Mes notes avant RDV</b> · restent sur ce téléphone</div><textarea data-pp="${i}" placeholder="Ce que je veux dire, montrer, demander…">${esc(s.pp || '')}</textarea></div>` : ''}
+    ${ed ? `<div class="ppw"><div class="small"><b>📝 Mes notes avant RDV</b> · partent avec « Envoyer le retour »</div><textarea data-pp="${i}" placeholder="Ce que je veux dire, montrer, demander…">${esc(s.pp || '')}</textarea></div>` : ''}
     <div class="btns">${ed ? '' : `<button class="btn p" data-ppo="${i}">📝 Notes avant RDV</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋 Fiche</button>${ph ? `<a class="btn" style="flex:0 0 auto" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div></div>`;
 }
 document.addEventListener('click', e => {
@@ -1856,6 +1856,10 @@ function retLines() {
   T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id]; if (filled(s)) add(s.rid || id, p.k || 'L:' + clean(p.n), p.n, d.d, s); }));
   orphans().forEach(({ k, s }) => add(s.rid || k, s.k || 'L:' + clean(s.nm || '?'), s.nm || 'Étape retirée', s.d || (k.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] || T.days[0].d, s));
   S.x.forEach(x => add('x/' + x.id, '?', x.name, x.d || (T.days[x.di] || T.days[0]).d, { v: true, t: x.t, n: x.n }));
+  const pre = [];
+  T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id], pp = s && (s.pp || '').trim(); if (!pp) return;
+    const pid = 'p/' + (s.rid || id), h = hsh('p|' + pp); pre.push({ id: pid, h, txt: `#P ${p.k || 'L:' + clean(p.n)} | ${clean(p.n)} | ${d.d} | AVANT RDV | #R ${pid}~${h}\n` + pp.replace(/^#/gm, '♯') }); }));
+  out.unshift(...pre);
   Object.entries(S.ct || {}).forEach(([k, c]) => { const id = 'c/' + k, h = hsh('c|' + c.d); out.push({ id, h, txt: `#C ${c.k || k} | ${clean(c.nm)} | ${c.d} | CONTACT | #R ${id}~${h}` }); });
   return out;
 }
