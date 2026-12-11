@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-y9/AH9/AJ1D5gJhRtckKxnYPnpeyKYXO4BOiEF3oQ5Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-ZUFY5OwigwtIJIruytFUR1m8u/brWsMYEzbBNZtLPdY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -889,7 +889,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v98</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v99</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -2152,7 +2152,17 @@ function priceLevel(a) {
   const s = String(a.bande || a.comment || ''), band = (s.match(/\bband\s*([A-F])\b/i) || s.match(/(?:^|[\s\/,;+])([A-F])(?=$|[\s\/,;+])/i) || [])[1], dl = (s.match(/\bDL\s*([123])\b/i) || [])[1], pc = s.match(/(\d{1,2}(?:[.,]\d+)?)\s*%/);
   return { band: band ? band.toUpperCase() : '', dl: dl ? +dl : 0, pct: pc ? +pc[1].replace(',', '.') / 100 : null, raw: s };
 }
-const levelTxt = (a, L) => !a ? 'aucun compte choisi : tous les niveaux' : L.bv ? `${a.name} : price list Bureau Vallée, prix facturé du semestre en cours` : (L.band || L.dl || L.pct != null) ? `${a.name} : ${[L.band ? 'Band ' + L.band : '', L.dl ? 'DL' + L.dl : '', L.pct != null && !L.dl ? 'remise ' + Math.round(L.pct * 100) + ' % sur le prix liste' : ''].filter(Boolean).join(' · ')}` : `${a.name} : ${L.raw ? `bande prix « ${L.raw} » non reconnue` : 'bande prix non renseignée'} → tous les niveaux. Indiquez-la ci-dessous (ex. Band D, DL1, Band D / DL1)`;
+const levelTxt = (a, L) => !a ? 'aucun compte choisi : tous les niveaux' : L.bv ? `${a.name} : price list Bureau Vallée, prix facturé du semestre en cours` : (L.band || L.dl || L.pct != null) ? `${a.name} : ${[L.band ? 'Band ' + L.band : '', L.dl ? 'DL' + L.dl : '', L.pct != null && !L.dl ? 'remise ' + Math.round(L.pct * 100) + ' % sur le prix liste' : ''].filter(Boolean).join(' · ')}` : `${a.name} : ${L.raw ? `bande prix « ${L.raw} » non reconnue` : 'bande prix non renseignée'} → price list inconnue. Indiquez-la ci-dessous (ex. Band D, DL1, Band D / DL1)`;
+/* v99 : price list(s) d'un compte. Sans compte : toutes. BV : Bureau Vallée seule. RM : celle(s) de sa bande prix (Band X → Bands, DLn ou % → DL).
+   Jamais de repli silencieux sur une autre price list : bande inconnue ou fichier absent = message, aucun produit proposé. */
+function accSrcs(L) { if (!L || L.none) return null; if (L.bv) return ['bv']; const s = []; if (L.band) s.push('band'); if (L.dl || L.pct != null) s.push('dl'); return s; }
+function pxScope(a, L) {
+  const S = accSrcs(L); if (!S) return { S: null, block: '', warn: '' };
+  if (!S.length) return { S, block: `Bande prix de ${a.name} ${L.raw ? `« ${L.raw} » non reconnue` : 'non renseignée'} : impossible de savoir quelle price list s'applique, aucun produit n'est proposé. Indiquez la bande prix (ex. Band D, DL1, Band D / DL1), ou retirez le compte pour voir tous les tarifs.`, warn: '' };
+  const miss = S.filter(k => !PX.info[k]), lbl = k => PX_SRC_LBL[k];
+  if (miss.length === S.length) return { S, block: `${miss.map(lbl).join(' et ')} (price list de ${a.name}) introuvable dans le dossier Tarifs de ce téléphone. Aucune autre price list n'est utilisée à la place.`, warn: '' };
+  return { S, block: '', warn: miss.length ? `${miss.map(lbl).join(' et ')} non chargé : seuls les produits de ${S.filter(k => !miss.includes(k)).map(lbl).join(' et ')} sont proposés.` : '' };
+}
 /* Prix d'un produit pour un compte : prix du compte, dead net, prix conseillé, autres niveaux */
 function priceFor(it, a) {
   const L = priceLevel(a), out = [];
@@ -2168,8 +2178,8 @@ function priceFor(it, a) {
     return { src, main: bb && p.bands[bb] != null ? { l: (src === 'bv' ? 'BV · Band ' : 'Band ') + bb, v: p.bands[bb] } : null, dead: { l: 'Dead net', v: p.dead }, ref: { l: 'PVC conseillé', v: p.rrp },
       all: [['PVC conseillé', p.rrp], ...Object.entries(p.bands).map(([k, v]) => ['Band ' + k, v]), ['Best net', p.best], ['Dead net', p.dead]] };
   };
-  if (L.bv) { if (it.src.bv) out.push(P('bv', it.src.bv)); }
-  else { if (it.src.dl) out.push(P('dl', it.src.dl)); if (it.src.band) out.push(P('band', it.src.band)); if (L.none && it.src.bv) out.push(P('bv', it.src.bv)); }
+  const S = accSrcs(L);
+  ['dl', 'band', 'bv'].forEach(k => { if (it.src[k] && (!S || S.includes(k))) out.push(P(k, it.src[k])); });
   return out;
 }
 let PX = { items: new Map(), info: {} }, PXF = {}, PXC = { p: null, src: '', lvl: null }, pxBusy = false, pxMsg = '', pxIgn = [], pxErr = [];
@@ -2265,22 +2275,27 @@ function pxRender() {
   $('pxFor').innerHTML = a ? `<div><b>${esc(a.name)}</b></div><div class="small">${esc(levelTxt(a, L).replace(a.name + ' : ', ''))}</div>${a.type !== 'BV' ? `<label class="pxlv small">Niveau pour cette recherche <input id="pxLvl" value="${esc(PXC.lvl != null ? PXC.lvl : (a.bande || ''))}" placeholder="ex. Band D / DL1" spellcheck="false" autocapitalize="characters"></label>` : ''}<button type="button" class="lnk small" id="pxAll">Voir tous les niveaux (sans compte)</button>` : '<div class="small">Sans compte : tous les niveaux. Depuis la fiche d’un compte, ses prix s’affichent en premier.</div>';
   const li = $('pxLvl'); if (li) li.onchange = () => { PXC.lvl = li.value.trim(); pxRender(); };
   const al = $('pxAll'); if (al) al.onclick = () => { PXC.p = null; PXC.lvl = null; pxRender(); };
-  document.querySelectorAll('#pxSrc button').forEach(b => b.classList.toggle('on', b.dataset.src === PXC.src));
+  const SC = pxScope(a, L); if (SC.S && PXC.src && !SC.S.includes(PXC.src)) PXC.src = '';
+  document.querySelectorAll('#pxSrc button').forEach(b => { b.classList.toggle('on', b.dataset.src === PXC.src); b.hidden = !!(SC.S && b.dataset.src && !SC.S.includes(b.dataset.src)); });
   if (!PX.items.size) { res.innerHTML = ''; return; }
+  if (SC.block) { res.innerHTML = `<p class="small" style="color:var(--w,#b45309)">⚠ ${esc(SC.block)}</p>`; return; }
+  const warnTxt = SC.warn ? `<p class="small" style="color:var(--w,#b45309)">⚠ ${esc(SC.warn)}</p>` : '';
   const toks = pxN($('pxQ').value).split(' ').filter(Boolean);
   if (!toks.length) { res.innerHTML = '<p class="small">Tapez un code ou quelques lettres de la désignation.</p>'; return; }
-  let hits = [];
+  let hits = [], hors = 0;
+  const rowsOf = it => priceFor(it, a).filter(r => !PXC.src || r.src === PXC.src);
   for (const it of PX.items.values()) {
     if (PXC.src && !it.src[PXC.src]) continue;
-    if (toks.every(t => it.hay.includes(t))) { const w = ' ' + pxN(it.desc + ' ' + it.code) + ' '; hits.push([toks.reduce((n, t) => n + (w.includes(' ' + t + ' ') ? 2 : w.includes(' ' + t) ? 1 : 0), 0) - (it.st && !/ongoing/i.test(it.st) ? 1 : 0), it]); }
+    if (toks.every(t => it.hay.includes(t))) { if (a && !rowsOf(it).length) { hors++; continue; } const w = ' ' + pxN(it.desc + ' ' + it.code) + ' '; hits.push([toks.reduce((n, t) => n + (w.includes(' ' + t + ' ') ? 2 : w.includes(' ' + t) ? 1 : 0), 0) - (it.st && !/ongoing/i.test(it.st) ? 1 : 0), it]); }
   }
   const tot = hits.length; hits = hits.sort((x, y) => y[0] - x[0]).slice(0, 40).map(x => x[1]);
-  if (!hits.length) { res.innerHTML = '<p class="small">Aucun produit trouvé.</p>'; return; }
-  res.innerHTML = hits.map(it => { const P = priceFor(it, a).filter(r => !PXC.src || r.src === PXC.src);
+  const horsTxt = hors ? `<p class="small mu">${hors} produit${hors > 1 ? 's' : ''} hors de la price list de ${esc(a.name)} non affiché${hors > 1 ? 's' : ''} (« Voir tous les niveaux » pour tout voir).</p>` : '';
+  if (!hits.length) { res.innerHTML = warnTxt + `<p class="small">Aucun produit trouvé${a ? ' dans la price list de ce compte' : ''}.</p>` + horsTxt; return; }
+  res.innerHTML = warnTxt + hits.map(it => { const P = rowsOf(it);
     return `<div class="pxi"><div class="pxt"><b>${esc(it.code)}</b> ${esc(it.desc)}${it.st && !/ongoing/i.test(it.st) ? ` <span class="chip w">${esc(it.st)}</span>` : ''}</div>${it.cat || it.sub ? `<div class="small mu">${esc([it.cat, it.sub].filter(Boolean).join(' › '))}</div>` : ''}
     ${P.map(r => `<div class="pxr"><div class="pxm"><span class="pxs">${PX_SRC_LBL[r.src]}</span>${r.main && r.main.v != null ? `<b>${eur2(r.main.v)}</b> <span class="small mu">${esc(r.main.l)}</span>` : `<span class="small mu">${a ? 'niveau du compte inconnu : voir tous les niveaux' : 'sans compte : voir tous les niveaux'}</span>`}</div>
       <div class="small mu">${esc(r.dead.l)} ${eur2(r.dead.v)} · ${esc(r.ref.l)} ${eur2(r.ref.v)}</div>
-      <details class="pxall"${!r.main || r.main.v == null ? ' open' : ''}><summary class="small">Tous les niveaux</summary>${r.all.filter(x => x[1] != null).map(x => `<div class="small">${esc(x[0])} : <b>${eur2(x[1])}</b></div>`).join('')}</details></div>`).join('') || '<div class="small mu">Pas dans le tarif de ce compte.</div>'}</div>`; }).join('') + (tot > 40 ? `<p class="small">40 premiers sur ${tot} : précisez la recherche.</p>` : '');
+      <details class="pxall"${!r.main || r.main.v == null ? ' open' : ''}><summary class="small">Tous les niveaux</summary>${r.all.filter(x => x[1] != null).map(x => `<div class="small">${esc(x[0])} : <b>${eur2(x[1])}</b></div>`).join('')}</details></div>`).join('')}</div>`; }).join('') + (tot > 40 ? `<p class="small">40 premiers sur ${tot} : précisez la recherche.</p>` : '') + horsTxt;
 }
 async function openPx(p) {
   PXC.p = p || null; PXC.lvl = null;
