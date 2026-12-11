@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-bGdD04sejRxXnB1MSRR+N0gCINuYkXiA0z8o6MSWlgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-2EGVK4aVlyUL2DTG6EOnvVrc4rwIwdsOIYS6BPoJpP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -889,7 +889,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v100</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v104</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1840,7 +1840,7 @@ document.addEventListener('click', e => {
   }
   const i = +m.dataset.i, s = stOf(cur, i);
   if (a === 'arr') { s.ar = nowHM(); PHM[cur] = 'carte'; store(); softRender(); if (navigator.vibrate) navigator.vibrate(20); toast('📍 Arrivée notée à ' + s.ar); return; }
-  if (a === 'vis') { s.v = true; s.t = nowHM(); PHM[cur] = 'carte'; MAPC.sel = null; store(); softRender(); if (navigator.vibrate) navigator.vibrate(30); toast('✓ Visite enregistrée à ' + s.t + (s.n && s.n.trim() ? '' : ' · note à écrire dans Pendant')); }
+  if (a === 'vis') { s.v = true; s.t = nowHM(); s.vd = today(); PHM[cur] = 'carte'; MAPC.sel = null; store(); softRender(); if (navigator.vibrate) navigator.vibrate(30); toast('✓ Visite enregistrée à ' + s.t + (s.n && s.n.trim() ? '' : ' · note à écrire dans Pendant')); }
 });
 function themeOf() { return localStorage.getItem('ficheTheme') || 'auto'; }
 function isDark() { const t = themeOf(); return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -1925,7 +1925,7 @@ document.addEventListener('click', e => {
   if (b.dataset.ics) { $('icsBtn').click(); return; }
   if (b.dataset.nav != null) { const d = T.days[cur]; if (b.dataset.nav === 'end') shareNav({ a: d.ea, g: d.eg }, d.el); else { const p = d.s[+b.dataset.nav]; shareNav(p, p.n); } }
   else if (b.dataset.day != null) { const wasMap = phaseOf(cur) === 'carte'; cur = +b.dataset.day; delete PHM[cur]; if (wasMap) { PHM[cur] = 'carte'; MAPC.sel = null; } OPEN.clear(); render(); scrollTo(0, 0); }
-  else if (b.dataset.vis != null) { const i = +b.dataset.vis, s = stOf(cur, i); s.v = !s.v; delete PHM[cur]; s.t = s.v ? nowHM() : ''; if (s.v) { OPEN.delete(cur + '_' + i); toast('✓ Visite enregistrée à ' + s.t + (s.n.trim() ? '' : ' · ajoutez une note en ouvrant la carte')); if (navigator.vibrate) navigator.vibrate(30); } store(); render(); if (s.v) scrollTo({ top: 0, behavior: 'smooth' }); }
+  else if (b.dataset.vis != null) { const i = +b.dataset.vis, s = stOf(cur, i); s.v = !s.v; delete PHM[cur]; s.t = s.v ? nowHM() : ''; s.vd = s.v ? today() : ''; if (s.v) { OPEN.delete(cur + '_' + i); toast('✓ Visite enregistrée à ' + s.t + (s.n.trim() ? '' : ' · ajoutez une note en ouvrant la carte')); if (navigator.vibrate) navigator.vibrate(30); } store(); render(); if (s.v) scrollTo({ top: 0, behavior: 'smooth' }); }
   else if (b.dataset.qn != null) { const i = +b.dataset.qn, s = stOf(cur, i), q = quickOf(T.days[cur].s[i])[+b.dataset.q]; s.n = (s.n.trim() ? s.n.replace(/\s*$/, '') + '\n' : '') + q; store(); render(); const ta = document.querySelector(`.hero textarea[data-note="${i}"]`) || document.querySelector(`textarea[data-note="${i}"]`); if (ta) { ta.scrollTop = ta.scrollHeight; } toast('Ajouté à la note'); }
   else if (b.dataset.live) {
     if (!S.lv) S.lv = {};
@@ -1970,7 +1970,7 @@ function orphans() { const B = T ? sidMap(T) : new Map(); return Object.keys(S.s
 function retLines() {
   const clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim(), out = [];
   const add = (id, k, name, date, s) => { const note = [(s.n || '').trim(), naTxt(s)].filter(Boolean).join('\n'), h = hsh((s.v ? 1 : 0) + '|' + (s.t || '') + '|' + note);
-    out.push({ id, h, txt: `#V ${k} | ${clean(name)} | ${date}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'} | #R ${id}~${h}` + (note ? '\n' + note.replace(/^#/gm, '♯') : '') }); };
+    out.push({ id, h, txt: `#V ${k} | ${clean(name)} | ${(s.v && s.vd) || date}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'} | #R ${id}~${h}` + (note ? '\n' + note.replace(/^#/gm, '♯') : '') }); };
   T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id]; if (filled(s)) add(s.rid || id, p.k || 'L:' + clean(p.n), p.n, d.d, s); }));
   orphans().forEach(({ k, s }) => add(s.rid || k, s.k || 'L:' + clean(s.nm || '?'), s.nm || 'Étape retirée', s.d || (k.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] || T.days[0].d, s));
   S.x.forEach(x => add('x/' + x.id, '?', x.name, x.d || (T.days[x.di] || T.days[0]).d, { v: true, t: x.t, n: x.n }));
