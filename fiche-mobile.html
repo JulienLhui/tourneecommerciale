@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-ZUFY5OwigwtIJIruytFUR1m8u/brWsMYEzbBNZtLPdY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-bGdD04sejRxXnB1MSRR+N0gCINuYkXiA0z8o6MSWlgY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -889,7 +889,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v99</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v100</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -2294,8 +2294,8 @@ function pxRender() {
   res.innerHTML = warnTxt + hits.map(it => { const P = rowsOf(it);
     return `<div class="pxi"><div class="pxt"><b>${esc(it.code)}</b> ${esc(it.desc)}${it.st && !/ongoing/i.test(it.st) ? ` <span class="chip w">${esc(it.st)}</span>` : ''}</div>${it.cat || it.sub ? `<div class="small mu">${esc([it.cat, it.sub].filter(Boolean).join(' › '))}</div>` : ''}
     ${P.map(r => `<div class="pxr"><div class="pxm"><span class="pxs">${PX_SRC_LBL[r.src]}</span>${r.main && r.main.v != null ? `<b>${eur2(r.main.v)}</b> <span class="small mu">${esc(r.main.l)}</span>` : `<span class="small mu">${a ? 'niveau du compte inconnu : voir tous les niveaux' : 'sans compte : voir tous les niveaux'}</span>`}</div>
-      <div class="small mu">${esc(r.dead.l)} ${eur2(r.dead.v)} · ${esc(r.ref.l)} ${eur2(r.ref.v)}</div>
-      <details class="pxall"${!r.main || r.main.v == null ? ' open' : ''}><summary class="small">Tous les niveaux</summary>${r.all.filter(x => x[1] != null).map(x => `<div class="small">${esc(x[0])} : <b>${eur2(x[1])}</b></div>`).join('')}</details></div>`).join('')}</div>`; }).join('') + (tot > 40 ? `<p class="small">40 premiers sur ${tot} : précisez la recherche.</p>` : '') + horsTxt;
+      <div class="small mu">${esc(r.ref.l)} ${eur2(r.ref.v)}</div>
+      <details class="pxall"><summary class="small">Tous les niveaux</summary>${r.all.filter(x => x[1] != null).map(x => `<div class="small">${esc(x[0])} : <b>${eur2(x[1])}</b></div>`).join('')}</details></div>`).join('')}</div>`; }).join('') + (tot > 40 ? `<p class="small">40 premiers sur ${tot} : précisez la recherche.</p>` : '') + horsTxt;
 }
 async function openPx(p) {
   PXC.p = p || null; PXC.lvl = null;
