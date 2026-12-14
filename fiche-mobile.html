@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-khsvK9p3jRckt4cpe9DGGrdtQgpdWM5M6CJSzHJT9Lg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-SjpkH6h47RnJaMhKbWml3PJS/t0KdjsK5WDK2/5unL4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -847,7 +847,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 /* v87 : avec un grand texte Android, les 4 onglets Avant/Pendant/Après/Carte tiennent sur la largeur */
 .phs button{min-width:0;font-size:min(0.875rem,4.6vw)}:root.big .phs button{font-size:min(1.0625rem,4.6vw)}
 /* v88 : fenêtre Prix */
-.pxd{max-height:92vh;padding:14px}.pxh{display:flex;align-items:center;gap:8px}.pxh h3{flex:1;margin:0}
+.pxd{max-height:92vh;padding:14px}.pxh{display:flex;align-items:center;gap:8px}.pxh h3{flex:1;margin:0}#dlgPx .pxh h3{flex:0 0 auto}.pxa2{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:4px;font:inherit;font-size:.875rem;padding:4px 10px;min-height:40px;border:1px solid var(--ln);border-radius:999px;background:var(--card);color:var(--tx)}.pxa2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:600}#pxFor:empty{display:none}#pxSt:empty{display:none}
 #pxQ{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);margin:8px 0 6px}
 #pxFor{margin-top:6px}.pxacc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;font:inherit;text-align:left;padding:10px 12px;min-height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx)}.pxacc .mu{flex:0 0 auto;font-size:.8125rem;color:var(--mu)}.pxlvs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.pxlvb{font:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--card);color:var(--tx)}.pxlvb b{font-size:1.0625rem}.pxpick{margin-top:6px}#pxAq{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx)}#pxAl{max-height:38vh;overflow:auto;margin-top:4px}.pxpr{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;padding:9px 4px;border:0;border-top:1px solid var(--ln);background:none;color:var(--tx)}.pxpr small{display:block;color:var(--mu);font-size:.75rem}#pxFor .lnk{margin-top:2px}.pxlv{display:flex;align-items:center;gap:6px;margin-top:4px}.pxlv input{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
 #pxSt{margin:6px 0}.pxload{padding:8px 0}.pxerr{color:var(--bad);margin-top:6px}
@@ -927,7 +927,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v128</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v129</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -941,7 +941,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
   <textarea id="loadTxt" class="paste" placeholder="Code de la tournée…"></textarea>
   <div class="btns"><button class="btn" id="loadCancel">Annuler</button><button class="btn p" id="loadOk">Charger</button></div>
 </dialog>
-<dialog id="dlgPx" class="pxd" aria-label="Prix"><div class="pxh"><h3>💶 Prix</h3><button class="thb" id="bcBtn" hidden aria-label="Scanner un code-barres" title="Scanner un code-barres">📷</button><button class="thb" id="pxClose" aria-label="Fermer">✕</button></div>
+<dialog id="dlgPx" class="pxd" aria-label="Prix"><div class="pxh"><h3>💶 Prix</h3><button type="button" class="pxa2" id="pxAccB">👤 <span>Sans compte</span> ▾</button><button class="thb" id="bcBtn" hidden aria-label="Scanner un code-barres" title="Scanner un code-barres">📷</button><button class="thb" id="pxClose" aria-label="Fermer">✕</button></div>
   <div id="pxFor"></div>
   <input id="pxQ" type="search" placeholder="Code ou désignation du produit" autocomplete="off" enterkeyhint="search" aria-label="Code ou désignation">
   <div id="bcBox" hidden><video id="bcV" playsinline muted></video><div id="bcLog" class="small"></div><button class="btn" id="bcEnd">Terminer</button></div>
@@ -3124,7 +3124,7 @@ function pxAcc() {
   const L = priceLevel0(a), known = !!(L.band || L.dl || L.pct != null), bd = PXC.bd || L.band || (known ? '' : 'D'), dl = PXC.dl || L.dl || (known || L.pct != null ? 0 : 1), pct = PXC.dl ? null : L.pct;
   a.unk = !known; a.comment = ''; a.bande = [bd ? 'Band ' + bd : '', dl ? 'DL' + dl : pct != null ? 'DL ' + Math.round(pct * 1000) / 10 + ' %' : ''].filter(Boolean).join(' / '); return a;
 }
-function pxHead(a, L) {
+function pxHead0(a, L) {
   const p = PXC.p, h2 = new Date().getMonth() >= 6;
   let h = `<button type="button" class="pxacc" id="pxAccB" aria-expanded="${PXC.pick ? 'true' : 'false'}"><span>👤 <b>${p ? esc(p.n) : 'Sans compte'}</b></span><span class="mu">${PXC.pick ? 'Fermer ▴' : 'Changer ▾'}</span></button>`;
   if (PXC.pick) return h + `<div class="pxpick"><input id="pxAq" type="search" placeholder="Nom, ville ou n° de compte" autocomplete="off" aria-label="Chercher un compte"><div id="pxAl"></div></div>`;
@@ -3162,6 +3162,29 @@ $('pxFor').addEventListener('click', e => {
   if (b.dataset.lv === 'd') { PXC.dl = L.dl ? L.dl % 3 + 1 : 1; if (navigator.vibrate) navigator.vibrate(10); pxRender(); }
 });
 $('pxFor').addEventListener('input', e => { if (e.target.id === 'pxAq') pxPickRender(); });
+
+/* ---------- v129 : Prix, haut de fenêtre réduit (demande de Julien). Le compte se choisit sur la ligne du titre ; les boutons « Bands » et « DL »
+   portent le niveau et le changent quand on les touche de nouveau (Band D, C, B, A ; DL1, 2, 3). Plus de rangée de puces. ---------- */
+function pxHead(a, L) {
+  if (PXC.pick) return `<div class="pxpick"><input id="pxAq" type="search" placeholder="Nom, ville ou n° de compte" autocomplete="off" aria-label="Chercher un compte"><div id="pxAl"></div></div>`;
+  return a && a.unk ? '<div class="small mu">Niveau de prix de ce compte inconnu : Band D et DL1 par défaut.</div>' : '';
+}
+function pxTop(a, L) {
+  const p = PXC.p, b = $('pxAccB');
+  if (b) { b.innerHTML = `👤 <span>${p ? esc(p.n) : 'Sans compte'}</span> ${PXC.pick ? '▴' : '▾'}`; b.setAttribute('aria-expanded', PXC.pick ? 'true' : 'false'); b.setAttribute('aria-label', 'Compte : ' + (p ? p.n : 'aucun') + ', toucher pour changer'); }
+  document.querySelectorAll('#pxSrc button').forEach(x => { const k = x.dataset.src, on = k === PXC.src;
+    if (k === 'band') x.textContent = (L.band ? 'Band ' + L.band : 'Bands') + (on ? ' ↻' : '');
+    if (k === 'dl') x.textContent = (L.dl ? 'DL' + L.dl : L.pct != null ? '−' + Math.round(L.pct * 100) + ' %' : 'DL') + (on ? ' ↻' : ''); });
+}
+function pxSrcTap(e) {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.src;
+  if (k && k === PXC.src) { const L = priceLevel(pxAcc());
+    if (k === 'band') PXC.bd = PX_BSEQ[(PX_BSEQ.indexOf(L.band) + 1) % PX_BSEQ.length];
+    if (k === 'dl') PXC.dl = L.dl ? L.dl % 3 + 1 : 1;
+    if (k !== 'bv' && navigator.vibrate) navigator.vibrate(10); }
+  PXC.src = k; pxRender();
+}
+$('pxAccB').onclick = () => { PXC.pick = !PXC.pick; pxRender(); pxPickRender(); };
 
 boot();
 /* ===== v88 · 💶 Prix : recherche dans les tarifs enregistrés sur ce téléphone (Documents › Fellowes › Tarifs).
@@ -3334,13 +3357,13 @@ async function pxStatus() {
   const el = $('pxSt'); if (!el) return; const dir = PXDIR_OK ? await pxDirGet() : null, n = Object.keys(PXF).length;
   let h = '';
   if (pxMsg) h = `<div class="pxload">⏳ ${esc(pxMsg)}</div>`;
-  else if (n) h = `<div>${pxSum()}</div>`;
+  else if (n) h = '';
   else if (dir && PXC.perm !== 'granted') h = `<div class="btns"><button class="btn p" id="pxAllow">🔓 Autoriser la lecture des tarifs</button></div><p class="small">Dossier « ${esc(dir.name)} » mémorisé. Chrome peut redemander votre accord à chaque ouverture de la fiche.</p>`;
   else if (!dir) h = `<p class="small">Choisissez une seule fois le dossier <b>Documents › Fellowes › Tarifs</b>. Les fichiers sont lus sur ce téléphone et n'en sortent pas.</p><div class="btns">${PXDIR_OK ? '<button class="btn p" id="pxDirB">📁 Choisir le dossier Tarifs</button>' : ''}<button class="btn${PXDIR_OK ? '' : ' p'}" id="pxFilesB">📄 Choisir les fichiers</button></div>${PXDIR_OK ? '' : '<p class="small">Ce navigateur ne sait pas mémoriser un dossier : les fichiers sont à choisir à chaque ouverture de la fiche.</p>'}`;
   if (pxErr.length) h += `<div class="pxerr">⚠ ${pxErr.map(esc).join('<br>')}</div>`;
   if (pxIgn.length) h += `<div class="small">Ignoré (plus ancien, même tarif) : ${pxIgn.map(esc).join(', ')}</div>`;
   el.innerHTML = h;
-  $('pxFiles').innerHTML = `${dir ? `Dossier mémorisé : <b>${esc(dir.name)}</b>` : 'Aucun dossier mémorisé.'}${n ? '<br>Fichiers lus : ' + Object.values(PXF).map(x => esc(x.name)).join(', ') : ''}`;
+  $('pxFiles').innerHTML = `${dir ? `Dossier mémorisé : <b>${esc(dir.name)}</b>` : 'Aucun dossier mémorisé.'}${n ? '<br>' + pxSum() + '<br>Fichiers lus : ' + Object.values(PXF).map(x => esc(x.name)).join(', ') : ''}`;
   $('pxForget').hidden = !dir; $('pxDirB2').hidden = !PXDIR_OK; $('pxDirB2').textContent = dir ? '📁 Changer de dossier' : '📁 Choisir le dossier Tarifs';
 }
 /* Compte de la fiche -> même règles de niveau de prix que l'appli PC (« Bande prix » de MesRM, BV = price list Bureau Vallée) */
@@ -3350,7 +3373,7 @@ function pxRender() {
   const a = pxAcc(), L = priceLevel(a);
   if (!(PXC.pick && $('pxAq'))) $('pxFor').innerHTML = pxHead(a, L);
   const SC = pxScope(a, L); if (SC.S && PXC.src && !SC.S.includes(PXC.src)) PXC.src = '';
-  document.querySelectorAll('#pxSrc button').forEach(b => { b.classList.toggle('on', b.dataset.src === PXC.src); b.hidden = !!(SC.S && b.dataset.src && !SC.S.includes(b.dataset.src)); });
+  document.querySelectorAll('#pxSrc button').forEach(b => { b.classList.toggle('on', b.dataset.src === PXC.src); b.hidden = !!(SC.S && b.dataset.src && !SC.S.includes(b.dataset.src)); }); pxTop(a, L);
   if (!PX.items.size) { res.innerHTML = ''; return; }
   if (SC.block) { res.innerHTML = `<p class="small" style="color:var(--w,#b45309)">⚠ ${esc(SC.block)}</p>`; return; }
   const warnTxt = SC.warn ? `<p class="small" style="color:var(--w,#b45309)">⚠ ${esc(SC.warn)}</p>` : '';
@@ -3380,7 +3403,7 @@ async function openPx(p) {
 }
 let pxT = 0;
 $('pxQ').oninput = () => { clearTimeout(pxT); pxT = setTimeout(pxRender, 120); };
-$('pxSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; PXC.src = b.dataset.src; pxRender(); };
+$('pxSrc').onclick = pxSrcTap;
 $('pxClose').onclick = () => $('dlgPx').close();
 $('pxBtn').onclick = () => openPx(null);
 $('pxSt').onclick = e => {
