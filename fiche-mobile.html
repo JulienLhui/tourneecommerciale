@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-SjpkH6h47RnJaMhKbWml3PJS/t0KdjsK5WDK2/5unL4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-rcgYTyUB7k30rg2JhAsPmhbe1hT7YhG6pTLaVpTQ/mI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -847,7 +847,7 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 /* v87 : avec un grand texte Android, les 4 onglets Avant/Pendant/Après/Carte tiennent sur la largeur */
 .phs button{min-width:0;font-size:min(0.875rem,4.6vw)}:root.big .phs button{font-size:min(1.0625rem,4.6vw)}
 /* v88 : fenêtre Prix */
-.pxd{max-height:92vh;padding:14px}.pxh{display:flex;align-items:center;gap:8px}.pxh h3{flex:1;margin:0}#dlgPx .pxh h3{flex:0 0 auto}.pxa2{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:4px;font:inherit;font-size:.875rem;padding:4px 10px;min-height:40px;border:1px solid var(--ln);border-radius:999px;background:var(--card);color:var(--tx)}.pxa2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:600}#pxFor:empty{display:none}#pxSt:empty{display:none}
+.pxd{max-height:92vh;padding:14px}.pxh{display:flex;align-items:center;gap:8px}.pxh h3{flex:1;margin:0}#dlgPx .pxh h3{flex:0 0 auto}.pxa2{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:4px;font:inherit;font-size:.875rem;padding:4px 10px;min-height:40px;border:1px solid var(--ln);border-radius:999px;background:var(--card);color:var(--tx)}.pxa2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:600}#pxFor:empty{display:none}#pxSrc[hidden]{display:none}#pxSt:empty{display:none}
 #pxQ{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);margin:8px 0 6px}
 #pxFor{margin-top:6px}.pxacc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;font:inherit;text-align:left;padding:10px 12px;min-height:44px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx)}.pxacc .mu{flex:0 0 auto;font-size:.8125rem;color:var(--mu)}.pxlvs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.pxlvb{font:inherit;min-height:40px;padding:6px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--card);color:var(--tx)}.pxlvb b{font-size:1.0625rem}.pxpick{margin-top:6px}#pxAq{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx)}#pxAl{max-height:38vh;overflow:auto;margin-top:4px}.pxpr{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;padding:9px 4px;border:0;border-top:1px solid var(--ln);background:none;color:var(--tx)}.pxpr small{display:block;color:var(--mu);font-size:.75rem}#pxFor .lnk{margin-top:2px}.pxlv{display:flex;align-items:center;gap:6px;margin-top:4px}.pxlv input{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
 #pxSt{margin:6px 0}.pxload{padding:8px 0}.pxerr{color:var(--bad);margin-top:6px}
@@ -927,7 +927,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v129</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v130</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -3167,10 +3167,10 @@ $('pxFor').addEventListener('input', e => { if (e.target.id === 'pxAq') pxPickRe
    portent le niveau et le changent quand on les touche de nouveau (Band D, C, B, A ; DL1, 2, 3). Plus de rangée de puces. ---------- */
 function pxHead(a, L) {
   if (PXC.pick) return `<div class="pxpick"><input id="pxAq" type="search" placeholder="Nom, ville ou n° de compte" autocomplete="off" aria-label="Chercher un compte"><div id="pxAl"></div></div>`;
-  return a && a.unk ? '<div class="small mu">Niveau de prix de ce compte inconnu : Band D et DL1 par défaut.</div>' : '';
+  return a && a.unk ? '<div class="small mu">Niveau de prix de ce compte inconnu : choisissez-le ci-dessous (Band D et DL1 par défaut).</div>' : '';
 }
 function pxTop(a, L) {
-  const p = PXC.p, b = $('pxAccB');
+  const p = PXC.p, b = $('pxAccB'), known = !!(a && !a.unk); $('pxSrc').hidden = known; if (known) PXC.src = '';
   if (b) { b.innerHTML = `👤 <span>${p ? esc(p.n) : 'Sans compte'}</span> ${PXC.pick ? '▴' : '▾'}`; b.setAttribute('aria-expanded', PXC.pick ? 'true' : 'false'); b.setAttribute('aria-label', 'Compte : ' + (p ? p.n : 'aucun') + ', toucher pour changer'); }
   document.querySelectorAll('#pxSrc button').forEach(x => { const k = x.dataset.src, on = k === PXC.src;
     if (k === 'band') x.textContent = (L.band ? 'Band ' + L.band : 'Bands') + (on ? ' ↻' : '');
