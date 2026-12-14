@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-2EGVK4aVlyUL2DTG6EOnvVrc4rwIwdsOIYS6BPoJpP4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-GbChdC2nWIF2aOK2d+24Popa8zc9V+shFXohkgRtkSc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -855,10 +855,37 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 .pxr{border-top:1px dashed var(--ln);margin-top:6px;padding-top:6px}.pxm{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.pxm b{font-size:1.0625rem}
 .pxs{font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--b2);margin-right:2px}
 .pxall summary{color:var(--mu);margin-top:2px}.pxset{margin-top:10px}.pxset summary{color:var(--mu)}
+
+.vrf{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin:10px 12px;padding:12px 14px;border-left:5px solid var(--ok)}.vrf.warn{border-left-color:#f08c00}.vrf.bad{border-left-color:var(--bad)}
+.vrf-h{display:flex;align-items:center;gap:8px;justify-content:space-between}.vrf-h b{font-size:1.0625rem}.vrf-s{color:var(--mu);font-size:0.8125rem;margin:4px 0 6px}
+.vrf-v{font-weight:700;font-size:1rem}.vrf.ok .vrf-v{color:var(--ok)}.vrf.warn .vrf-v{color:var(--warn)}.vrf.bad .vrf-v{color:var(--bad)}
+.vrf-l{margin:6px 0 0;padding-left:18px;font-size:0.8438rem}.vrf-l li{margin:3px 0}.vrf-l li.bad{color:var(--bad)}.vrf-l li.warn{color:var(--warn)}
+.vadv{margin:8px 0 2px;padding:8px 10px;border-radius:10px;font-size:0.875rem}.vadv .btn{display:flex;margin-top:6px}.vadv.ok{background:var(--okbg)}.vadv.bad{background:var(--bbg)}.vadv .btn{flex:0 0 auto}
+.vsrc{margin-top:6px}.vrf-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.vrf-b .btn{flex:1 1 140px}.drn{margin-top:6px;color:var(--warn)}
+.bsb{border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:0.8125rem;font-weight:700;white-space:nowrap;background:var(--wbg);color:var(--warn)}.bsb.prob{background:#e7f0fb;color:var(--b)}.bsb.opt{background:var(--okbg);color:var(--ok)}.bsb.pess{background:var(--bbg);color:var(--bad)}.bsb:disabled{opacity:.45}
+.sec-t .bsb{text-transform:none;letter-spacing:0;padding:3px 10px;font-size:0.75rem;margin-right:8px}.sec-t>span:last-child{display:flex;align-items:center}
+.btn.sm{min-width:0;flex:0 0 auto;padding:7px 10px;font-size:0.8125rem;border-radius:10px}
+.vrf .lnk2,.edt .lnk2,.tbn .lnk2,.prel .lnk2,.pre .lnk2{color:var(--b)}.lnk2:disabled{opacity:.4;text-decoration:none}
+.edt{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin:10px 12px;padding:12px 14px}.edt-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.edt-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:0.8125rem;color:var(--warn);background:var(--wbg);border-radius:10px;padding:6px 10px;margin:8px 0}.edt-bar .grow{flex:1}
+.erow0{display:flex;align-items:center;gap:10px;font-weight:600;margin:6px 0 10px}.edt input{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}.edt input[type=number]{width:64px}
+.er{border:1px solid var(--ln);border-radius:12px;padding:8px 10px;margin:0 0 4px}.er.chg{border-color:#f08c00;background:var(--wbg)}.er.pz{border-style:dashed}.er.pkd{opacity:.7}
+.er-top{display:flex;align-items:center;gap:8px}.er-t{font-weight:700;min-width:54px;font-variant-numeric:tabular-nums}.er-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.er-m{display:flex;gap:4px}
+.er-f{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:0.8438rem}.edt .legs{margin:2px 0 4px 8px}.rtk.w{color:var(--warn)}
+.tbn{display:block;width:calc(100% - 24px);margin:8px 12px 0;text-align:left;border:0;border-radius:14px;padding:10px 12px;font:inherit;font-size:0.875rem;background:var(--card);color:var(--tx);box-shadow:var(--sh);border-left:5px solid var(--ok)}.tbn.warn{border-left-color:#f08c00}.tbn.bad{border-left-color:var(--bad)}.tbn .chev{float:right;opacity:.6}.tbn .btns{margin-top:8px}
+.rcb{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle;flex-wrap:wrap}
+.bil{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.bil span{font-size:0.8125rem;font-weight:600;padding:4px 10px;border-radius:10px;background:var(--bg)}.bil .w{background:var(--wbg);color:var(--warn)}.bil .ok{background:var(--okbg);color:var(--ok)}
+.pbx{margin:8px 12px}.pbx .hb2{background:var(--card);color:var(--b);border:1px solid var(--ln)}.pbi{border-bottom:1px solid var(--ln);padding:10px 0}.pbi .btns{margin-top:6px}
+.catd{max-height:92vh;padding:14px}.cat-p{font-size:0.75rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 4px}
+.cat-r{display:flex;gap:6px;align-items:center;margin:0 0 6px}.cat-i{flex:1;text-align:left;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:11px 10px;font:inherit;font-size:0.9062rem;display:flex;gap:8px;align-items:center}.cat-i span{overflow:hidden;text-overflow:ellipsis}
+#catQ{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);margin:8px 0}
+/* v117 : onglets Avant / Pendant / Après / Carte en bas de l'écran, à portée du pouce */
+.phs{position:fixed;top:auto;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));margin:0;z-index:20;box-shadow:0 2px 12px #0000002a}
+body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc(136px + env(safe-area-inset-bottom));z-index:30}#undoB{bottom:calc(128px + env(safe-area-inset-bottom))}:root.big .phs{bottom:calc(84px + env(safe-area-inset-bottom))}:root.big body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header><div class="hrow"><h1 id="title">Fiche tournée</h1><span id="hstat" class="hstat"></span><button class="thb" id="pxBtn" aria-label="Chercher un prix dans les tarifs">💶</button><button class="thb" id="themeBtn" aria-label="Thème clair ou sombre">🌙</button></div><div class="prog" id="prog" hidden><i></i></div><div class="days" id="days"></div></header>
+<header><div class="hrow"><h1 id="title">Fiche tournée</h1><span id="hstat" class="hstat"></span><button class="thb" id="pxBtn" aria-label="Chercher un prix dans les tarifs">💶</button><button class="thb" id="catBtn" aria-label="Catalogues">📁</button><button class="thb" id="themeBtn" aria-label="Thème clair ou sombre">🌙</button></div><div class="prog" id="prog" hidden><i></i></div><div class="days" id="days"></div></header>
 <main id="main"></main>
 <div id="undoB" role="status"></div>
 <div class="bar" id="bar" hidden>
@@ -885,11 +912,12 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
   <label>Thème</label><div class="seg3" id="themeSeg"><button data-th="auto">Auto</button><button data-th="light">☀️ Clair</button><button data-th="dark">🌙 Sombre</button></div>
   <label class="chk2" style="margin:10px 0 4px"><input type="checkbox" id="bigChk"> 🚗 Mode voiture : grands boutons, texte plus gros et plus contrasté</label>
   <p class="small" id="fieldsInfo"></p>
+  <div class="btns"><button class="btn" id="gkMore">🚦 Trafic Google et marge de départ</button></div>
   <div class="btns"><button class="btn" id="lockNow">🔒 Verrouiller et oublier ce téléphone</button></div>
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v104</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v117</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -914,6 +942,25 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
     <div class="btns"><button class="btn" id="pxForget" hidden>Oublier le dossier</button></div>
     <p class="small">Les tarifs sont lus sur ce téléphone, seulement pendant que la fiche est ouverte : ils ne sont ni envoyés, ni recopiés. Remplacez un fichier dans le dossier : la fiche lit la nouvelle version.</p></details>
   <input type="file" id="pxIn" multiple hidden accept=".xlsx,.xlsm,.xls,.xlsb,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.ms-excel.sheet.macroEnabled.12">
+</dialog>
+<dialog id="dlgCat" class="catd" aria-label="Catalogues"><div class="pxh"><h3>📁 Catalogues</h3><button class="thb" id="catClose" aria-label="Fermer">✕</button></div>
+  <div id="catSt" class="small"></div>
+  <input id="catQ" type="search" placeholder="Chercher un catalogue" autocomplete="off" enterkeyhint="search" aria-label="Chercher un catalogue">
+  <div id="catRes"></div>
+  <details class="pxset"><summary class="small">📁 Dossier des catalogues</summary>
+    <div class="btns"><button class="btn" id="catPick2">📁 Choisir le dossier</button><button class="btn" id="catFiles">📄 Choisir des fichiers</button></div>
+    <div class="btns"><button class="btn" id="catForget" hidden>Oublier le dossier</button></div>
+    <p class="small">Les catalogues restent sur ce téléphone : la fiche lit seulement leur nom et les ouvre quand vous les touchez. Rien n'est envoyé ni recopié. ↗ ouvre le PDF avec une autre appli.</p></details>
+  <input type="file" id="catIn" multiple hidden accept=".pdf,application/pdf">
+</dialog>
+<dialog id="dlgPb" aria-label="Plan B"><div class="pxh"><h3>🅱 Un client annule ?</h3><button class="thb" id="pbClose" aria-label="Fermer">✕</button></div><div id="pbBody"></div></dialog>
+<dialog id="dlgGk"><h3>🚦 Trafic Google et marge</h3>
+  <p class="small">Avec votre clé Google « Routes API » (la même que sur le PC), le téléphone peut recalculer les trajets d'un jour avec le trafic prévu (bouton « 🚦 Trafic Google » de « Vérifier ma journée »). La clé est enregistrée seulement sur ce téléphone, chiffrée avec votre code. Les adresses des étapes sont alors envoyées à Google, comme sur le PC.</p>
+  <p class="small" id="gkInfo"></p>
+  <label for="gkIn">Clé Google (laisser vide pour ne pas la changer)</label><input id="gkIn" type="password" autocomplete="off" placeholder="AIza…">
+  <label for="mgIn">Marge avant chaque RDV pour l'heure de départ conseillée (minutes)</label><input id="mgIn" type="number" inputmode="numeric" min="0" max="60" step="5">
+  <div class="btns"><button class="btn" id="gkDel">Effacer la clé</button><button class="btn p" id="gkOk">Enregistrer</button></div>
+  <div class="btns"><button class="btn" id="gkClose">Fermer</button></div>
 </dialog>
 <div id="toast"></div>
 <script>/* Leaflet 1.9.4 (intégré) */
@@ -962,7 +1009,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const nowHM = () => new Date().toTimeString().slice(0, 5);
-const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' , brief: 'brief de visite'};
+const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' , brief: 'brief de visite', pb: 'plan B (comptes proches)'};
 const SENSITIVE = ['contact', 'ca', 'brief'];
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', m.length > 70 ? 6000 : 2600); }
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
@@ -1174,7 +1221,7 @@ async function recallPin() { try { const k = await memGet('dk'), o = await memGe
 async function forgetPin() { REMEMBERED = false; try { await memSet('pin', null); } catch (e) { } }
 function relock() { PIN = null; SKEY = null; ALL = {}; T = null; S = null; location.replace(location.pathname); }
 function showLock(code, msg) {
-  $('pxBtn').hidden = true;
+  $('pxBtn').hidden = true; $('catBtn').hidden = true;
   $('bar').hidden = true; $('days').innerHTML = ''; $('title').textContent = '🔒 Fiche tournée'; $('title').classList.remove('tsw'); $('hstat').innerHTML = ''; $('prog').hidden = true;
   $('main').innerHTML = `<form class="lock" id="lockF" autocomplete="off">
     <p><b>${code ? 'Nouvelle tournée reçue.' : 'Tournée protégée.'}</b></p>
@@ -1291,6 +1338,7 @@ function adopt(inc, prev) {
       const tgt = [...B.keys()].find(n => base(n) === base(k) && !filled(S0.st[n])); if (tgt) { v.rid = v.rid || k; v.d = B.get(tgt).d; S0.st[tgt] = v; delete S0.st[k]; } } }
   const msg = oldT ? tourDiff(oldT, inc, S0) : 'Tournée « ' + inc.n + ' » chargée';
   if (oldT) remapDays(S0, oldT, inc);
+  if (oldT) drReconcile(S0, oldT, inc);
   T = inc; S = S0; return msg;
 }
 function stOf(di, i) { const k = key(di, i), d = T.days[di], p = d.s[i], s = S.st[k] || (S.st[k] = { v: false, t: '', n: '' }); if (!s.rid) s.rid = k; s.nm = p.n; s.k = p.k || null; s.d = d.d; return s; }
@@ -1341,61 +1389,13 @@ function orderOf(di) {
   rest.splice(at, 0, pz); return rest;
 }
 const visBefore = (di, ord, i) => ord.slice(0, ord.indexOf(i)).filter(j => !T.days[di].s[j].pz).length;
-function plan(di) {
-  const d = T.days[di], st = toMin(d.st);
-  const ok = st != null && d.s.every(p => toMin(p.t) != null);
-  if (!ok) return null;
-  /* Temps de route de chaque étape d'après le planning (ordre d'origine, pauses exclues) */
-  const legs = []; let prevDep = st;
-  /* lg : temps de route exact envoyé par le PC (sinon déduit des heures prévues) */
-  d.s.forEach((p, i) => { const a = toMin(p.t); legs[i] = p.pz ? 0 : p.lg != null ? +p.lg : Math.max(0, a - prevDep); prevDep = a + (+(p.lg != null ? p.du ?? p.vd : p.du) || 0); });
-  const endLeg0 = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
-  const L = liveOf(di), Z = lzOf(di), R = rtOf(di), ord = orderOf(di), isToday = d.d === today(), now = nowMin();
-  const endLegE = R && R.legs.end != null ? R.legs.end : endLeg0;
-  const anyVis = d.s.some((p, i) => !p.pz && S.st[key(di, i)] && S.st[key(di, i)].v && S.st[key(di, i)].t);
-  const live = !!(L && L.dep != null) || anyVis || !!R, active = live || !!Z;
-  let c = L && L.dep != null ? L.dep : st, firstOpen = true;
-  const eta = [], used = [];
-  ord.forEach(i => {
-    const p = d.s[i];
-    /* Déjeuner : un bloc réservé, jamais pendant un trajet ou une visite. Pris sur place s'il reste un trou avant le RDV suivant,
-       en route si le créneau du midi commence pendant le trajet, sinon en sortant de la visite. */
-    if (p.pz) {
-      const du = Z && Z.du != null ? Z.du : (+(p.du ?? p.vd) || 0); let a = c, drv = 0;
-      if (Z && Z.at != null) a = Math.max(c, Z.at);
-      else if (T.lf) {
-        const pos = ord.indexOf(i), nx = ord.slice(pos + 1).find(j => !d.s[j].pz), sx = nx != null && S.st[key(di, nx)];
-        const lg = nx == null ? endLegE : (R && R.legs[nx] != null && !(sx && sx.v) ? R.legs[nx] : legs[nx]), LF = toMin(T.lf), LT = toMin(T.lt) ?? LF + 120;
-        if (lg != null && LF != null) {
-          const ar = c + lg, r = nx != null && d.s[nx].r ? toMin(d.s[nx].r) : null;
-          if (r != null && r - ar >= du) { const x = Math.max(ar, Math.min(Math.max(LF, ar), r - du)); if (x + du > LF && x < LT) { a = x; drv = lg; } }
-          if (!drv && c < LF && c + lg > LF) { a = LF; drv = LF - c; }
-        }
-      }
-      eta[i] = { a, du, drv, w: drv ? (a - c > drv ? 'site' : 'route') : '' }; c = a + du - drv; return;
-    }
-    const s = !p.pz && S.st[key(di, i)];
-    let leg = legs[i], a;
-    if (R && R.legs[i] != null && !(s && s.v)) leg = R.legs[i];
-    used[i] = { min: leg, rt: !!(R && R.legs[i] != null) };
-    a = R && R.first === i && !(s && s.v) ? Math.max(R.t, c) + leg : c + leg;
-    if (p.r && toMin(p.r) != null) a = Math.max(a, toMin(p.r));
-    if (s && s.v && toMin(s.t) != null) { c = toMin(s.t); eta[i] = { a, done: true }; return; }
-    if (live && isToday && firstOpen && a < now) a = now;
-    firstOpen = false;
-    c = a + (+(p.du ?? p.vd) || 0); /* vd : durée envoyée pour le calcul même si elle n'est pas affichée */
-    eta[i] = { a };
-  });
-  const endLeg = R && R.legs.end != null ? R.legs.end : endLeg0;
-  return { active, eta, used, ord, end: endLeg == null ? null : c + endLeg, planEnd: toMin(d.et), st };
-}
 /* 🔄 Trajets actualisés gratuitement (OpenStreetMap, sans trafic) depuis la position du téléphone */
 const RT_FACT = { opt: 1, prob: 1.1, pess: 1.35 };
 const gOf = p => p && (p.g || p.gr) || null;
 function getPos() { return new Promise(res => { if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => res([p.coords.latitude, p.coords.longitude]), () => res(null), { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }); }); }
 async function refreshRoutes() {
   const d = T.days[cur]; if (!plan(cur)) return toast('Heures du planning absentes : impossible de recalculer');
-  const ord = orderOf(cur), rem = ord.filter(i => !d.s[i].pz && !stOf(cur, i).v);
+  const ord = ord17(cur), rem = ord.filter(i => !d.s[i].pz && !stOf(cur, i).v);
   toast('📍 Position et trajets en cours…');
   let pos = await getPos(), src = 'position actuelle';
   if (!pos) { const lv = ord.filter(i => !d.s[i].pz && stOf(cur, i).v).pop(); pos = lv != null ? gOf(d.s[lv]) : null; src = 'dernier magasin visité'; }
@@ -1411,9 +1411,9 @@ async function refreshRoutes() {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
     const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
     const j = await r.json(); if (j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error(j.message || j.code || 'réponse vide');
-    const f = RT_FACT[T.bs] || 1.1, legs = {};
+    const f = 1, legs = {}; /* v117 : durée brute, le scénario affiché est appliqué au calcul */
     j.routes[0].legs.forEach((L, k) => { legs[pts[k + 1].i] = Math.max(1, Math.round(L.duration / 60 * f)); });
-    S.rt = S.rt || {}; S.rt[cur] = { t: nowMin(), legs, first: rem[0] != null && legs[rem[0]] != null ? rem[0] : null, src, n: pts.length - 1 };
+    S.rt = S.rt || {}; S.rt[cur] = { t: nowMin(), legs, raw: 1, first: rem[0] != null && legs[rem[0]] != null ? rem[0] : null, src, n: pts.length - 1 };
     store(); render();
     toast(`🔄 Trajets actualisés depuis la ${src} (${pts.length - 1} trajet${pts.length > 2 ? 's' : ''}, sans trafic)`);
   } catch (e) { toast('Calcul impossible (réseau ?) : ' + (e.name === 'AbortError' ? 'délai dépassé' : e.message)); }
@@ -1507,7 +1507,7 @@ const planSig = () => { const P = plan(cur); return P ? P.ord.map(i => P.eta[i] 
 const PHM = {};
 function phaseAuto(di) {
   const d = T.days[di]; if (!d) return 'avant'; const td = today();
-  const st = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz), done = st.filter(x => stOf(di, x.i).v).length;
+  const st = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz && !isParked(di, x.i)), done = st.filter(x => stOf(di, x.i).v).length;
   if (st.length && done === st.length) return 'apres'; if (d.d < td) return 'apres';
   const L = liveOf(di), arr = st.some(x => stOf(di, x.i).ar); return L && L.dep != null || done || arr ? 'pendant' : 'avant';
 }
@@ -1571,9 +1571,10 @@ function avantHtml(d, P, L, stops, nDone) {
     if (bf.na && bf.nd && bf.nd <= today()) items.push(`<li class="lt">➡ <b>${esc(p.n)}</b> : action promise en retard, « ${esc(bf.na)} »</li>`);
     if (bf.al) items.push(`<li>${bf.al === 'dormant' ? '💤' : '⚠'} <b>${esc(p.n)}</b> : ${esc(bf.al)}</li>`);
     if (bf.op) items.push(`<li>💼 <b>${esc(p.n)}</b> : ${bf.op.length > 1 ? bf.op.length + ' opportunités en cours' : esc(bf.op[0])}</li>`); });
+  items.unshift(...rdvConfItems(cur, stops));
   const nR = stops.filter(x => x.p.r).length;
-  return `<section class="pre"><div class="pre-h"><b>${esc(wd(d.d)).replace(/^./, c => c.toUpperCase())}</b><span>${stops.length} visite${stops.length > 1 ? 's' : ''}${P ? ` · départ ${fmt(P.st)}` : ''}${endTxt ? ` · fin ${esc(endTxt)}` : ''}</span></div>
-    ${isToday(d) && !started ? `<button class="go1" data-live="go">▶ Je pars</button><button class="lnk2" data-live="edit">Saisir une autre heure de départ</button>` : started ? `<div class="small">Parti à ${fmt(L.dep)} · <button class="lnk2" data-ph="pendant">aller à « Pendant »</button></div>` : ''}
+  return verifHtml(cur) + `<section class="pre"><div class="pre-h"><b>${esc(wd(d.d)).replace(/^./, c => c.toUpperCase())}</b><span>${stops.length} visite${stops.length > 1 ? 's' : ''}${P ? ` · départ ${fmt(P.st)}` : ''}${endTxt ? ` · fin ${esc(endTxt)}` : ''}</span></div>
+    ${isToday(d) && !started && !EDIT.has(cur) ? `<button class="go1" data-live="go">▶ Je pars</button><button class="lnk2" data-live="edit">Saisir une autre heure de départ</button>` : started ? `<div class="small">Parti à ${fmt(L.dep)} · <button class="lnk2" data-ph="pendant">aller à « Pendant »</button></div>` : ''}
     <div class="pre-t">À préparer</div>${items.length ? `<ul class="prel">${items.join('')}</ul>` : '<p class="small">Rien de particulier : pas de RDV à prendre ni d’alerte sur les magasins du jour.</p>'}
     ${nR ? `<button class="btn" data-ics="1" style="width:100%;margin-top:8px">📅 Ajouter ${nR > 1 ? 'les ' + nR + ' RDV' : 'le RDV'} à l'agenda</button>` : ''}
     <p class="small" style="margin:8px 0 0">Touchez un magasin pour voir son brief et écrire vos notes avant RDV.</p></section>`;
@@ -1584,18 +1585,18 @@ function apresHtml(d, P, stops, nDone) {
       ${miss || !s.v || OPEN.has(cur + '_n' + i) ? `<textarea data-note="${i}" placeholder="${s.v ? 'Ce qui s’est dit, commande, à rappeler…' : 'Pourquoi non visité ? (fermé, pas le temps…)'}">${esc(s.n || '')}</textarea>${s.v ? `<div class="qn wrap">${quickOf(p).map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}` : ''}`
         : `<div class="post-n" data-pn="${i}">${esc(s.n).replace(/\n/g, '<br>')}${s.na ? `<div class="small">➡ ${esc(s.na)} · ${esc(ndShort(ndOf(s)))}</div>` : ''}<span class="small"> · modifier</span></div>`}</div>`; }).join('');
   const n = unsent().length;
-  return `<section class="post"><div class="pre-h"><b>Bilan de la journée</b><span>${nDone}/${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div>${rows}
+  return `<section class="post"><div class="pre-h"><b>Bilan de la journée</b><span>${nDone}/${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div>${bilanHtml(cur, stops, nDone)}${rows}
     <button class="go1" data-sendnow="1">📤 Envoyer le retour${n ? ` (${n})` : ''}</button>
     ${stops.length - nDone ? '<p class="small">Les magasins non visités sont à replanifier sur le PC (Construire ou Réorganiser).</p>' : ''}</section>`;
 }
 function render() {
   TOURS_OPEN = false;
-  $('pxBtn').hidden = false;
+  $('pxBtn').hidden = false; $('catBtn').hidden = false;
   lastSig = T ? planSig() : '';
   const d = T.days[cur], P = plan(cur), L = liveOf(cur);
   $('title').textContent = T.n; titleSw();
   $('days').innerHTML = T.days.map((x, i) => `<button class="${i === cur ? 'on' : ''} ${x.d === today() ? 'td' : ''}" data-day="${i}">J${i + 1} · ${wd(x.d)}</button>`).join('');
-  const stops = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz), nDone = stops.filter(x => stOf(cur, x.i).v).length;
+  const stops = d.s.map((p, i) => ({ p, i })).filter(x => !x.p.pz && !isParked(cur, x.i)), nDone = stops.filter(x => stOf(cur, x.i).v).length;
   const endTxt = P && P.end != null ? fmt(P.end) : (d.et || '');
   const sens = (T.f || []).filter(f => SENSITIVE.includes(f));
   $('hstat').innerHTML = `<b>${nDone}/${stops.length}</b> visites${endTxt ? ` · fin <b>${esc(endTxt)}</b>` : ''}${sens.length ? ` <button class="sensi" id="sensi">⚠ sensible</button>` : ''}`;
@@ -1632,9 +1633,9 @@ function render() {
   }
   const HERO = html; html = '';
   /* ---- Étapes ---- */
-  html += `<div class="sec-t"><span>Programme</span><span>${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div><div class="tl">`;
+  html += `<div class="sec-t"><span>Programme</span><span>${has3(d) ? bsBtn(cur) : ''}${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div><div class="tl">`;
   let vn = 0, prevDep = P ? P.st : null;
-  const ORD = P ? P.ord : orderOf(cur), Z = lzOf(cur);
+  const ORD = P ? P.ord : ord17(cur), Z = lzOf(cur);
   ORD.forEach((i, oi) => {
     const p = d.s[i], E = P && P.eta[i], last = oi === ORD.length - 1;
     const U = P && P.used[i], legMin = U ? U.min : (E && prevDep != null && !p.pz ? Math.max(0, (toMin(p.t) ?? 0) - (prevDep ?? 0)) : null);
@@ -1654,7 +1655,7 @@ function render() {
       p.lv ? ['👁', 'Dernière visite ' + fr(p.lv)] : (T.f && T.f.includes('last') && p.k ? ['👁', 'Jamais visité'] : null), fqTxt(p) ? ['🔁', fqTxt(p)] : null, ctOf(p) ? ['✉', 'Dernier contact ' + fr(ctOf(p))] : null,
       p.c ? ['👤', tel(p.c)] : null, p.ca ? ['💶', `CA ${eur(p.ca[0])} · N-1 ${eur(p.ca[1])}${caEvo(p)}`] : null, p.cm ? ['📝', esc(p.cm)] : null
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
-    html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${legMin} min${U && U.rt ? ' <span class="rtk">🔄 actualisé</span>' : ''}</div>` : ''}<div class="it ${p.r ? 'isrdv' : ''} ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
+    html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${Math.round(legMin)} min${legTag(U)}</div>` : ''}<div class="it ${p.r ? 'isrdv' : ''} ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
       <div class="rail"><span class="dot">${s.v ? '✓' : vn}</span></div>
       <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
       ${open && ph === 'avant' && !s.v ? prepBody(p, s, i, kv) : open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
@@ -1677,7 +1678,7 @@ function render() {
     + OR.map(({ k, s }) => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(s.nm || 'Étape')}</b> <span class="small">${s.d ? esc(wd(s.d)) : ''}</span></div><div class="tm">${s.v ? '✓ ' + esc(s.t || '') : 'non visité'}</div></div><div class="body"><textarea data-on="${esc(k)}" placeholder="Notes…">${esc(s.n || '')}</textarea><div class="btns"><button class="btn" data-odel="${esc(k)}">🗑 Supprimer cette note</button></div></div></div>`).join('')
     + XO.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea></div></div>`).join('') + '</div>';
   const XTRA = html;
-  html = phTabs(ph) + '<div id="phc">' + (ph === 'carte' ? carteHtml(d, P) : ph === 'avant' ? (T.gen ? `<p class="small genl">📨 Tournée envoyée par le PC le ${genTxt(T.gen)}</p>` : '') + FR + avantHtml(d, P, L, stops, nDone) + PROG : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + PROG + XTRA) + '</div>';
+  html = topBanners() + phTabs(ph) + '<div id="phc">' + (ph === 'carte' ? carteHtml(d, P) : ph === 'avant' ? (T.gen ? `<p class="small genl">📨 Tournée envoyée par le PC le ${genTxt(T.gen)}</p>` : '') + FR + avantHtml(d, P, L, stops, nDone) + (EDIT.has(cur) ? editHtml(cur) : PROG + parkedHtml(cur)) : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + pbBtnHtml(cur) + PROG + parkedHtml(cur) + XTRA) + '</div>';
   if (T.gen) html += `<p class="small" style="text-align:center;opacity:.65;margin:14px 0 4px">Version du PC : ${genTxt(T.gen)}${S.sentAt ? ` · dernier retour envoyé le ${genTxt(S.sentAt)}` : ''}</p>`;
   $('main').innerHTML = html;
   if (ph === 'carte') mapMount();
@@ -1973,11 +1974,11 @@ function retLines() {
     out.push({ id, h, txt: `#V ${k} | ${clean(name)} | ${(s.v && s.vd) || date}${s.t ? ' ' + s.t : ''} | ${s.v ? 'VISITE' : 'NON VISITE'} | #R ${id}~${h}` + (note ? '\n' + note.replace(/^#/gm, '♯') : '') }); };
   T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id]; if (filled(s)) add(s.rid || id, p.k || 'L:' + clean(p.n), p.n, d.d, s); }));
   orphans().forEach(({ k, s }) => add(s.rid || k, s.k || 'L:' + clean(s.nm || '?'), s.nm || 'Étape retirée', s.d || (k.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] || T.days[0].d, s));
-  S.x.forEach(x => add('x/' + x.id, '?', x.name, x.d || (T.days[x.di] || T.days[0]).d, { v: true, t: x.t, n: x.n }));
+  S.x.forEach(x => add('x/' + x.id, x.k || '?', x.name, x.d || (T.days[x.di] || T.days[0]).d, { v: true, t: x.t, n: x.n }));
   const pre = [];
   T.days.forEach((d, di) => d.s.forEach((p, i) => { if (p.pz) return; const id = sidOf(d, i), s = S.st[id], pp = s && (s.pp || '').trim(); if (!pp) return;
     const pid = 'p/' + (s.rid || id), h = hsh('p|' + pp); pre.push({ id: pid, h, txt: `#P ${p.k || 'L:' + clean(p.n)} | ${clean(p.n)} | ${d.d} | AVANT RDV | #R ${pid}~${h}\n` + pp.replace(/^#/gm, '♯') }); }));
-  out.unshift(...pre);
+  out.unshift(...pre); out.unshift(...horLines()); /* v117 : avant les visites, un PC ≤ v116 les ignore */
   Object.entries(S.ct || {}).forEach(([k, c]) => { const id = 'c/' + k, h = hsh('c|' + c.d); out.push({ id, h, txt: `#C ${c.k || k} | ${clean(c.nm)} | ${c.d} | CONTACT | #R ${id}~${h}` }); });
   return out;
 }
@@ -2087,6 +2088,449 @@ setInterval(() => { if (!T || document.hidden || SW.on) return; const a = docume
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 $('bigChk').checked = bigOn();
 $('bigChk').onchange = () => { localStorage.setItem('ficheBig', $('bigChk').checked ? '1' : '0'); document.documentElement.classList.toggle('big', $('bigChk').checked); if (T) softRender(); if (MAPC.map) setTimeout(() => MAPC.map.invalidateSize(), 50); };
+/* ---------- v117 : scénarios d'horaires, brouillon, trafic Google depuis le téléphone ----------
+   Trajets : 3 durées par trajet envoyées par le PC (l3 = [optimiste, probable, pessimiste]).
+   Ordre de priorité d'un trajet : trafic Google calculé sur ce téléphone (S.gt) > PC (même trajet que prévu) > OpenStreetMap
+   calculé sur ce téléphone (S.ol, sans trafic) > estimation à vol d'oiseau. */
+const BS_IDX = { opt: 0, prob: 1, pess: 2 }, BS_LBL = { opt: 'Optimiste', prob: 'Probable', pess: 'Pessimiste' }, BS_NEXT = { prob: 'pess', pess: 'opt', opt: 'prob' };
+const curBs = () => (S && S.sc) || (T && T.bs) || 'pess';
+const has3 = d => !!d && d.s.some(p => !p.pz && Array.isArray(p.l3));
+const MARGIN = () => { const v = localStorage.getItem('ficheMarge'); return v != null && isFinite(+v) ? +v : 10; };
+const tokOf = (d, i) => d.s[i].pz ? 'PZ' + i : sidOf(d, i).slice(d.d.length + 1);
+function drOf(di) { const d = T.days[di]; return d && S && S.dr ? S.dr[d.d] || null : null; }
+const isParked = (di, i) => { const dr = drOf(di); return !!(dr && dr.pk && dr.pk[tokOf(T.days[di], i)]); };
+function duOf(di, i) { const d = T.days[di], p = d.s[i], dr = drOf(di), t = tokOf(d, i);
+  if (dr && dr.du && dr.du[t] != null) return +dr.du[t];
+  if (p.pz) { const Z = lzOf(di); if (Z && Z.du != null) return Z.du; }
+  return +(p.du ?? p.vd) || 0; }
+function rdvOf(di, i) { const d = T.days[di], p = d.s[i], dr = drOf(di), t = tokOf(d, i);
+  const v = dr && dr.r && t in dr.r ? dr.r[t] : p.r; return v ? toMin(v) : null; }
+const rdvTxt = (di, i) => { const m = rdvOf(di, i); return m == null ? '' : fmt(m); };
+/* Ordre des étapes : brouillon (ordre modifié) sinon ordre prévu (avec déjeuner déplacé) ; visites reportées retirées */
+function ord17(di) {
+  const d = T.days[di], dr = drOf(di);
+  let ord;
+  if (dr && Array.isArray(dr.o)) { const m = new Map(d.s.map((_, i) => [tokOf(d, i), i])), seen = new Set(); ord = [];
+    dr.o.forEach(t => { const i = m.get(t); if (i != null && !seen.has(i)) { seen.add(i); ord.push(i); } });
+    d.s.forEach((_, i) => { if (!seen.has(i)) ord.push(i); }); }
+  else ord = orderOf(di);
+  return ord.filter(i => !isParked(di, i));
+}
+/* Trajet prévu par le PC : étape précédente (hors pause) dans l'ordre d'origine */
+function origPrev(d) { const o = {}; let prev = 'START'; d.s.forEach((p, i) => { if (p.pz) return; o[i] = prev; prev = tokOf(d, i); }); o.END = prev; return o; }
+function ptOf(d, tok) { if (tok === 'START') return d.sg ? { g: d.sg } : null; if (tok === 'END') return d.eg || d.egr ? { g: d.eg || d.egr } : d.ea ? { a: d.ea } : null;
+  const i = d.s.findIndex((_, k) => !d.s[k].pz && tokOf(d, k) === tok); if (i < 0) return null; const p = d.s[i], g = gOf(p); return g ? { g } : p.a ? { a: p.a } : null; }
+const gtOf = (d, pair) => S.gt && S.gt[d.d] && S.gt[d.d][pair];
+const olOf = (d, pair) => S.ol && S.ol[d.d] && S.ol[d.d][pair];
+function plan(di, o = {}) {
+  const d = T.days[di], dr = drOf(di), bs = o.bs || curBs(), bi = BS_IDX[bs] ?? 2, F = RT_FACT[bs] || 1.1;
+  const st0 = toMin(dr && dr.st ? dr.st : d.st);
+  const ok = toMin(d.st) != null && d.s.every(p => toMin(p.t) != null);
+  if (!ok || st0 == null) return null;
+  const st = o.dep != null ? o.dep : st0;
+  /* Temps de route d'après le planning du PC (anciennes fiches : déduits des heures prévues) */
+  const legs0 = []; let prevDep = toMin(d.st);
+  d.s.forEach((p, i) => { const a = toMin(p.t); legs0[i] = p.pz ? 0 : p.lg != null ? +p.lg : Math.max(0, a - prevDep); prevDep = a + (+(p.lg != null ? p.du ?? p.vd : p.du) || 0); });
+  const endLeg0 = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
+  const OP = origPrev(d);
+  const est = (a, b) => { const A = ptOf(d, a), B = ptOf(d, b); if (!A || !B || !A.g || !B.g) return null; return Math.max(1, Math.round(kmBetween(A.g, B.g) * 1.3 / 65 * 60 * F)); };
+  const legFor = (i, prev) => { const tok = tokOf(d, i), pair = prev + '>' + tok, p = d.s[i], G = gtOf(d, pair);
+    if (G) return { m: G[bi], src: 'g' };
+    if (prev === OP[i]) return Array.isArray(p.l3) ? { m: p.l3[bi], src: 'pc' } : { m: legs0[i], src: 'pc' };
+    const O = olOf(d, pair); if (O != null) return { m: Math.max(1, Math.round(O * F)), src: 'osm' };
+    const e = est(prev, tok); return e != null ? { m: e, src: 'est' } : { m: legs0[i], src: 'pc?' }; };
+  const legEnd = prev => { const pair = prev + '>END', G = gtOf(d, pair);
+    if (G) return { m: G[bi], src: 'g' };
+    if (prev === OP.END) return Array.isArray(d.e3) ? { m: d.e3[bi], src: 'pc' } : { m: endLeg0, src: 'pc' };
+    const O = olOf(d, pair); if (O != null) return { m: Math.max(1, Math.round(O * F)), src: 'osm' };
+    const e = est(prev, 'END'); return e != null ? { m: e, src: 'est' } : { m: endLeg0, src: 'pc?' }; };
+  const noLive = !!o.noLive, L = noLive ? null : liveOf(di), Z = lzOf(di), R = noLive ? null : rtOf(di), ord = ord17(di), isTd = d.d === today(), now = nowMin();
+  const rl = k => R.raw ? Math.max(1, Math.round(R.legs[k] * F)) : R.legs[k];
+  const anyVis = !noLive && d.s.some((p, i) => !p.pz && S.st[key(di, i)] && S.st[key(di, i)].v && S.st[key(di, i)].t);
+  const live = !noLive && (!!(L && L.dep != null) || anyVis || !!R);
+  const active = live || !!Z || !!dr || o.dep != null || bs !== (T.bs || 'pess') || !!(S.gt && S.gt[d.d]);
+  let c = L && L.dep != null ? L.dep : st, firstOpen = true, prevTok = 'START';
+  const eta = [], used = [];
+  ord.forEach(i => {
+    const p = d.s[i];
+    /* Déjeuner : un bloc réservé, jamais pendant un trajet ou une visite. Pris sur place s'il reste un trou avant le RDV suivant,
+       en route si le créneau du midi commence pendant le trajet, sinon en sortant de la visite. */
+    if (p.pz) {
+      const du = duOf(di, i); let a = c, drv = 0;
+      if (!(dr && Array.isArray(dr.o)) && Z && Z.at != null) a = Math.max(c, Z.at);
+      else if (T.lf) {
+        const pos = ord.indexOf(i), nx = ord.slice(pos + 1).find(j => !d.s[j].pz), sx = !noLive && nx != null && S.st[key(di, nx)];
+        const lg = nx == null ? (R && R.legs.end != null ? rl('end') : legEnd(prevTok).m) : (R && R.legs[nx] != null && !(sx && sx.v) ? rl(nx) : legFor(nx, prevTok).m), LF = toMin(T.lf), LT = toMin(T.lt) ?? LF + 120;
+        if (lg != null && LF != null) {
+          const ar = c + lg, r = nx != null ? rdvOf(di, nx) : null;
+          if (r != null && r - ar >= du) { const x = Math.max(ar, Math.min(Math.max(LF, ar), r - du)); if (x + du > LF && x < LT) { a = x; drv = lg; } }
+          if (!drv && c < LF && c + lg > LF) { a = LF; drv = LF - c; }
+        }
+      }
+      eta[i] = { a, du, drv, w: drv ? (a - c > drv ? 'site' : 'route') : '' }; c = a + du - drv; return;
+    }
+    const s = !noLive && S.st[key(di, i)], tok = tokOf(d, i);
+    let lf = legFor(i, prevTok);
+    if (R && R.legs[i] != null && !(s && s.v)) lf = { m: rl(i), src: 'rt' };
+    const leg = lf.m ?? 0;
+    used[i] = { min: leg, rt: lf.src === 'rt', src: lf.src };
+    let ar = R && R.first === i && !(s && s.v) ? Math.max(R.t, c) + leg : c + leg;
+    if (s && s.v && toMin(s.t) != null) { c = toMin(s.t); eta[i] = { a: ar, ar, done: true }; prevTok = tok; return; }
+    if (live && isTd && firstOpen && ar < now) ar = now;
+    firstOpen = false;
+    const r = rdvOf(di, i), du = duOf(di, i); let vs = ar, shut = false, closed = false;
+    if (r != null) vs = Math.max(ar, r);
+    else if (Array.isArray(p.oi)) {
+      if (!p.oi.length) closed = true;
+      else { const fit = p.oi.find(([o1, c1]) => Math.max(ar, o1) + du <= c1); if (fit) vs = Math.max(ar, fit[0]); else shut = true; }
+    }
+    c = vs + du;
+    eta[i] = { a: r != null ? vs : ar, ar, vs, shut, closed, wt: r == null ? vs - ar : 0, late: r != null ? ar - r : null };
+    prevTok = tok;
+  });
+  const le = R && R.legs.end != null ? { m: rl('end'), src: 'rt' } : legEnd(prevTok);
+  return { active, eta, used, ord, end: le.m == null ? null : c + le.m, endSrc: le.src, planEnd: toMin(d.et), st, bs };
+}
+/* Verdict d'un jour : RDV tenus (avec la marge), magasins ouverts, et toujours un œil sur le pessimiste */
+function issuesOf(di, Q, M, tag) {
+  const d = T.days[di], out = [];
+  Q.ord.forEach(i => { const p = d.s[i], E = Q.eta[i]; if (!E || p.pz || E.done) return; const r = rdvOf(di, i);
+    if (r != null) { if (E.ar > r) out.push({ i, lvl: 'bad', txt: `RDV ${fmt(r)} chez ${p.n} : arrivée ${fmt(E.ar)}, ${dmin(E.ar - r)} de retard${tag}` });
+      else if (E.ar > r - M) out.push({ i, lvl: 'warn', txt: `RDV ${fmt(r)} chez ${p.n} : arrivée ${fmt(E.ar)}, moins de ${M} min d'avance${tag}` }); }
+    else if (E.closed) out.push({ i, lvl: 'warn', fixed: true, txt: `${p.n} : fermé ce jour-là d'après ses horaires` });
+    else if (E.shut) out.push({ i, lvl: 'warn', txt: `${p.n} : arrivée ${fmt(E.ar)}, fermé ou ferme avant la fin de la visite${tag}` });
+    else if (E.wt >= 30 && !tag) out.push({ i, lvl: 'warn', txt: `${p.n} : arrivée ${fmt(E.ar)}, ${dmin(E.wt)} d'attente avant l'ouverture (${fmt(E.vs)})` }); });
+  return out;
+}
+const dmin = m => { m = Math.round(Math.abs(m)); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; };
+const ADV = new Map();
+function advSig(di, bs) { const d = T.days[di]; return [d.d, bs, MARGIN(), T.gen, JSON.stringify(drOf(di) || 0), JSON.stringify((S.gt || {})[d.d] || 0), JSON.stringify((S.ol || {})[d.d] || 0), JSON.stringify(lzOf(di) || 0)].join('|'); }
+/* Heure de départ la plus tardive qui tient tous les RDV (avec la marge) et arrive aux magasins ouverts */
+function depAdvice(di, bs) {
+  const k = advSig(di, bs); if (ADV.has(k)) return ADV.get(k);
+  const d = T.days[di], P0 = plan(di, { bs, noLive: true }); let res = null;
+  if (P0) {
+    const M = MARGIN(), rd = P0.ord.filter(i => !d.s[i].pz && rdvOf(di, i) != null), sh = P0.ord.filter(i => !d.s[i].pz && rdvOf(di, i) == null && Array.isArray(d.s[i].oi) && d.s[i].oi.length);
+    if (!rd.length && !sh.length) res = { free: true, st: P0.st };
+    else { const okAt = D => { const Q = plan(di, { bs, dep: D, noLive: true }); return rd.every(i => Q.eta[i].ar <= rdvOf(di, i) - M) && sh.every(i => !Q.eta[i].shut); };
+      res = { none: true, st: P0.st };
+      for (let D = P0.st + 240; D >= Math.max(0, P0.st - 360); D--) if (okAt(D)) { res = { D, st: P0.st }; break; } }
+  }
+  if (ADV.size > 60) ADV.clear(); ADV.set(k, res); return res;
+}
+function verdict(di) {
+  const d = T.days[di], bs = curBs(), P = plan(di); if (!P) return null;
+  const M = MARGIN(), iss = issuesOf(di, P, M, '');
+  if (bs !== 'pess') { const Q = plan(di, { bs: 'pess' }); issuesOf(di, Q, M, ' (en pessimiste)').filter(x => x.lvl === 'bad' && !iss.some(y => y.i === x.i)).forEach(x => iss.push({ ...x, lvl: 'warn' })); }
+  const lvl = iss.some(x => x.lvl === 'bad') ? 'bad' : iss.some(x => x.lvl === 'warn') ? 'warn' : 'ok';
+  return { P, bs, iss, lvl, adv: depAdvice(di, bs) };
+}
+function srcTxt(di, P) {
+  const d = T.days[di], U = P.ord.map(i => P.used[i]).filter(Boolean), gt = S.gt && S.gt[d.d];
+  if (gt && gt._at) return `Trajets : trafic Google calculé sur ce téléphone le ${genTxt(gt._at)}`;
+  const ls = d.s.filter(p => !p.pz && p.ls).map(p => p.ls), g = ls.length && ls.every(x => x === 'g');
+  const extra = U.some(u => u.src === 'osm') ? ' · trajets déplacés : OpenStreetMap, sans trafic' : U.some(u => u.src === 'est') ? ' · trajets déplacés : estimation à vol d’oiseau' : '';
+  return `Trajets : calculés sur le PC ${g ? 'avec le trafic Google' : ls.length ? 'en partie sans trafic' : ''}${T.gen ? ' (envoi du ' + genTxt(T.gen) + ')' : ''}${extra}`;
+}
+/* Bouton unique : un appui passe au scénario suivant (Probable → Pessimiste → Optimiste) */
+function bsBtn(di) {
+  const d = T.days[di], ok = has3(d), bs = curBs();
+  return `<button class="bsb ${bs}" data-v17="bs" ${ok ? '' : 'disabled'} title="${ok ? 'Toucher pour changer de scénario de temps de trajet' : 'Renvoyez la tournée depuis le PC (v117 ou plus) pour pouvoir changer de scénario'}">🚦 ${BS_LBL[bs]}</button>`;
+}
+function advTxt(A, started) {
+  if (!A || started) return '';
+  if (A.free) return `<div class="vadv ok">Pas de RDV ni d'horaire d'ouverture à tenir : heure de départ libre.</div>`;
+  if (A.none) return `<div class="vadv bad">Partir plus tôt ne suffit pas : un RDV, une durée de visite ou un horaire d'ouverture est à revoir (voir ci-dessus). « ✏ Modifier les horaires » pour essayer.</div>`;
+  const diff = A.D - A.st;
+  if (diff >= 0) return `<div class="vadv ok">Départ prévu ${fmt(A.st)} : vous êtes bon. Vous pourriez partir jusqu'à <b>${fmt(A.D)}</b>${diff ? ` (${dmin(diff)} de marge en plus)` : ''}.</div>`;
+  return `<div class="vadv bad">Partez au plus tard à <b>${fmt(A.D)}</b>, soit ${dmin(-diff)} plus tôt que prévu.<button class="btn sm" data-v17="advgo" data-m="${A.D}">Partir à ${fmt(A.D)}</button></div>`;
+}
+function verifHtml(di) {
+  const d = T.days[di]; if (!d || d.d < today()) return '';
+  const V = verdict(di); if (!V) return `<section class="vrf"><div class="vrf-h"><b>Vérifier ma journée</b>${bsBtn(di)}</div><p class="small">Heures prévues absentes : sur le PC, cochez « Heures d'arrivée prévues » puis renvoyez la tournée.</p></section>`;
+  const L = liveOf(di), started = !!(L && L.dep != null), nR = V.P.ord.filter(i => !d.s[i].pz && rdvOf(di, i) != null).length;
+  const head = V.lvl === 'ok' ? `✅ Journée tenable en ${BS_LBL[V.bs]}` : V.lvl === 'bad' ? `❌ ${V.iss.filter(x => x.lvl === 'bad').length > 1 ? V.iss.filter(x => x.lvl === 'bad').length + ' problèmes' : 'Problème'} d'horaire en ${BS_LBL[V.bs]}` : `⚠ ${V.iss.length > 1 ? V.iss.length + ' points' : '1 point'} à surveiller`;
+  const dr = drOf(di), n = dr ? drCount(di) : 0, gk = GK.has, today0 = d.d === today();
+  return `<section class="vrf ${V.lvl}"><div class="vrf-h"><b>Vérifier ma journée</b>${bsBtn(di)}</div>
+    <div class="vrf-s">Départ ${fmt(V.P.st)}${dr && dr.st ? ' <span class="chip w">brouillon</span>' : ''} · ${V.P.ord.filter(i => !d.s[i].pz).length} visite${V.P.ord.filter(i => !d.s[i].pz).length > 1 ? 's' : ''}${nR ? ` · ${nR} RDV` : ''}${V.P.end != null ? ` · fin ${fmt(V.P.end)}` : ''}</div>
+    <div class="vrf-v">${head}</div>
+    ${V.iss.length ? `<ul class="vrf-l">${V.iss.map(x => `<li class="${x.lvl}">${esc(x.txt)}</li>`).join('')}</ul>` : ''}
+    ${advTxt(V.adv, started)}
+    <div class="small vsrc">${esc(srcTxt(di, V.P))}${has3(d) ? '' : ' · scénarios indisponibles : renvoyez la tournée depuis le PC'}</div>
+    <div class="vrf-b">${!started ? `<button class="btn" data-v17="edit">✏ Modifier les horaires${n ? ` (${n})` : ''}</button>` : ''}${gk ? `<button class="btn" data-v17="gt">🚦 Trafic Google</button>` : `<button class="btn" data-v17="gkset" title="Enregistrer une clé Google sur ce téléphone">🚦 Trafic Google…</button>`}${S.gt && S.gt[d.d] ? `<button class="lnk2" data-v17="gtoff">revenir aux trajets du PC</button>` : ''}</div>
+    ${dr && n && !EDIT.has(di) ? `<div class="small drn">📝 Brouillon de ${n} changement${n > 1 ? 's' : ''} : il partira au PC avec le prochain retour, qui le proposera (Appliquer ou Ignorer).${today0 ? '' : ''}</div>` : ''}</section>`;
+}
+/* ---------- v117 : brouillon d'horaires (jour à venir) ----------
+   S.dr[date] = { b: empreinte du jour reçu, st, du{tok}, r{tok}, o[tok], pk{tok}, at }. Jamais appliqué seul :
+   il part au PC dans le retour (ligne #H, avant les visites) et le PC propose Appliquer / Ignorer. */
+const EDIT = new Set(), EDU = [];
+function sigDay(d) { return hsh((d.st || '') + ';' + d.s.map((p, i) => tokOf(d, i) + ',' + (p.du ?? p.vd ?? '') + ',' + (p.r || '')).join(';')); }
+function drEnsure(di) { const d = T.days[di]; S.dr = S.dr || {}; return S.dr[d.d] || (S.dr[d.d] = { b: sigDay(d), du: {}, r: {}, pk: {} }); }
+function drSnap(di) { EDU.push({ di, v: JSON.stringify(drOf(di) || null) }); if (EDU.length > 50) EDU.shift(); }
+/* Nettoie le brouillon : retire ce qui revient à la valeur prévue ; le supprime s'il ne reste rien */
+function drClean(di) {
+  const d = T.days[di], dr = drOf(di); if (!dr) return;
+  if (dr.st && toMin(dr.st) === toMin(d.st)) delete dr.st;
+  for (const t in dr.du || {}) { const i = d.s.findIndex((_, k) => tokOf(d, k) === t); if (i < 0 || +dr.du[t] === (+(d.s[i].du ?? d.s[i].vd) || 0)) delete dr.du[t]; }
+  for (const t in dr.r || {}) { const i = d.s.findIndex((_, k) => tokOf(d, k) === t); if (i < 0 || (dr.r[t] || '') === (d.s[i].r || '')) delete dr.r[t]; }
+  for (const t in dr.pk || {}) if (!dr.pk[t]) delete dr.pk[t];
+  if (Array.isArray(dr.o)) { const orig = d.s.map((_, i) => tokOf(d, i)).filter(t => !(dr.pk || {})[t]), cur0 = dr.o.filter(t => !(dr.pk || {})[t]); if (orig.join() === cur0.join()) delete dr.o; }
+  if (!drCount(di)) delete S.dr[d.d]; else dr.at = new Date().toISOString().slice(0, 16);
+}
+function drCount(di) { const dr = drOf(di); if (!dr) return 0; return (dr.st ? 1 : 0) + Object.keys(dr.du || {}).length + Object.keys(dr.r || {}).length + Object.keys(dr.pk || {}).length + (Array.isArray(dr.o) ? 1 : 0); }
+function drSet(di, fn) { drSnap(di); const dr = drEnsure(di); fn(dr); drClean(di); store(); render(); }
+function drMove(di, i, dir) {
+  const d = T.days[di]; drSet(di, dr => { const ord = ord17(di).map(k => tokOf(d, k)), t = tokOf(d, i), at = ord.indexOf(t), to = at + dir; if (at < 0 || to < 0 || to >= ord.length) return; ord.splice(at, 1); ord.splice(to, 0, t);
+    const pk = Object.keys(dr.pk || {}); dr.o = ord.concat(pk); });
+  osrmFill(di);
+}
+/* Trajets nouveaux (ordre changé) : un seul calcul OpenStreetMap gratuit, sans trafic, pour tous les trajets manquants */
+async function osrmFill(di) {
+  const d = T.days[di], ord = ord17(di).filter(i => !d.s[i].pz), toks = ['START', ...ord.map(i => tokOf(d, i)), 'END'], OP = origPrev(d);
+  const need = []; for (let k = 1; k < toks.length; k++) { const a = toks[k - 1], b = toks[k], pair = a + '>' + b; const orig = b === 'END' ? OP.END === a : OP[ord[k - 1]] === a; if (!orig && !gtOf(d, pair) && olOf(d, pair) == null) need.push(k); }
+  if (!need.length) return;
+  const pts = toks.map(t => ptOf(d, t)); if (pts.some((p, k) => (need.includes(k) || need.includes(k + 1)) && !(p && p.g))) { toast('Coordonnées GPS manquantes pour certains trajets : estimation à vol d’oiseau'); return; }
+  const idx = toks.map((t, k) => k).filter(k => pts[k] && pts[k].g);
+  try {
+    const url = 'https://router.project-osrm.org/route/v1/driving/' + idx.map(k => (+pts[k].g[1]).toFixed(5) + ',' + (+pts[k].g[0]).toFixed(5)).join(';') + '?overview=false';
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000), r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
+    const j = await r.json(); if (j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error(j.message || j.code || 'réponse vide');
+    S.ol = S.ol || {}; const O = S.ol[d.d] = S.ol[d.d] || {};
+    j.routes[0].legs.forEach((L, n) => { O[toks[idx[n]] + '>' + toks[idx[n + 1]]] = Math.round(L.duration / 60 * 10) / 10; });
+    store(); render(); toast('🔄 Nouveaux trajets calculés (OpenStreetMap, sans trafic)');
+  } catch (e) { toast('Trajets nouveaux non calculés (réseau ?) : estimation à vol d’oiseau'); }
+}
+function editHtml(di) {
+  const d = T.days[di], P = plan(di), dr = drOf(di), n = drCount(di); if (!P) return '';
+  let h = `<section class="edt"><div class="edt-h"><b>✏ Modifier les horaires</b><button class="btn p sm" data-v17="edDone">Terminé</button></div>
+    <div class="edt-bar">${n ? `Brouillon · ${n} changement${n > 1 ? 's' : ''}` : 'Aucun changement'}<span class="grow"></span><button class="lnk2" data-v17="edUndo" ${EDU.some(u => u.di === di) ? '' : 'disabled'}>↶ Annuler le dernier</button><button class="lnk2" data-v17="edReset" ${n ? '' : 'disabled'}>Tout annuler</button></div>
+    <label class="erow0">Heure de départ <input type="time" data-v17i="st" value="${fmt(P.st)}"></label>`;
+  P.ord.forEach((i, k) => {
+    const p = d.s[i], E = P.eta[i], U = P.used[i], t = tokOf(d, i), first = k === 0, lastk = k === P.ord.length - 1;
+    if (!p.pz && U) h += `<div class="legs">🚗 ${Math.round(U.min)} min${legTag(U)}</div>`;
+    const ch = dr && ((dr.du || {})[t] != null || t in (dr.r || {}));
+    h += `<div class="er ${p.pz ? 'pz' : ''} ${ch ? 'chg' : ''}"><div class="er-top"><span class="er-t">${E ? fmt(p.pz ? E.a : E.ar) : ''}${E && !p.pz ? deltaTag(E.ar, toMin(p.t)) : ''}</span><b class="er-n">${p.pz ? '🍽 Pause déjeuner' : esc(p.n)}</b>
+      <span class="er-m"><button class="btn sm" data-v17="up" data-i="${i}" ${first ? 'disabled' : ''} aria-label="Monter">↑</button><button class="btn sm" data-v17="dn" data-i="${i}" ${lastk ? 'disabled' : ''} aria-label="Descendre">↓</button></span></div>
+      <div class="er-f"><label>Durée <input type="number" inputmode="numeric" min="0" step="5" data-v17i="du" data-i="${i}" value="${duOf(di, i)}"> min</label>${p.pz ? '' : `<label>RDV <input type="time" data-v17i="r" data-i="${i}" value="${rdvTxt(di, i)}"></label><button class="lnk2" data-v17="park" data-i="${i}">Reporter</button>`}</div></div>`;
+  });
+  const pk = d.s.map((_, i) => i).filter(i => isParked(di, i));
+  if (pk.length) h += `<div class="sec-t"><span>Reportées (iront dans « visites à replacer » sur le PC)</span></div>` + pk.map(i => `<div class="er pkd"><div class="er-top"><b class="er-n">${esc(d.s[i].n)}</b><span class="er-m"><button class="btn sm" data-v17="unpark" data-i="${i}">Remettre</button></span></div></div>`).join('');
+  h += `<div class="legs">🚗 ${P.end != null && P.ord.length ? '' : ''}Arrivée ${esc(d.el || '')} ${P.end != null ? fmt(P.end) : ''}</div>
+    <p class="small">Les heures se recalculent à chaque changement, selon le scénario ${BS_LBL[curBs()]}. Un trajet qui n'existait pas dans le planning est calculé sans trafic (OpenStreetMap). Rien ne change sur le PC tant que vous n'y avez pas cliqué « Appliquer ».</p></section>`;
+  return h;
+}
+function legTag(U) { if (!U) return ''; return U.rt ? ' <span class="rtk">🔄 actualisé</span>' : U.src === 'g' ? ' <span class="rtk">🚦 Google</span>' : U.src === 'osm' ? ' <span class="rtk">sans trafic</span>' : U.src === 'est' ? ' <span class="rtk w">estimé</span>' : ''; }
+function parkedHtml(di) { const d = T.days[di], pk = d.s.map((_, i) => i).filter(i => isParked(di, i)); if (!pk.length || EDIT.has(di)) return '';
+  return `<p class="small" style="margin:8px 16px">📝 Reportée${pk.length > 1 ? 's' : ''} dans le brouillon : ${pk.map(i => esc(d.s[i].n)).join(', ')}.</p>`; }
+/* Lignes du retour : #H (brouillon d'un jour) et #K (RDV confirmé). Placées AVANT les visites : un PC plus ancien les ignore. */
+function horLines() {
+  const out = [], clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim();
+  T.days.forEach((d, di) => { const dr = S.dr && S.dr[d.d]; if (!dr || !drCount(di)) return;
+    const o = { d: d.d, b: dr.b }; if (dr.st) o.st = dr.st; if (Object.keys(dr.du || {}).length) o.du = dr.du; if (Object.keys(dr.r || {}).length) o.r = dr.r; if (Array.isArray(dr.o)) o.o = dr.o; const pk = Object.keys(dr.pk || {}); if (pk.length) o.pk = pk;
+    const js = JSON.stringify(o), id = 'h/' + d.d, h = hsh(js);
+    out.push({ id, h, txt: `#H ${d.d} | HORAIRES | ${encodeURIComponent(js)} | #R ${id}~${h}` }); });
+  Object.entries(S.rc || {}).forEach(([sid, c]) => { if (!c || !c.d) return; const id = 'k/' + sid, h = hsh('k|' + c.d);
+    out.push({ id, h, txt: `#K ${c.k || 'L:' + clean(c.nm)} | ${clean(c.nm)} | ${c.dd} | RDV CONFIRME | #R ${id}~${h}` }); });
+  return out;
+}
+/* Nouvelle version reçue du PC : brouillon déjà appliqué (effacé), PC inchangé (gardé), ou PC modifié entre-temps (question) */
+function drReconcile(S0, oldT, inc) {
+  if (!S0.dr) return; let applied = 0;
+  for (const date of Object.keys(S0.dr)) {
+    const dr = S0.dr[date], nd = inc.days.find(x => x.d === date);
+    if (!nd) { delete S0.dr[date]; continue; }
+    const kT = T, kS = S; T = inc; S = S0;
+    try { const di = inc.days.indexOf(nd), sg = sigDay(nd);
+      if (sg === dr.b) continue;
+      const ok = (!dr.st || toMin(dr.st) === toMin(nd.st)) && Object.entries(dr.du || {}).every(([t, v]) => { const i = nd.s.findIndex((_, k) => tokOf(nd, k) === t); return i >= 0 && +(nd.s[i].du ?? nd.s[i].vd) === +v; })
+        && Object.entries(dr.r || {}).every(([t, v]) => { const i = nd.s.findIndex((_, k) => tokOf(nd, k) === t); return i >= 0 && (nd.s[i].r || '') === (v || ''); })
+        && Object.keys(dr.pk || {}).every(t => !nd.s.some((_, k) => tokOf(nd, k) === t));
+      if (ok) { delete S0.dr[date]; applied++; } else dr.conf = sg;
+    } finally { T = kT; S = kS; }
+  }
+  if (applied) setTimeout(() => toast(`✓ ${applied > 1 ? applied + ' brouillons appliqués' : 'Brouillon appliqué'} par le PC : effacé${applied > 1 ? 's' : ''} du téléphone`), 3200);
+}
+/* ---------- v117 : confirmation des RDV, plan B, bandeaux, bilan du soir ---------- */
+const tomorrow = () => { const d = new Date(Date.now() + 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const rcOf = (di, i) => (S.rc || {})[key(di, i)] || null;
+const rdvOk = (di, i) => T.days[di].s[i].rs === 'ok' || !!rcOf(di, i);
+function confSms(di, i) {
+  const d = T.days[di], p = d.s[i], ph = phoneOf(p.c), r = rdvOf(di, i); if (!ph || r == null) return null;
+  const when = d.d === tomorrow() ? 'demain' : d.d === today() ? "aujourd'hui" : 'le ' + new Date(d.d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const txt = `Bonjour, je vous confirme notre rendez-vous ${when} à ${fmt(r).replace(':', 'h')}. ${T.sg ? T.sg : 'Bonne journée'}`;
+  return 'sms:' + ph + '?body=' + encodeURIComponent(txt);
+}
+function rdvConfItems(di, stops) {
+  const d = T.days[di]; if (d.d < today()) return [];
+  return stops.filter(({ i }) => rdvOf(di, i) != null).map(({ p, i }) => { const ok = rdvOk(di, i), pcok = p.rs === 'ok', ph = phoneOf(p.c);
+    return `<li>📅 <b>RDV ${rdvTxt(di, i)}</b> · ${esc(p.n)} ${ok ? `<span class="chip ok">✓ confirmé${pcok ? '' : ` le ${fr(rcOf(di, i).d)}`}</span>${pcok ? '' : ` <button class="lnk2" data-v17="rcx" data-i="${i}">annuler</button>`}`
+      : `<span class="chip w">à confirmer</span><span class="rcb">${ph ? `<button class="btn sm" data-v17="rcsms" data-i="${i}">✉ SMS de confirmation</button>` : ''}<button class="btn sm" data-v17="rc" data-i="${i}">✓ Confirmé</button></span>`}</li>`; });
+}
+/* Plan B : comptes proches à voir si un client annule (envoyés par le PC, champ « Plan B ») */
+function pbBtnHtml(di) { const d = T.days[di]; return d.pb && d.pb.length && d.d >= today() ? `<div class="hx pbx"><button class="hb2" data-v17="pb">🅱 Un client annule ? ${d.pb.length} compte${d.pb.length > 1 ? 's' : ''} proche${d.pb.length > 1 ? 's' : ''} à voir</button></div>` : ''; }
+async function openPb() {
+  const d = T.days[cur]; if (!d.pb || !d.pb.length) return;
+  $('pbBody').innerHTML = '<p class="small">📍 Recherche de votre position…</p>'; $('dlgPb').showModal();
+  let pos = await getPos(), from = 'de votre position';
+  if (!pos) { const nx = ord17(cur).find(i => !d.s[i].pz && !stOf(cur, i).v); pos = nx != null ? gOf(d.s[nx]) : d.sg; from = 'de la prochaine étape'; }
+  const L = d.pb.map(c => ({ c, km: pos && c.g ? kmBetween(pos, c.g) : null })).sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9));
+  $('pbBody').innerHTML = `<p class="small">Comptes hors tournée, à moins de 20 km des visites du jour, classés par distance ${from}. À utiliser si un créneau se libère.</p>` + L.map(({ c, km }, n) => `<div class="pbi"><div><b>${esc(c.n)}</b>${km != null ? ` <span class="small">· ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km</span>` : ''}</div>
+    <div class="small">${esc(c.w || '')}</div>${c.a ? `<div class="small">${esc(c.a)}</div>` : ''}${c.h ? `<div class="small">🕘 ${esc(c.h)}</div>` : ''}
+    <div class="btns">${c.g || c.a ? `<a class="btn" href="${wz({ g: c.g, a: c.a })}" target="_blank" rel="noopener">🚗 Waze</a>` : ''}<button class="btn" data-v17="pbadd" data-n="${n}">✓ Visité (imprévue)</button></div></div>`).join('');
+  $('pbBody').dataset.order = JSON.stringify(L.map(x => d.pb.indexOf(x.c)));
+}
+function bilanHtml(di, stops, nDone) {
+  const d = T.days[di], rel = stops.filter(({ i }) => { const s = stOf(di, i); return s.na || s.nd; }).length, miss = stops.filter(({ i }) => { const s = stOf(di, i); return s.v && !(s.n || '').trim(); }).length, n = unsent().length;
+  return `<div class="bil"><span>✓ ${nDone} visite${nDone > 1 ? 's' : ''}</span><span>➡ ${rel} relance${rel > 1 ? 's' : ''}</span><span class="${miss ? 'w' : ''}">📝 ${miss} note${miss > 1 ? 's' : ''} à écrire</span><span class="${n ? 'w' : 'ok'}">${n ? `📤 ${n} à envoyer` : `📤 retour envoyé${S.sentAt ? ' le ' + genTxt(S.sentAt) : ''}`}</span></div>`;
+}
+function topBanners() {
+  let h = '';
+  /* Brouillon d'un jour que le PC a modifié entre-temps */
+  T.days.forEach((d, di) => { const dr = S.dr && S.dr[d.d]; if (dr && dr.conf) h += `<div class="tbn warn">Le PC a envoyé une nouvelle version du J${di + 1} (${esc(wd(d.d))}) alors que vous avez un brouillon d'horaires.<div class="btns"><button class="btn p sm" data-v17="drkeep" data-d="${d.d}">Garder mon brouillon</button><button class="btn sm" data-v17="drpc" data-d="${d.d}">Prendre la version du PC</button></div></div>`; });
+  /* Demain, en un coup d'œil */
+  const tm = tomorrow(), ti = T.days.findIndex(d => d.d === tm);
+  if (ti >= 0 && ti !== cur) { const V = verdict(ti), d = T.days[ti];
+    if (V) { const A = V.adv, nc = V.P.ord.filter(i => !d.s[i].pz && rdvOf(ti, i) != null && !rdvOk(ti, i)).length;
+      h += `<button class="tbn ${V.lvl}" data-day="${ti}">📅 <b>Demain</b> · ${A && A.D != null ? `départ conseillé ${fmt(Math.min(A.D, A.st))}` : `départ ${fmt(V.P.st)}`} · ${V.lvl === 'ok' ? '✅ tenable' : V.lvl === 'bad' ? '❌ horaire à revoir' : '⚠ à surveiller'}${nc ? ` · ${nc} RDV à confirmer` : ''} <span class="chev">›</span></button>`; } }
+  /* Le soir : retour pas encore envoyé */
+  const n = unsent().length;
+  if (n && nowMin() >= 18 * 60 && T.days.some(d => d.d === today())) h += `<div class="tbn warn">📤 ${n} élément${n > 1 ? 's' : ''} pas encore envoyé${n > 1 ? 's' : ''} au PC <button class="btn p sm" data-sendnow="1">Envoyer le retour</button></div>`;
+  return h;
+}
+/* ---------- v117 : trafic Google calculé depuis le téléphone (clé enregistrée chiffrée sur ce téléphone) ---------- */
+const GKS = 'ficheGK', GK = { has: !!localStorage.getItem(GKS) };
+async function gkSet(k) {
+  if (!SKEY) throw new Error('fiche verrouillée');
+  if (!k) { localStorage.removeItem(GKS); GK.has = false; return; }
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, SKEY, new TextEncoder().encode(k)));
+  localStorage.setItem(GKS, JSON.stringify({ s: b64uEnc(SSALT), i: b64uEnc(iv), c: b64uEnc(ct) })); GK.has = true;
+}
+async function gkGet() { try { const o = JSON.parse(localStorage.getItem(GKS) || 'null'); if (!o || !SKEY) return null; return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uDec(o.i) }, SKEY, b64uDec(o.c))); } catch (e) { return null; } }
+const gWp = P => P.g ? { location: { latLng: { latitude: +P.g[0], longitude: +P.g[1] } } } : { address: P.a };
+async function gCall1(key, body) {
+  const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'routes.duration' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+  if (!j.routes || !j.routes[0]) throw new Error('aucun itinéraire');
+  return parseInt(j.routes[0].duration) / 60;
+}
+async function gtRun(di) {
+  const key = await gkGet(); if (!key) return openGk();
+  const d = T.days[di], P = plan(di); if (!P) return toast('Heures du planning absentes : impossible de calculer');
+  const ord = P.ord.filter(i => !d.s[i].pz), toks = ['START', ...ord.map(i => tokOf(d, i)), 'END'], legs = [];
+  for (let k = 1; k < toks.length; k++) { const a = ptOf(d, toks[k - 1]), b = ptOf(d, toks[k]); if (!a || !b) continue;
+    const arr = k < toks.length - 1 ? P.eta[ord[k - 1]].ar : P.end, mins = k < toks.length - 1 ? P.used[ord[k - 1]].min : (P.end != null ? null : null);
+    legs.push({ pair: toks[k - 1] + '>' + toks[k], a, b, arrK: k }); }
+  if (!legs.length) return toast('Pas d’adresses ou de GPS : sur le PC, cochez « Adresses, boutons GPS et carte » puis renvoyez la tournée');
+  if (!confirm(`Calculer ${legs.length} trajet${legs.length > 1 ? 's' : ''} avec le trafic Google ?\n\n${legs.length * 3} appels sur votre clé (3 prévisions par trajet : optimiste, probable, pessimiste). Ils ne sont pas comptés dans le compteur du PC.`)) return;
+  toast('🚦 Calcul avec le trafic Google…');
+  const G = {}; let err = null;
+  /* Heure de départ de chaque trajet : celle du planning affiché, recalculée au fur et à mesure */
+  for (const L of legs) {
+    const Q = plan(di), k = L.arrK, depMin = k === 1 ? Q.st : (() => { const i = ord[k - 2], E = Q.eta[i]; return E ? (E.vs ?? E.a) + duOf(di, i) : Q.st; })();
+    const dep = new Date(d.d + 'T' + fmt(depMin) + ':00'), base = { origin: gWp(L.a), destination: gWp(L.b), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_AWARE_OPTIMAL', languageCode: 'fr-FR', regionCode: 'FR', units: 'METRIC' };
+    if (dep.getTime() > Date.now() + 60000) base.departureTime = dep.toISOString();
+    try { const [o, b, p] = await Promise.all(['OPTIMISTIC', 'BEST_GUESS', 'PESSIMISTIC'].map(m => gCall1(key, { ...base, trafficModel: m })));
+      G[L.pair] = [Math.round(o), Math.round(b), Math.round(p)];
+      S.gt = S.gt || {}; S.gt[d.d] = Object.assign(S.gt[d.d] || {}, { [L.pair]: G[L.pair] }); }
+    catch (e) { err = e.message; break; }
+  }
+  if (Object.keys(G).length) { S.gt[d.d]._at = new Date().toISOString().slice(0, 16); store(); render(); }
+  toast(err ? `Google a refusé le calcul : ${err}${/referer|referrer|API key|PERMISSION/i.test(err) ? ' (vérifiez les restrictions de la clé dans Google Cloud)' : ''}` : `🚦 ${Object.keys(G).length} trajet${Object.keys(G).length > 1 ? 's' : ''} recalculé${Object.keys(G).length > 1 ? 's' : ''} avec le trafic Google`);
+}
+function openGk() { $('gkIn').value = ''; $('gkInfo').textContent = GK.has ? 'Une clé est enregistrée sur ce téléphone (chiffrée avec votre code).' : 'Aucune clé enregistrée.'; $('mgIn').value = MARGIN(); $('dlgGk').showModal(); }
+/* ---------- v117 : catalogues (dossier du téléphone, ouverture des PDF) ---------- */
+const CAT = { dir: null, list: null, perm: '', files: null, busy: false };
+async function catLoad(ask) {
+  if (!CAT.dir) return; CAT.busy = true; catRender();
+  try { let p = await CAT.dir.queryPermission({ mode: 'read' }).catch(() => 'prompt');
+    if (p !== 'granted' && ask) p = await CAT.dir.requestPermission({ mode: 'read' }).catch(() => 'denied');
+    CAT.perm = p; if (p !== 'granted') return;
+    const out = [];
+    const walk = async (dir, path, depth) => { for await (const [name, h] of dir.entries()) { if (h.kind === 'file') { if (/\.pdf$/i.test(name)) out.push({ name, path, h }); } else if (depth < 2) await walk(h, path ? path + ' › ' + name : name, depth + 1); } };
+    await walk(CAT.dir, '', 0);
+    out.sort((a, b) => (a.path || '').localeCompare(b.path || '', 'fr') || a.name.localeCompare(b.name, 'fr', { numeric: true }));
+    CAT.list = out;
+  } catch (e) { CAT.list = []; CAT.err = e.message; }
+  finally { CAT.busy = false; catRender(); }
+}
+async function openCat() {
+  $('dlgCat').showModal(); catRender();
+  if (!CAT.dir && PXDIR_OK) { try { CAT.dir = await memGet('catDir'); } catch (e) { } }
+  if (CAT.dir && !CAT.list) await catLoad(false);
+  catRender();
+}
+async function catPick() {
+  if (!PXDIR_OK) { $('catIn').click(); return; }
+  let dir; try { dir = await window.showDirectoryPicker({ id: 'catalogues', mode: 'read', startIn: 'documents' }); } catch (e) { if (e.name !== 'AbortError') toast('Dossier refusé : ' + e.message + '. Utilisez « Choisir des fichiers ».'); return; }
+  try { await memSet('catDir', dir); } catch (e) { toast('Dossier lu pour cette fois, mais impossible de le mémoriser'); }
+  CAT.dir = dir; CAT.list = null; await catLoad(true);
+}
+function catItems() { return CAT.list || (CAT.files ? CAT.files.map(f => ({ name: f.name, path: '', f })) : []); }
+function catRender() {
+  const box = $('catRes'); if (!box) return; const q = norm2($('catQ').value), L = catItems();
+  $('catSt').innerHTML = CAT.busy ? 'Lecture du dossier…' : CAT.dir && CAT.perm && CAT.perm !== 'granted' ? `Le téléphone demande votre accord pour relire le dossier « ${esc(CAT.dir.name)} ». <button class="btn sm" data-v17="catallow">Autoriser</button>`
+    : !CAT.dir && !CAT.files ? `Choisissez une fois votre dossier de catalogues (par exemple Documents › Fellowes › Catalogue) : la fiche s'en souviendra. <button class="btn p sm" data-v17="catpick">📁 Choisir le dossier</button>`
+    : `${CAT.dir ? `📁 ${esc(CAT.dir.name)} · ` : ''}${L.length} PDF${CAT.err ? ' · ' + esc(CAT.err) : ''}`;
+  const shown = L.map((x, n) => ({ x, n })).filter(({ x }) => !q || norm2(x.name + ' ' + x.path).includes(q));
+  let last = null;
+  box.innerHTML = shown.map(({ x, n }) => { const hd = x.path !== last ? `<div class="cat-p">${esc(x.path || (CAT.dir ? CAT.dir.name : 'Fichiers choisis'))}</div>` : ''; last = x.path;
+    return hd + `<div class="cat-r"><button class="cat-i" data-cat="${n}">📄 <span>${esc(x.name.replace(/\.pdf$/i, ''))}</span></button><button class="thb" data-catsh="${n}" aria-label="Ouvrir avec une autre appli">↗</button></div>`; }).join('') || (L.length ? '<p class="small">Aucun catalogue ne correspond.</p>' : '');
+  $('catForget').hidden = !CAT.dir;
+}
+async function catOpenFile(n, share) {
+  const x = catItems()[n]; if (!x) return;
+  let f; try { f = x.f || await x.h.getFile(); } catch (e) { return toast('Fichier illisible : ' + e.message); }
+  if (share) { const file = new File([f], f.name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: f.name }); } catch (e) { } } else toast('Partage de fichier impossible sur ce téléphone'); return; }
+  const u = URL.createObjectURL(new Blob([f], { type: 'application/pdf' }));
+  const w = window.open(u, '_blank'); if (!w) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  setTimeout(() => URL.revokeObjectURL(u), 10 * 60000);
+}
+/* ---------- v117 : actions ---------- */
+document.addEventListener('click', async e => {
+  const cb = e.target.closest('[data-cat],[data-catsh]'); if (cb) { catOpenFile(+(cb.dataset.cat ?? cb.dataset.catsh), cb.dataset.catsh != null); return; }
+  const b = e.target.closest('[data-v17]'); if (!b || !T && !/^cat/.test(b.dataset.v17)) return;
+  const a = b.dataset.v17, i = b.dataset.i != null ? +b.dataset.i : null;
+  if (a === 'catpick') return catPick();
+  if (a === 'catallow') return catLoad(true);
+  if (a === 'bs') { S.sc = BS_NEXT[curBs()]; if (S.sc === T.bs) delete S.sc; store(); softRender(); toast('🚦 Scénario ' + BS_LBL[curBs()] + (curBs() === T.bs ? ' (celui du PC)' : '')); return; }
+  if (a === 'edit') { EDIT.add(cur); render(); return; }
+  if (a === 'edDone') { EDIT.delete(cur); render(); const n = drCount(cur); if (n) toast(`📝 Brouillon gardé (${n} changement${n > 1 ? 's' : ''}) : il partira avec le prochain retour`); return; }
+  if (a === 'edUndo') { const k = EDU.map(u => u.di).lastIndexOf(cur); if (k < 0) return; const u = EDU.splice(k, 1)[0], v = JSON.parse(u.v); S.dr = S.dr || {}; if (v) S.dr[T.days[cur].d] = v; else delete S.dr[T.days[cur].d]; store(); render(); return; }
+  if (a === 'edReset') { const d = T.days[cur], old = S.dr && S.dr[d.d]; if (!old) return; drSnap(cur); delete S.dr[d.d]; store(); render(); undoBar('Brouillon annulé', () => { S.dr[d.d] = old; store(); render(); }); return; }
+  if (a === 'up' || a === 'dn') return drMove(cur, i, a === 'up' ? -1 : 1);
+  if (a === 'park') { const t = tokOf(T.days[cur], i); drSet(cur, dr => { dr.pk = dr.pk || {}; dr.pk[t] = 1; }); return; }
+  if (a === 'unpark') { const t = tokOf(T.days[cur], i); drSet(cur, dr => { delete (dr.pk || {})[t]; }); return; }
+  if (a === 'advgo') { const m = +b.dataset.m; drSet(cur, dr => { dr.st = fmt(m); }); toast(`Départ ${fmt(m)} noté dans le brouillon : il partira au PC avec le retour`); return; }
+  if (a === 'gt') return gtRun(cur);
+  if (a === 'gkset') return openGk();
+  if (a === 'gtoff') { const d = T.days[cur], old = S.gt[d.d]; delete S.gt[d.d]; store(); render(); undoBar('Trajets du PC rétablis', () => { S.gt[d.d] = old; store(); render(); }); return; }
+  if (a === 'rc') { const d = T.days[cur], p = d.s[i]; S.rc = S.rc || {}; S.rc[key(cur, i)] = { d: today(), k: p.k || null, nm: p.n, dd: d.d }; store(); render(); toast('✓ RDV noté confirmé : le PC le cochera au prochain retour'); return; }
+  if (a === 'rcx') { delete S.rc[key(cur, i)]; store(); render(); return; }
+  if (a === 'rcsms') { const u = confSms(cur, i); if (!u) return toast('Numéro de téléphone inconnu'); location.href = u; return; }
+  if (a === 'pb') return openPb();
+  if (a === 'pbadd') { const d = T.days[cur], ordL = JSON.parse($('pbBody').dataset.order || '[]'), c = d.pb[ordL[+b.dataset.n]]; if (!c) return; S.x.push({ di: cur, d: d.d, id: Math.random().toString(36).slice(2, 8), name: c.n, k: c.k, n: '', t: nowHM() }); store(); $('dlgPb').close(); render(); toast('✓ ' + c.n + ' ajouté en visite imprévue (notes en bas de « Pendant »)'); return; }
+  if (a === 'drkeep' || a === 'drpc') { const dr = S.dr && S.dr[b.dataset.d]; if (!dr) return; if (a === 'drkeep') { dr.b = dr.conf; delete dr.conf; toast('Brouillon gardé : il sera proposé au PC avec le prochain retour'); } else { delete S.dr[b.dataset.d]; toast('Version du PC gardée, brouillon effacé'); } store(); render(); return; }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.v17i || !T) return;
+  const k = t.dataset.v17i, i = t.dataset.i != null ? +t.dataset.i : null, d = T.days[cur];
+  if (k === 'st') { const m = toMin(t.value); if (m == null) return; drSet(cur, dr => { dr.st = fmt(m); }); }
+  else if (k === 'du') { const v = Math.max(0, Math.round(+t.value || 0)); drSet(cur, dr => { dr.du = dr.du || {}; dr.du[tokOf(d, i)] = v; }); }
+  else if (k === 'r') { const v = t.value ? fmt(toMin(t.value)) : ''; drSet(cur, dr => { dr.r = dr.r || {}; dr.r[tokOf(d, i)] = v; }); }
+});
+$('catBtn').onclick = () => openCat();
+$('catClose').onclick = () => $('dlgCat').close();
+$('catQ').oninput = () => catRender();
+$('catPick2').onclick = () => catPick();
+$('catFiles').onclick = () => $('catIn').click();
+$('catForget').onclick = async () => { await memSet('catDir', null).catch(() => {}); CAT.dir = null; CAT.list = null; CAT.perm = ''; catRender(); toast('Dossier des catalogues oublié'); };
+$('catIn').onchange = () => { CAT.files = [...$('catIn').files].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf'); $('catIn').value = ''; catRender(); };
+$('pbClose').onclick = () => $('dlgPb').close();
+$('gkOk').onclick = async () => { try { const k = $('gkIn').value.trim(); if (k) await gkSet(k); const m = Math.max(0, Math.min(60, Math.round(+$('mgIn').value))); if (isFinite(m)) localStorage.setItem('ficheMarge', String(m)); ADV.clear(); $('dlgGk').close(); if (T) render(); toast(k ? '🚦 Clé Google enregistrée sur ce téléphone' : 'Réglages enregistrés'); } catch (e) { toast('Enregistrement impossible : ' + e.message); } };
+$('gkDel').onclick = async () => { await gkSet(''); $('dlgGk').close(); if (T) render(); toast('Clé Google effacée de ce téléphone'); };
+$('gkClose').onclick = () => $('dlgGk').close();
+$('gkMore').onclick = () => { $('dlgMore').close(); openGk(); };
 boot();
 /* ===== v88 · 💶 Prix : recherche dans les tarifs enregistrés sur ce téléphone (Documents › Fellowes › Tarifs).
    Les fichiers sont lus ici, en mémoire, le temps de la session : rien n'est envoyé ni recopié ailleurs. Même lecture que l'appli PC. ===== */
