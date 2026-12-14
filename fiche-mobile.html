@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-GbChdC2nWIF2aOK2d+24Popa8zc9V+shFXohkgRtkSc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-cOF9eICNctpWSkxKDydCIm9zGN9oHkOruMTWPtai5zU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -882,6 +882,15 @@ input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-rad
 /* v117 : onglets Avant / Pendant / Après / Carte en bas de l'écran, à portée du pouce */
 .phs{position:fixed;top:auto;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));margin:0;z-index:20;box-shadow:0 2px 12px #0000002a}
 body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc(136px + env(safe-area-inset-bottom));z-index:30}#undoB{bottom:calc(128px + env(safe-area-inset-bottom))}:root.big .phs{bottom:calc(84px + env(safe-area-inset-bottom))}:root.big body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+
+.sec-t .bsb.addb{background:#e7f0fb;color:var(--b)}
+.hero .vis.lite.rmh{opacity:.75;margin-top:0}
+.rml{margin:0 12px}.rmi{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;margin-bottom:8px;opacity:.85}
+.rmb{display:grid;gap:8px;margin:12px 0}.rmb .btn{justify-content:flex-start;text-align:left;font-size:1rem;padding:13px 14px}
+.adi{display:block;width:100%;text-align:left;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 12px;margin:0 0 6px;font:inherit}.adi .small{display:block;margin-top:2px}
+.adn{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.adk{font-size:0.8125rem;font-weight:700;color:var(--b);white-space:nowrap}
+#adQ,#adPl,#dlgAdd input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);margin:6px 0}
+.chip.adc{background:#e7f0fb;color:var(--b)}
 </style>
 </head>
 <body>
@@ -917,7 +926,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v117</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v118</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -952,6 +961,22 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
     <div class="btns"><button class="btn" id="catForget" hidden>Oublier le dossier</button></div>
     <p class="small">Les catalogues restent sur ce téléphone : la fiche lit seulement leur nom et les ouvre quand vous les touchez. Rien n'est envoyé ni recopié. ↗ ouvre le PDF avec une autre appli.</p></details>
   <input type="file" id="catIn" multiple hidden accept=".pdf,application/pdf">
+</dialog>
+<dialog id="dlgRm" aria-label="Retirer de la tournée"><h3 id="rmT">Retirer de la tournée</h3><p class="small" id="rmS"></p>
+  <p class="small">Pourquoi ? Le magasin sort du programme et les heures se recalculent.</p>
+  <div class="rmb"><button class="btn" data-rmm="abs">🚪 Absent / RDV annulé</button><button class="btn" data-rmm="fer">🔒 Fermé</button><button class="btn" data-rmm="tps">⏱ Pas le temps</button><button class="btn" data-rmm="aut">✎ Autre raison</button></div>
+  <p class="small">Sur le PC, il ira dans « visites à replacer » quand vous appliquerez le retour. Rien n'est supprimé du compte.</p>
+  <div class="btns"><button class="btn" id="rmNo">Annuler</button></div></dialog>
+<dialog id="dlgAdd" class="catd" aria-label="Ajouter un magasin"><div class="pxh"><h3>＋ Ajouter un magasin</h3><button class="thb" id="adClose" aria-label="Fermer">✕</button></div>
+  <input id="adQ" type="search" placeholder="Nom, ville ou n° de compte" autocomplete="off" enterkeyhint="search" aria-label="Chercher un compte">
+  <label class="small" for="adPl">Placement</label><select id="adPl"><option value="best">Là où il fait le moins de détour</option><option value="next">En prochaine étape</option><option value="end">En dernière étape</option></select>
+  <div id="adSt" class="small"></div><div id="adRes"></div>
+  <details id="adNew" class="pxset"><summary>＋ Nouveau magasin (pas dans la liste)</summary>
+    <label for="adN">Nom</label><input id="adN" type="text" autocomplete="off">
+    <label for="adA">Adresse (facultative si vous êtes devant)</label><input id="adA" type="text" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="adGps" checked> Utiliser ma position actuelle</label>
+    <div class="btns"><button class="btn p" id="adNewOk">Ajouter ce magasin</button></div>
+    <p class="small">Il arrive sur le PC comme étape libre, avec son nom et sa position. Le PC ne crée aucun compte tout seul.</p></details>
 </dialog>
 <dialog id="dlgPb" aria-label="Plan B"><div class="pxh"><h3>🅱 Un client annule ?</h3><button class="thb" id="pbClose" aria-label="Fermer">✕</button></div><div id="pbBody"></div></dialog>
 <dialog id="dlgGk"><h3>🚦 Trafic Google et marge</h3>
@@ -1009,7 +1034,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const nowHM = () => new Date().toTimeString().slice(0, 5);
-const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' , brief: 'brief de visite', pb: 'plan B (comptes proches)'};
+const FIELD_LBL = { freq: 'fréquence de visite et dernier contact', addr: 'adresses et GPS', hours: 'horaires', times: 'heures prévues', rdv: 'RDV', obj: 'objectifs', pause: 'pauses', dur: 'durées', last: 'dernière visite', note: 'commentaires compte', contact: 'contacts', ca: 'CA' , brief: 'brief de visite', pb: 'plan B (comptes proches)', ac: 'liste légère de tous vos comptes'};
 const SENSITIVE = ['contact', 'ca', 'brief'];
 function toast(m) { const t = $('toast'); t.textContent = m; t.className = 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', m.length > 70 ? 6000 : 2600); }
 function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
@@ -1133,6 +1158,7 @@ function retourMulti(onlyNew, all) {
 }
 /* Lien reçu : une tournée ({ id, days… }) ou plusieurs ({ ts: [ … ] }, PC v98 « Toutes les tournées à venir ») */
 function adoptIn(inc) {
+  if (inc && Array.isArray(inc.ac)) { ALL._ac = { at: inc.gen || (inc.ts && inc.ts[0] && inc.ts[0].gen) || '', l: inc.ac }; delete inc.ac; } /* v118 */
   if (!Array.isArray(inc.ts)) { const m = adopt(inc, ALL[inc.id]); ALL[T.id] = { T, S }; return m; }
   const got = [], msgs = [];
   inc.ts.forEach(p => { if (!p || !p.id || !Array.isArray(p.days)) return; msgs.push(adopt(p, ALL[p.id])); ALL[T.id] = { T, S }; got.push(T.id); });
@@ -1331,10 +1357,11 @@ function cleanOld() {
   T = keepT; S = keepS; return n;
 }
 function adopt(inc, prev) {
+  if (prev && prev.T) adStrip(prev.T);
   const oldT = prev ? prev.T : null, S0 = migrateS(prev ? prev.S : { st: {}, x: [] }, oldT);
   if (oldT && inc.gen && oldT.gen && inc.gen < oldT.gen && !confirm(`Ce lien est plus ancien (PC du ${genTxt(inc.gen)}) que la tournée déjà sur ce téléphone (PC du ${genTxt(oldT.gen)}).\n\nLe charger quand même ? Vos notes sont gardées dans les deux cas.`)) { T = oldT; S = S0; return 'Version plus récente conservée'; }
   if (oldT) { const B = sidMap(inc), base = k => k.split('/').slice(1).join('/').replace(/#\d+$/, '');
-    for (const k of Object.keys(S0.st)) { const v = S0.st[k]; if (!filled(v) || B.has(k) || !base(k) || k[0] === '?') continue;
+    const AK = adKeys(S0); for (const k of Object.keys(S0.st)) { const v = S0.st[k]; if (!filled(v) || B.has(k) || AK.has(k) || !base(k) || k[0] === '?') continue;
       const tgt = [...B.keys()].find(n => base(n) === base(k) && !filled(S0.st[n])); if (tgt) { v.rid = v.rid || k; v.d = B.get(tgt).d; S0.st[tgt] = v; delete S0.st[k]; } } }
   const msg = oldT ? tourDiff(oldT, inc, S0) : 'Tournée « ' + inc.n + ' » chargée';
   if (oldT) remapDays(S0, oldT, inc);
@@ -1590,7 +1617,7 @@ function apresHtml(d, P, stops, nDone) {
     ${stops.length - nDone ? '<p class="small">Les magasins non visités sont à replanifier sur le PC (Construire ou Réorganiser).</p>' : ''}</section>`;
 }
 function render() {
-  TOURS_OPEN = false;
+  TOURS_OPEN = false; adSync();
   $('pxBtn').hidden = false; $('catBtn').hidden = false;
   lastSig = T ? planSig() : '';
   const d = T.days[cur], P = plan(cur), L = liveOf(cur);
@@ -1622,7 +1649,7 @@ function render() {
       ${s.ar ? `<div class="hnote"><div class="hl"><span>📝 Notes de visite</span><span>${s.n && s.n.trim() ? '✓ enregistrées' : ''}</span></div>
         <textarea data-note="${nextI}" placeholder="Ce qui s'est dit, commande, à rappeler…">${esc(s.n)}</textarea>
         <div class="qn wrap">${qnLite(p, nextI)}</div>${s.na || OPEN.has(cur + '_na' + nextI) ? naBlock(nextI) : `<button type="button" class="naopen" data-naopen="${nextI}">➡ Ajouter une prochaine action</button>`}</div>
-      <button class="vis full" data-vis="${nextI}">✓ Visité — je repars</button>` : `<button class="vis lite" data-vis="${nextI}">Déjà fait ? ✓ Marquer visité</button>`}
+      <button class="vis full" data-vis="${nextI}">✓ Visité — je repars</button>` : `<button class="vis lite" data-vis="${nextI}">Déjà fait ? ✓ Marquer visité</button><button class="vis lite rmh" data-v18="rm" data-i="${nextI}">🚫 Pas de visite : retirer de la tournée</button>`}
       ${(() => { const R = rtOf(cur), pz = d.s.findIndex(x => x.pz), pzE = pz >= 0 && P ? P.eta[pz] : null, now = nowMin(), lunchSoon = pz >= 0 && isToday(d) && pzE && pzE.a > now - 5 && now >= 660 && now <= 870;
         return s.ar && !lunchSoon && !R ? '' : `<div class="hx">${s.ar ? '' : '<button class="hb2" data-rt="go" title="Recalcule les temps de route depuis votre position (OpenStreetMap, gratuit, sans trafic)">🔄 Actualiser les trajets</button>'}${lunchSoon ? '<button class="hb2" data-pzm="now">🍽 Déjeuner maintenant</button>' : ''}</div>
         ${R ? `<div class="rtinfo">🔄 Trajets actualisés à ${fmt(R.t)} depuis la ${esc(R.src)} · sans trafic <button class="lnk2" data-rt="off">annuler</button></div>` : ''}`; })()}
@@ -1633,7 +1660,7 @@ function render() {
   }
   const HERO = html; html = '';
   /* ---- Étapes ---- */
-  html += `<div class="sec-t"><span>Programme</span><span>${has3(d) ? bsBtn(cur) : ''}${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div><div class="tl">`;
+  html += `<div class="sec-t"><span>Programme</span><span>${d.d >= today() ? '<button class="bsb addb" data-v18="add">＋ Ajouter</button>' : ''}${has3(d) ? bsBtn(cur) : ''}${stops.length} visite${stops.length > 1 ? 's' : ''}</span></div><div class="tl">`;
   let vn = 0, prevDep = P ? P.st : null;
   const ORD = P ? P.ord : ord17(cur), Z = lzOf(cur);
   ORD.forEach((i, oi) => {
@@ -1657,9 +1684,9 @@ function render() {
     ].filter(Boolean).map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
     html += `${legMin != null && legMin > 0 && !s.v ? `<div class="legs">🚗 ${Math.round(legMin)} min${legTag(U)}</div>` : ''}<div class="it ${p.r ? 'isrdv' : ''} ${s.v ? 'done' : ''} ${isNext ? 'next' : ''} ${open ? 'open' : ''} ${last ? 'last' : ''}">
       <div class="rail"><span class="dot">${s.v ? '✓' : vn}</span></div>
-      <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
+      <div class="cd"><div class="ch" data-tog="${i}"><div class="nm"><b>${esc(p.n)}</b>${p.ad ? ' <span class="chip adc">＋ ajouté</span>' : ''}${sub ? `<small>${esc(sub)}</small>` : ''}<div class="chips">${chipsOf(p, s, E, P)}</div></div><div class="tm">${tm}</div><span class="chev">›</span></div>
       ${open && ph === 'avant' && !s.v ? prepBody(p, s, i, kv) : open ? `<div class="body">${kv ? `<div class="kv">${kv}</div>` : ''}${hasGps(p) ? navBtns(p, i) : ''}
-        <div class="btns">${s.v || isNext ? '' : `<button class="btn" style="flex:0 0 auto" data-arr="${i}">📍 Arrivé</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋</button><button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité à ' + esc(s.t) + ' · annuler' : '✓ Marquer visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏ Heure</button>` : ''}</div>
+        <div class="btns">${s.v || isNext ? '' : `<button class="btn" style="flex:0 0 auto" data-arr="${i}">📍 Arrivé</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋</button>${s.v ? '' : `<button class="btn" style="flex:0 0 auto" data-v18="rm" data-i="${i}">🚫 Retirer</button>`}<button class="btn ${s.v ? 'v' : ''}" data-vis="${i}">${s.v ? '✓ Visité à ' + esc(s.t) + ' · annuler' : '✓ Marquer visité'}</button>${s.v ? `<button class="btn" style="flex:0 0 auto;min-width:0" data-vt="${i}" aria-label="Corriger l'heure">✏ Heure</button>` : ''}</div>
         ${isNext ? '<div class="small" style="margin-top:8px">📝 Les notes de ce magasin sont dans la carte du haut.</div>' : `<textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea>
         <div class="qn">${quickOf(p).map((q, k) => `<button data-qn="${i}" data-q="${k}">${q}</button>`).join('')}</div>${naBlock(i)}`}</div>` : ''}</div></div>`;
     prevDep = toMin(p.t) != null ? toMin(p.t) + (+p.du || 0) : prevDep;
@@ -1678,7 +1705,7 @@ function render() {
     + OR.map(({ k, s }) => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(s.nm || 'Étape')}</b> <span class="small">${s.d ? esc(wd(s.d)) : ''}</span></div><div class="tm">${s.v ? '✓ ' + esc(s.t || '') : 'non visité'}</div></div><div class="body"><textarea data-on="${esc(k)}" placeholder="Notes…">${esc(s.n || '')}</textarea><div class="btns"><button class="btn" data-odel="${esc(k)}">🗑 Supprimer cette note</button></div></div></div>`).join('')
     + XO.map(x => `<div class="cd" style="margin-bottom:8px"><div class="ch"><div class="nm"><b>${esc(x.name)}</b></div><div class="tm">✓ ${esc(x.t)}</div></div><div class="body"><textarea data-xn="${S.x.indexOf(x)}" placeholder="Notes…">${esc(x.n)}</textarea></div></div>`).join('') + '</div>';
   const XTRA = html;
-  html = topBanners() + phTabs(ph) + '<div id="phc">' + (ph === 'carte' ? carteHtml(d, P) : ph === 'avant' ? (T.gen ? `<p class="small genl">📨 Tournée envoyée par le PC le ${genTxt(T.gen)}</p>` : '') + FR + avantHtml(d, P, L, stops, nDone) + (EDIT.has(cur) ? editHtml(cur) : PROG + parkedHtml(cur)) : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + pbBtnHtml(cur) + PROG + parkedHtml(cur) + XTRA) + '</div>';
+  html = topBanners() + phTabs(ph) + '<div id="phc">' + (ph === 'carte' ? carteHtml(d, P) : ph === 'avant' ? (T.gen ? `<p class="small genl">📨 Tournée envoyée par le PC le ${genTxt(T.gen)}</p>` : '') + FR + avantHtml(d, P, L, stops, nDone) + (EDIT.has(cur) ? editHtml(cur) : PROG + parkedHtml18(cur)) : ph === 'apres' ? apresHtml(d, P, stops, nDone) + XTRA : FR + HERO + pbBtnHtml(cur) + PROG + parkedHtml18(cur) + XTRA) + '</div>';
   if (T.gen) html += `<p class="small" style="text-align:center;opacity:.65;margin:14px 0 4px">Version du PC : ${genTxt(T.gen)}${S.sentAt ? ` · dernier retour envoyé le ${genTxt(S.sentAt)}` : ''}</p>`;
   $('main').innerHTML = html;
   if (ph === 'carte') mapMount();
@@ -1700,7 +1727,7 @@ function prepBody(p, s, i, kv) {
   const ph = p.c ? phoneOf(p.c) : '', has = (s.pp || '').trim(), ed = has || OPEN.has(cur + '_pp' + i);
   return `<div class="body">${B.length ? `<div class="brf">${B.join('')}</div>` : ''}${kv ? `<div class="kv">${kv}</div>` : ''}
     ${ed ? `<div class="ppw"><div class="small"><b>📝 Mes notes avant RDV</b> · partent avec « Envoyer le retour »</div><textarea data-pp="${i}" placeholder="Ce que je veux dire, montrer, demander…">${esc(s.pp || '')}</textarea></div>` : ''}
-    <div class="btns">${ed ? '' : `<button class="btn p" data-ppo="${i}">📝 Notes avant RDV</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋 Fiche</button>${ph ? `<a class="btn" style="flex:0 0 auto" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div></div>`;
+    <div class="btns">${ed ? '' : `<button class="btn p" data-ppo="${i}">📝 Notes avant RDV</button>`}<button class="btn" style="flex:0 0 auto" data-acc="${i}" aria-label="Fiche du magasin">📋 Fiche</button><button class="btn" style="flex:0 0 auto" data-v18="rm" data-i="${i}" aria-label="Retirer de la tournée">🚫</button>${ph ? `<a class="btn" style="flex:0 0 auto" href="tel:${ph}" aria-label="Appeler">📞</a>` : ''}</div></div>`;
 }
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-ppo]'); if (!o) return;
@@ -2117,7 +2144,7 @@ function ord17(di) {
   return ord.filter(i => !isParked(di, i));
 }
 /* Trajet prévu par le PC : étape précédente (hors pause) dans l'ordre d'origine */
-function origPrev(d) { const o = {}; let prev = 'START'; d.s.forEach((p, i) => { if (p.pz) return; o[i] = prev; prev = tokOf(d, i); }); o.END = prev; return o; }
+function origPrev(d) { const o = {}; let prev = 'START'; d.s.forEach((p, i) => { if (p.pz || p.ad) return; o[i] = prev; prev = tokOf(d, i); }); o.END = prev; return o; }
 function ptOf(d, tok) { if (tok === 'START') return d.sg ? { g: d.sg } : null; if (tok === 'END') return d.eg || d.egr ? { g: d.eg || d.egr } : d.ea ? { a: d.ea } : null;
   const i = d.s.findIndex((_, k) => !d.s[k].pz && tokOf(d, k) === tok); if (i < 0) return null; const p = d.s[i], g = gOf(p); return g ? { g } : p.a ? { a: p.a } : null; }
 const gtOf = (d, pair) => S.gt && S.gt[d.d] && S.gt[d.d][pair];
@@ -2125,12 +2152,12 @@ const olOf = (d, pair) => S.ol && S.ol[d.d] && S.ol[d.d][pair];
 function plan(di, o = {}) {
   const d = T.days[di], dr = drOf(di), bs = o.bs || curBs(), bi = BS_IDX[bs] ?? 2, F = RT_FACT[bs] || 1.1;
   const st0 = toMin(dr && dr.st ? dr.st : d.st);
-  const ok = toMin(d.st) != null && d.s.every(p => toMin(p.t) != null);
+  const ok = toMin(d.st) != null && d.s.every(p => p.ad || toMin(p.t) != null);
   if (!ok || st0 == null) return null;
   const st = o.dep != null ? o.dep : st0;
   /* Temps de route d'après le planning du PC (anciennes fiches : déduits des heures prévues) */
   const legs0 = []; let prevDep = toMin(d.st);
-  d.s.forEach((p, i) => { const a = toMin(p.t); legs0[i] = p.pz ? 0 : p.lg != null ? +p.lg : Math.max(0, a - prevDep); prevDep = a + (+(p.lg != null ? p.du ?? p.vd : p.du) || 0); });
+  d.s.forEach((p, i) => { if (p.ad) { legs0[i] = 15; return; } const a = toMin(p.t); legs0[i] = p.pz ? 0 : p.lg != null ? +p.lg : Math.max(0, a - prevDep); prevDep = a + (+(p.lg != null ? p.du ?? p.vd : p.du) || 0); });
   const endLeg0 = toMin(d.et) != null ? Math.max(0, toMin(d.et) - prevDep) : null;
   const OP = origPrev(d);
   const est = (a, b) => { const A = ptOf(d, a), B = ptOf(d, b); if (!A || !B || !A.g || !B.g) return null; return Math.max(1, Math.round(kmBetween(A.g, B.g) * 1.3 / 65 * 60 * F)); };
@@ -2138,7 +2165,7 @@ function plan(di, o = {}) {
     if (G) return { m: G[bi], src: 'g' };
     if (prev === OP[i]) return Array.isArray(p.l3) ? { m: p.l3[bi], src: 'pc' } : { m: legs0[i], src: 'pc' };
     const O = olOf(d, pair); if (O != null) return { m: Math.max(1, Math.round(O * F)), src: 'osm' };
-    const e = est(prev, tok); return e != null ? { m: e, src: 'est' } : { m: legs0[i], src: 'pc?' }; };
+    const e = est(prev, tok); return e != null ? { m: e, src: 'est' } : { m: legs0[i], src: p.ad ? 'est' : 'pc?' }; };
   const legEnd = prev => { const pair = prev + '>END', G = gtOf(d, pair);
     if (G) return { m: G[bi], src: 'g' };
     if (prev === OP.END) return Array.isArray(d.e3) ? { m: d.e3[bi], src: 'pc' } : { m: endLeg0, src: 'pc' };
@@ -2264,7 +2291,7 @@ function verifHtml(di) {
    S.dr[date] = { b: empreinte du jour reçu, st, du{tok}, r{tok}, o[tok], pk{tok}, at }. Jamais appliqué seul :
    il part au PC dans le retour (ligne #H, avant les visites) et le PC propose Appliquer / Ignorer. */
 const EDIT = new Set(), EDU = [];
-function sigDay(d) { return hsh((d.st || '') + ';' + d.s.map((p, i) => tokOf(d, i) + ',' + (p.du ?? p.vd ?? '') + ',' + (p.r || '')).join(';')); }
+function sigDay(d) { return hsh((d.st || '') + ';' + d.s.map((p, i) => p.ad ? null : tokOf(d, i) + ',' + (p.du ?? p.vd ?? '') + ',' + (p.r || '')).filter(x => x != null).join(';')); }
 function drEnsure(di) { const d = T.days[di]; S.dr = S.dr || {}; return S.dr[d.d] || (S.dr[d.d] = { b: sigDay(d), du: {}, r: {}, pk: {} }); }
 function drSnap(di) { EDU.push({ di, v: JSON.stringify(drOf(di) || null) }); if (EDU.length > 50) EDU.shift(); }
 /* Nettoie le brouillon : retire ce qui revient à la valeur prévue ; le supprime s'il ne reste rien */
@@ -2277,7 +2304,7 @@ function drClean(di) {
   if (Array.isArray(dr.o)) { const orig = d.s.map((_, i) => tokOf(d, i)).filter(t => !(dr.pk || {})[t]), cur0 = dr.o.filter(t => !(dr.pk || {})[t]); if (orig.join() === cur0.join()) delete dr.o; }
   if (!drCount(di)) delete S.dr[d.d]; else dr.at = new Date().toISOString().slice(0, 16);
 }
-function drCount(di) { const dr = drOf(di); if (!dr) return 0; return (dr.st ? 1 : 0) + Object.keys(dr.du || {}).length + Object.keys(dr.r || {}).length + Object.keys(dr.pk || {}).length + (Array.isArray(dr.o) ? 1 : 0); }
+function drCount(di) { const dr = drOf(di); if (!dr) return 0; return (dr.st ? 1 : 0) + Object.keys(dr.du || {}).length + Object.keys(dr.r || {}).length + Object.keys(dr.pk || {}).length + (Array.isArray(dr.o) ? 1 : 0) + (Array.isArray(dr.ad) ? dr.ad.length : 0); }
 function drSet(di, fn) { drSnap(di); const dr = drEnsure(di); fn(dr); drClean(di); store(); render(); }
 function drMove(di, i, dir) {
   const d = T.days[di]; drSet(di, dr => { const ord = ord17(di).map(k => tokOf(d, k)), t = tokOf(d, i), at = ord.indexOf(t), to = at + dir; if (at < 0 || to < 0 || to >= ord.length) return; ord.splice(at, 1); ord.splice(to, 0, t);
@@ -2311,7 +2338,7 @@ function editHtml(di) {
     const ch = dr && ((dr.du || {})[t] != null || t in (dr.r || {}));
     h += `<div class="er ${p.pz ? 'pz' : ''} ${ch ? 'chg' : ''}"><div class="er-top"><span class="er-t">${E ? fmt(p.pz ? E.a : E.ar) : ''}${E && !p.pz ? deltaTag(E.ar, toMin(p.t)) : ''}</span><b class="er-n">${p.pz ? '🍽 Pause déjeuner' : esc(p.n)}</b>
       <span class="er-m"><button class="btn sm" data-v17="up" data-i="${i}" ${first ? 'disabled' : ''} aria-label="Monter">↑</button><button class="btn sm" data-v17="dn" data-i="${i}" ${lastk ? 'disabled' : ''} aria-label="Descendre">↓</button></span></div>
-      <div class="er-f"><label>Durée <input type="number" inputmode="numeric" min="0" step="5" data-v17i="du" data-i="${i}" value="${duOf(di, i)}"> min</label>${p.pz ? '' : `<label>RDV <input type="time" data-v17i="r" data-i="${i}" value="${rdvTxt(di, i)}"></label><button class="lnk2" data-v17="park" data-i="${i}">Reporter</button>`}</div></div>`;
+      <div class="er-f"><label>Durée <input type="number" inputmode="numeric" min="0" step="5" data-v17i="du" data-i="${i}" value="${duOf(di, i)}"> min</label>${p.pz ? '' : `<label>RDV <input type="time" data-v17i="r" data-i="${i}" value="${rdvTxt(di, i)}"></label><button class="lnk2" data-v18="rm" data-i="${i}">${p.ad ? 'Enlever' : 'Retirer'}</button>`}</div></div>`;
   });
   const pk = d.s.map((_, i) => i).filter(i => isParked(di, i));
   if (pk.length) h += `<div class="sec-t"><span>Reportées (iront dans « visites à replacer » sur le PC)</span></div>` + pk.map(i => `<div class="er pkd"><div class="er-top"><b class="er-n">${esc(d.s[i].n)}</b><span class="er-m"><button class="btn sm" data-v17="unpark" data-i="${i}">Remettre</button></span></div></div>`).join('');
@@ -2327,6 +2354,8 @@ function horLines() {
   const out = [], clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim();
   T.days.forEach((d, di) => { const dr = S.dr && S.dr[d.d]; if (!dr || !drCount(di)) return;
     const o = { d: d.d, b: dr.b }; if (dr.st) o.st = dr.st; if (Object.keys(dr.du || {}).length) o.du = dr.du; if (Object.keys(dr.r || {}).length) o.r = dr.r; if (Array.isArray(dr.o)) o.o = dr.o; const pk = Object.keys(dr.pk || {}); if (pk.length) o.pk = pk;
+    const pm = {}; pk.forEach(t => { if (typeof dr.pk[t] === 'string') pm[t] = dr.pk[t]; }); if (Object.keys(pm).length) o.pm = pm; /* v118 : motif du retrait */
+    if (Array.isArray(dr.ad) && dr.ad.length) o.ad = dr.ad.map(x => ({ t: x.t, k: x.k, n: x.n, a: x.a, g: x.g, du: x.du, np: x.np })); /* v118 : magasins ajoutés */
     const js = JSON.stringify(o), id = 'h/' + d.d, h = hsh(js);
     out.push({ id, h, txt: `#H ${d.d} | HORAIRES | ${encodeURIComponent(js)} | #R ${id}~${h}` }); });
   Object.entries(S.rc || {}).forEach(([sid, c]) => { if (!c || !c.d) return; const id = 'k/' + sid, h = hsh('k|' + c.d);
@@ -2344,7 +2373,8 @@ function drReconcile(S0, oldT, inc) {
       if (sg === dr.b) continue;
       const ok = (!dr.st || toMin(dr.st) === toMin(nd.st)) && Object.entries(dr.du || {}).every(([t, v]) => { const i = nd.s.findIndex((_, k) => tokOf(nd, k) === t); return i >= 0 && +(nd.s[i].du ?? nd.s[i].vd) === +v; })
         && Object.entries(dr.r || {}).every(([t, v]) => { const i = nd.s.findIndex((_, k) => tokOf(nd, k) === t); return i >= 0 && (nd.s[i].r || '') === (v || ''); })
-        && Object.keys(dr.pk || {}).every(t => !nd.s.some((_, k) => tokOf(nd, k) === t));
+        && Object.keys(dr.pk || {}).every(t => !nd.s.some((_, k) => tokOf(nd, k) === t))
+        && (dr.ad || []).every(x => nd.s.some((q, k) => !q.pz && tokOf(nd, k) === x.t));
       if (ok) { delete S0.dr[date]; applied++; } else dr.conf = sg;
     } finally { T = kT; S = kS; }
   }
@@ -2376,7 +2406,7 @@ async function openPb() {
   const L = d.pb.map(c => ({ c, km: pos && c.g ? kmBetween(pos, c.g) : null })).sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9));
   $('pbBody').innerHTML = `<p class="small">Comptes hors tournée, à moins de 20 km des visites du jour, classés par distance ${from}. À utiliser si un créneau se libère.</p>` + L.map(({ c, km }, n) => `<div class="pbi"><div><b>${esc(c.n)}</b>${km != null ? ` <span class="small">· ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km</span>` : ''}</div>
     <div class="small">${esc(c.w || '')}</div>${c.a ? `<div class="small">${esc(c.a)}</div>` : ''}${c.h ? `<div class="small">🕘 ${esc(c.h)}</div>` : ''}
-    <div class="btns">${c.g || c.a ? `<a class="btn" href="${wz({ g: c.g, a: c.a })}" target="_blank" rel="noopener">🚗 Waze</a>` : ''}<button class="btn" data-v17="pbadd" data-n="${n}">✓ Visité (imprévue)</button></div></div>`).join('');
+    <div class="btns">${c.g || c.a ? `<a class="btn" href="${wz({ g: c.g, a: c.a })}" target="_blank" rel="noopener">🚗 Waze</a>` : ''}<button class="btn p" data-v18="pbtour" data-n="${n}">＋ Ajouter à la tournée</button><button class="btn" data-v17="pbadd" data-n="${n}">✓ Visité (imprévue)</button></div></div>`).join('');
   $('pbBody').dataset.order = JSON.stringify(L.map(x => d.pb.indexOf(x.c)));
 }
 function bilanHtml(di, stops, nDone) {
@@ -2531,6 +2561,139 @@ $('gkOk').onclick = async () => { try { const k = $('gkIn').value.trim(); if (k)
 $('gkDel').onclick = async () => { await gkSet(''); $('dlgGk').close(); if (T) render(); toast('Clé Google effacée de ce téléphone'); };
 $('gkClose').onclick = () => $('dlgGk').close();
 $('gkMore').onclick = () => { $('dlgMore').close(); openGk(); };
+/* ---------- v118 : retirer ou ajouter un magasin pendant la tournée ----------
+   Retirer = mettre de côté avec un motif : S.dr[date].pk[repère] = 'abs' | 'fer' | 'tps' | 'aut' (1 = « Reporter » de la v117).
+   Ajouter = S.dr[date].ad = [{ t, k, n, a, g, du, ty, lv, np }] + sa place dans S.dr[date].o ; l'étape est recopiée dans la journée
+   (marquée ad:1) par adSync() à chaque affichage, et retirée si le brouillon disparaît.
+   Le PC reçoit tout dans la ligne #H du retour, avec Appliquer / Ignorer. Liste légère des comptes : ALL._ac = { at, l: [[n°, nom, adresse, lat, lng, type, dernière visite]] }. */
+const RM_LBL = { abs: 'Absent / RDV annulé', fer: 'Fermé', tps: 'Pas le temps', aut: 'Autre raison' }, RM_ICO = { abs: '🚪', fer: '🔒', tps: '⏱', aut: '✎' };
+const rmLbl = v => RM_LBL[v] || 'Reporté';
+function adSync() {
+  if (!T || !S) return;
+  T.days.forEach(d => {
+    if (d.s.some(p => p.ad)) d.s = d.s.filter(p => !p.ad);
+    const dr = S.dr && S.dr[d.d]; if (!dr || !Array.isArray(dr.ad) || !dr.ad.length) return;
+    const have = new Set(d.s.map((p, i) => p.pz ? null : tokOf(d, i)));
+    dr.ad.forEach(x => { if (!x || !x.t || have.has(x.t)) return; const p = { n: x.n, ad: 1, du: +x.du || 0 };
+      ['k', 'a', 'g', 'ty', 'lv'].forEach(f => { if (x[f] != null && x[f] !== '') p[f] = x[f]; }); if (x.np) p.np = 1;
+      d.s.push(p); have.add(x.t); });
+  });
+}
+/* Avant de comparer avec une nouvelle version du PC : les étapes ajoutées sur le téléphone ne font pas partie de la tournée du PC */
+function adStrip(t) { if (t && Array.isArray(t.days)) t.days.forEach(d => { if (d.s.some(p => p.ad)) d.s = d.s.filter(p => !p.ad); }); }
+function adKeys(S0) { const k = new Set(); Object.entries((S0 && S0.dr) || {}).forEach(([date, dr]) => (dr.ad || []).forEach(x => x && x.t && k.add(date + '/' + x.t))); return k; }
+const acList = () => ALL && ALL._ac && Array.isArray(ALL._ac.l) ? ALL._ac.l : [];
+function drSnapTxt(di) { return JSON.stringify(drOf(di) || null); }
+function drRestore(di, txt) { const d = T.days[di], v = JSON.parse(txt); S.dr = S.dr || {}; if (v) S.dr[d.d] = v; else delete S.dr[d.d]; adSync(); store(); render(); }
+/* ---- Retirer ---- */
+let RM = null;
+function openRm(i) {
+  const d = T.days[cur], p = d.s[i]; if (!p || p.pz) return;
+  const s = stOf(cur, i); if (s.v) return toast('Déjà visité : décochez d’abord « Visité »');
+  if (p.ad) { /* ajouté sur ce téléphone : on l'enlève simplement */
+    const t = tokOf(d, i), before = drSnapTxt(cur);
+    drSet(cur, dr => { dr.ad = (dr.ad || []).filter(x => x.t !== t); if (Array.isArray(dr.o)) dr.o = dr.o.filter(x => x !== t); delete (dr.du || {})[t]; delete (dr.r || {})[t]; });
+    adSync(); render(); undoBar(`${p.n} enlevé de la journée`, () => drRestore(cur, before)); return;
+  }
+  RM = { di: cur, i }; $('rmT').textContent = 'Retirer « ' + p.n + ' » ?';
+  $('rmS').textContent = p.r ? `RDV prévu à ${p.r}.` : ''; $('dlgRm').showModal();
+}
+function rmDo(m) {
+  if (!RM) return; const { di, i } = RM, d = T.days[di], p = d.s[i], t = tokOf(d, i), before = drSnapTxt(di); RM = null; $('dlgRm').close();
+  drSet(di, dr => { dr.pk = dr.pk || {}; dr.pk[t] = m; });
+  const s = S.st[key(di, i)]; if (s && s.ar && !s.v) { delete s.ar; store(); }
+  undoBar(`${p.n} retiré : ${rmLbl(m).charAt(0).toLowerCase() + rmLbl(m).slice(1)}`, () => drRestore(di, before));
+  osrmFill(di);
+}
+function parkedHtml18(di) {
+  const d = T.days[di], dr = drOf(di), pk = d.s.map((_, i) => i).filter(i => isParked(di, i)); if (!pk.length || EDIT.has(di)) return '';
+  return `<div class="sec-t" style="margin-top:14px"><span>Retirés de la journée</span><span>${pk.length}</span></div><div class="rml">` + pk.map(i => { const m = dr.pk[tokOf(d, i)];
+    return `<div class="rmi"><div><b>${esc(d.s[i].n)}</b><div class="small">${RM_ICO[m] || '↷'} ${esc(rmLbl(m))} · ira dans « visites à replacer » sur le PC</div></div><button class="btn sm" data-v17="unpark" data-i="${i}">Remettre</button></div>`; }).join('')
+    + `</div><p class="small" style="margin:0 16px 8px">Rien n'est supprimé du compte : le PC le saura au prochain « Envoyer le retour ».</p>`;
+}
+/* ---- Ajouter ---- */
+let AD = null;
+async function openAdd(di) {
+  di = di ?? cur; const d = T.days[di]; AD = { di, pos: null, from: '', pl: localStorage.getItem('ficheAdPl') || 'best', L: [] };
+  $('adQ').value = ''; $('adN').value = ''; $('adA').value = ''; $('adNew').open = false; $('adPl').value = AD.pl;
+  $('dlgAdd').showModal(); adRender();
+  let pos = d.d === today() ? await getPos() : null, from = 'de votre position';
+  if (!pos) { const nx = ord17(di).find(i => !d.s[i].pz && !stOf(di, i).v); pos = nx != null ? gOf(d.s[nx]) : d.sg || null; from = nx != null ? 'de la prochaine étape' : 'du départ'; }
+  if (AD && AD.di === di) { AD.pos = pos; AD.from = pos ? from : ''; adRender(); }
+}
+function adCands() {
+  const d = T.days[AD.di], inDay = new Set(d.s.map((p, i) => p.pz || isParked(AD.di, i) ? null : tokOf(d, i))), M = new Map();
+  const words = $('adQ').value.split(/\s+/).map(norm2).filter(Boolean);
+  (d.pb || []).forEach(c => { const k = c.k ? String(c.k).replace(/\s+/g, '') : ''; if (k && !inDay.has(k)) M.set(k, { k, n: c.n, a: c.a, g: c.g, w: c.w, pb: 1 }); });
+  acList().forEach(r => { const k = String(r[0] ?? '').replace(/\s+/g, ''); if (!k || inDay.has(k)) return; const o = M.get(k) || { k, n: String(r[1] || k), a: r[2] || '', g: r[3] != null && r[4] != null ? [+r[3], +r[4]] : null }; if (r[5]) o.ty = r[5]; if (r[6]) o.lv = r[6]; M.set(k, o); });
+  let L = [...M.values()];
+  if (words.length) L = L.filter(o => { const h = norm2(o.n) + '|' + norm2(o.a) + '|' + norm2(o.k); return words.every(w => h.includes(w)); });
+  L.forEach(o => { o.km = AD.pos && o.g ? kmBetween(AD.pos, o.g) : null; });
+  L.sort((a, b) => (words.length ? 0 : (b.pb || 0) - (a.pb || 0)) || (a.km ?? 1e9) - (b.km ?? 1e9) || a.n.localeCompare(b.n, 'fr'));
+  return L.slice(0, words.length ? 30 : 12);
+}
+const kmTxt = km => km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km));
+function adRender() {
+  if (!AD) return; const n = acList().length, q = $('adQ').value.trim(); AD.L = adCands();
+  $('adSt').innerHTML = (n ? `${n} comptes sur ce téléphone${ALL._ac && ALL._ac.at ? ` (PC du ${esc(genTxt(ALL._ac.at))})` : ''}` : '⚠ La liste de vos comptes n’est pas sur ce téléphone : seuls les comptes du Plan B sont proposés. Sur le PC, cochez « Tous mes comptes » dans « Que transférer ? », puis renvoyez la tournée.') + (AD.pos ? ` · distances ${esc(AD.from)}` : '');
+  $('adRes').innerHTML = (!q && AD.L.length ? `<p class="cat-p">${AD.pos ? 'Les plus proches' : 'Suggestions'}</p>` : '') + (AD.L.length ? AD.L.map((o, x) => `<button class="adi" data-adx="${x}"><span class="adn"><b>${esc(o.n)}</b>${o.km != null ? `<span class="adk">${kmTxt(o.km)} km</span>` : ''}</span>${o.a ? `<span class="small">${esc(o.a)}</span>` : ''}${o.pb ? `<span class="small">🅱 ${esc(o.w || 'Plan B')}</span>` : o.lv ? `<span class="small">👁 dernière visite ${fr(o.lv)}</span>` : ''}</button>`).join('')
+    : `<p class="small">${q ? 'Aucun compte trouvé. Utilisez « Nouveau magasin » plus bas.' : ''}</p>`);
+}
+/* Place la nouvelle étape là où elle fait le moins de détour (jamais avant une étape déjà visitée ou en cours) */
+function adBestPos(di, toks, g, pl) {
+  const d = T.days[di], idxOf = new Map(d.s.map((_, i) => [tokOf(d, i), i]));
+  let first = 0; toks.forEach((t, k) => { const i = idxOf.get(t); if (i == null || d.s[i].pz) return; const s = S.st[key(di, i)]; if (s && (s.v || s.ar)) first = k + 1; });
+  if (pl === 'next') return first;
+  if (pl === 'end' || !g) return toks.length;
+  const gAt = k => { const i = idxOf.get(toks[k]); return i == null || d.s[i].pz ? undefined : gOf(d.s[i]); };
+  const prevG = k => { for (let j = k - 1; j >= 0; j--) { const x = gAt(j); if (x !== undefined) return x; } return (d.d === today() && AD && AD.pos && first > 0 && k === first) ? AD.pos : d.sg || null; };
+  const nextG = k => { for (let j = k; j < toks.length; j++) { const x = gAt(j); if (x !== undefined) return x; } return d.eg || d.egr || null; };
+  let best = toks.length, bc = 1e9;
+  for (let k = first; k <= toks.length; k++) { const a = prevG(k), b = nextG(k);
+    const c = (a ? kmBetween(a, g) : 0) + (b ? kmBetween(g, b) : 0) - (a && b ? kmBetween(a, b) : 0);
+    if (c < bc - 0.05) { bc = c; best = k; } }
+  return best;
+}
+function adDefDu(d) { const v = d.s.filter(p => !p.pz && !p.ad).map(p => +(p.du ?? p.vd)).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 30; }
+function adAdd(x) {
+  const di = AD ? AD.di : cur, d = T.days[di]; if (!d) return;
+  const tok = x.k ? String(x.k).replace(/\s+/g, '') : 'L:' + slug(x.n);
+  const pi = d.s.findIndex((p, i) => !p.pz && tokOf(d, i) === tok);
+  if (pi >= 0 && !isParked(di, pi)) return toast('Ce magasin est déjà dans la journée');
+  const before = drSnapTxt(di), pl = AD ? AD.pl : 'best';
+  if (pi >= 0) { drSet(di, dr => { delete dr.pk[tok]; }); $('dlgAdd').close(); undoBar(`${d.s[pi].n} remis dans la journée`, () => drRestore(di, before)); return; }
+  drSet(di, dr => {
+    dr.ad = dr.ad || []; const o = { t: tok, n: String(x.n || 'Nouveau magasin').slice(0, 80), du: adDefDu(d) };
+    if (x.k) o.k = String(x.k); if (x.a) o.a = String(x.a).slice(0, 160); if (Array.isArray(x.g)) o.g = [+(+x.g[0]).toFixed(5), +(+x.g[1]).toFixed(5)]; if (x.ty) o.ty = x.ty; if (x.lv) o.lv = x.lv; if (!x.k) o.np = 1;
+    dr.ad.push(o); adSync();
+    const toks = ord17(di).map(k => tokOf(d, k)).filter(t => t !== tok), at = adBestPos(di, toks, o.g, pl);
+    toks.splice(at, 0, tok); dr.o = toks.concat(Object.keys(dr.pk || {}).filter(t => dr.pk[t]));
+  });
+  adSync(); $('dlgAdd').close(); if (phaseOf(di) === 'apres') PHM[di] = 'pendant'; render();
+  const ord = ord17(di), k = ord.findIndex(i => tokOf(d, i) === tok), prev = ord.slice(0, k).reverse().find(i => !d.s[i].pz), P = plan(di), E = P && P.eta[ord[k]];
+  undoBar(`${x.n} ajouté ${prev != null ? 'après ' + d.s[prev].n : 'en premier'}${E ? ' · arrivée ' + fmt(E.ar) : ''}`, () => drRestore(di, before));
+  osrmFill(di);
+}
+async function adNewGo() {
+  const n = $('adN').value.trim(), a = $('adA').value.trim(); if (!n) { toast('Donnez un nom au magasin'); $('adN').focus(); return; }
+  let g = null; if ($('adGps').checked) { $('adNewOk').disabled = true; g = await getPos(); $('adNewOk').disabled = false; if (!g && !a) return toast('Position introuvable : tapez l’adresse'); }
+  adAdd({ k: null, n, a: a || (g ? 'Position GPS' : ''), g });
+}
+/* ---- actions ---- */
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-rmm]'); if (r) { rmDo(r.dataset.rmm); return; }
+  const ax = e.target.closest('[data-adx]'); if (ax) { const o = AD && AD.L[+ax.dataset.adx]; if (o) adAdd(o); return; }
+  const b = e.target.closest('[data-v18]'); if (!b || !T) return;
+  const a = b.dataset.v18, i = b.dataset.i != null ? +b.dataset.i : null;
+  if (a === 'rm') return openRm(i);
+  if (a === 'add') return openAdd();
+  if (a === 'pbtour') { const d = T.days[cur], ordL = JSON.parse($('pbBody').dataset.order || '[]'), c = d.pb && d.pb[ordL[+b.dataset.n]]; if (!c) return; $('dlgPb').close(); AD = { di: cur, pos: null, pl: 'best', L: [] }; adAdd({ k: c.k, n: c.n, a: c.a, g: c.g }); return; }
+});
+$('rmNo').onclick = () => { RM = null; $('dlgRm').close(); };
+$('adClose').onclick = () => { $('dlgAdd').close(); };
+$('adQ').oninput = () => adRender();
+$('adPl').onchange = () => { if (AD) { AD.pl = $('adPl').value; localStorage.setItem('ficheAdPl', AD.pl); } };
+$('adNewOk').onclick = () => adNewGo();
 boot();
 /* ===== v88 · 💶 Prix : recherche dans les tarifs enregistrés sur ce téléphone (Documents › Fellowes › Tarifs).
    Les fichiers sont lus ici, en mémoire, le temps de la session : rien n'est envoyé ni recopié ailleurs. Même lecture que l'appli PC. ===== */
