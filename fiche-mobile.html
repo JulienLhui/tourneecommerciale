@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-cOF9eICNctpWSkxKDydCIm9zGN9oHkOruMTWPtai5zU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-+niLdOc+1RJCqKmyvQLN4YMPuV3Zw0uMFYCxJ3RWjrA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -926,7 +926,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v118</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v119</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -970,7 +970,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
 <dialog id="dlgAdd" class="catd" aria-label="Ajouter un magasin"><div class="pxh"><h3>＋ Ajouter un magasin</h3><button class="thb" id="adClose" aria-label="Fermer">✕</button></div>
   <input id="adQ" type="search" placeholder="Nom, ville ou n° de compte" autocomplete="off" enterkeyhint="search" aria-label="Chercher un compte">
   <label class="small" for="adPl">Placement</label><select id="adPl"><option value="best">Là où il fait le moins de détour</option><option value="next">En prochaine étape</option><option value="end">En dernière étape</option></select>
-  <div id="adSt" class="small"></div><div id="adRes"></div>
+  <div id="adSt" class="small"></div><div class="btns"><button class="btn" id="acImp">📂 Importer le fichier de mes comptes</button></div><input type="file" id="acIn" accept=".txt,text/plain" hidden><div id="adRes"></div>
   <details id="adNew" class="pxset"><summary>＋ Nouveau magasin (pas dans la liste)</summary>
     <label for="adN">Nom</label><input id="adN" type="text" autocomplete="off">
     <label for="adA">Adresse (facultative si vous êtes devant)</label><input id="adA" type="text" autocomplete="off">
@@ -2086,7 +2086,7 @@ async function loadFrom(txt) {
   const ck = checkCode(raw); if (ck.err) { alert('⚠ ' + ck.err); return false; }
   const code = ck.code;
   if (!PIN) { showLock(code); return true; }
-  let inc; try { inc = await unpack(code); if (!inc || !(inc.days || Array.isArray(inc.ts))) throw 0; }
+  let inc; try { inc = await unpack(code); if (inc && inc.k === 'ac' && Array.isArray(inc.ac)) { acSet(inc); return true; } if (!inc || !(inc.days || Array.isArray(inc.ts))) throw 0; }
   catch (e) { if (e instanceof PinError) { showLock(code, ck.checked ? 'Cette tournée utilise un autre code.' : 'Lien refusé : autre code, ou lien incomplet.'); return true; } toast('Code illisible : texte incomplet ? Renvoyez le lien depuis le PC.'); return false; }
   const msg = adoptIn(inc); store();
   const ti = T.days.findIndex(d => d.d === today()); cur = ti >= 0 ? ti : 0;
@@ -2635,7 +2635,7 @@ function adCands() {
 const kmTxt = km => km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km));
 function adRender() {
   if (!AD) return; const n = acList().length, q = $('adQ').value.trim(); AD.L = adCands();
-  $('adSt').innerHTML = (n ? `${n} comptes sur ce téléphone${ALL._ac && ALL._ac.at ? ` (PC du ${esc(genTxt(ALL._ac.at))})` : ''}` : '⚠ La liste de vos comptes n’est pas sur ce téléphone : seuls les comptes du Plan B sont proposés. Sur le PC, cochez « Tous mes comptes » dans « Que transférer ? », puis renvoyez la tournée.') + (AD.pos ? ` · distances ${esc(AD.from)}` : '');
+  $('adSt').innerHTML = (n ? `${n} comptes sur ce téléphone${ALL._ac && ALL._ac.at ? ` (PC du ${esc(genTxt(ALL._ac.at))})` : ''}` : '⚠ La liste de vos comptes n’est pas encore sur ce téléphone : seuls les comptes du Plan B sont proposés. Sur le PC : 📱 Fiche mobile › « ⬇ Fichier de mes comptes », glissez-le sur le téléphone avec Mobile connecté, puis « 📂 Importer » ci-dessous.') + (AD.pos ? ` · distances ${esc(AD.from)}` : '');
   $('adRes').innerHTML = (!q && AD.L.length ? `<p class="cat-p">${AD.pos ? 'Les plus proches' : 'Suggestions'}</p>` : '') + (AD.L.length ? AD.L.map((o, x) => `<button class="adi" data-adx="${x}"><span class="adn"><b>${esc(o.n)}</b>${o.km != null ? `<span class="adk">${kmTxt(o.km)} km</span>` : ''}</span>${o.a ? `<span class="small">${esc(o.a)}</span>` : ''}${o.pb ? `<span class="small">🅱 ${esc(o.w || 'Plan B')}</span>` : o.lv ? `<span class="small">👁 dernière visite ${fr(o.lv)}</span>` : ''}</button>`).join('')
     : `<p class="small">${q ? 'Aucun compte trouvé. Utilisez « Nouveau magasin » plus bas.' : ''}</p>`);
 }
@@ -2694,6 +2694,18 @@ $('adClose').onclick = () => { $('dlgAdd').close(); };
 $('adQ').oninput = () => adRender();
 $('adPl').onchange = () => { if (AD) { AD.pl = $('adPl').value; localStorage.setItem('ficheAdPl', AD.pl); } };
 $('adNewOk').onclick = () => adNewGo();
+
+/* ---------- v119 : import du fichier « Mes comptes » (chiffré avec le code de protection) ---------- */
+function acSet(inc) {
+  ALL._ac = { at: inc.gen || '', l: inc.ac }; persistAll();
+  toast(`📇 ${inc.ac.length} comptes importés (PC du ${genTxt(inc.gen) || '?'}) : « ＋ Ajouter » les propose maintenant`);
+  if (AD && $('dlgAdd').open) adRender();
+}
+$('acImp').onclick = () => { if (!PIN || !T) return toast('Ouvrez d’abord une tournée avec votre code, puis importez le fichier'); $('acIn').click(); };
+$('acIn').onchange = async () => { const f = $('acIn').files[0]; $('acIn').value = ''; if (!f) return;
+  let t = ''; try { t = await f.text(); } catch (e) { return toast('Fichier illisible sur ce téléphone : ' + e.message); }
+  if (!/#d=E/.test(t)) return toast('Ce fichier ne contient pas de code de la fiche (est-ce bien « Comptes telephone … .txt » ?)');
+  await loadFrom(t); };
 boot();
 /* ===== v88 · 💶 Prix : recherche dans les tarifs enregistrés sur ce téléphone (Documents › Fellowes › Tarifs).
    Les fichiers sont lus ici, en mémoire, le temps de la session : rien n'est envoyé ni recopié ailleurs. Même lecture que l'appli PC. ===== */
