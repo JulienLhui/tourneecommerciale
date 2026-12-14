@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-8zJvIZln/xrAbRTxCAs49iS77eRhBvSFD4QA4EtwWQ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-m2YSU+D1nDpCjAMep9UGzkzrG2/RDBevnRm5LORodMQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -926,7 +926,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}#toast{bottom:calc
   <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
   <p class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</p>
   <div class="btns"><button class="btn" id="closeMore">Fermer</button></div>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v122</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v123</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -2631,13 +2631,13 @@ function adCands() {
   let L = [...M.values()];
   if (words.length) L = L.filter(o => { const h = norm2(o.n) + '|' + norm2(o.a) + '|' + norm2(o.k); return words.every(w => h.includes(w)); });
   L.forEach(o => { o.km = AD.pos && o.g ? kmBetween(AD.pos, o.g) : null; });
-  L.sort((a, b) => (words.length ? 0 : (b.pb || 0) - (a.pb || 0)) || (a.km ?? 1e9) - (b.km ?? 1e9) || a.n.localeCompare(b.n, 'fr'));
+  L.sort((a, b) => (words.length || AD.around ? 0 : (b.pb || 0) - (a.pb || 0)) || (a.km ?? 1e9) - (b.km ?? 1e9) || a.n.localeCompare(b.n, 'fr'));
   return L.slice(0, words.length ? 30 : 12);
 }
 const kmTxt = km => km < 10 ? km.toFixed(1).replace('.', ',') : String(Math.round(km));
 function adRender() {
   if (!AD) return; const n = acList().length, q = $('adQ').value.trim(); AD.L = adCands();
-  $('adSt').innerHTML = (n ? `${n} comptes sur ce téléphone${ALL._ac && ALL._ac.at ? ` (PC du ${esc(genTxt(ALL._ac.at))})` : ''}` : '⚠ La liste de vos comptes n’est pas encore sur ce téléphone : seuls les comptes du Plan B sont proposés. Sur le PC : 📱 Fiche mobile › « ⬇ Fichier de mes comptes », glissez-le sur le téléphone avec Mobile connecté, puis « 📂 Importer » ci-dessous.') + (AD.pos ? ` · distances ${esc(AD.from)}` : '');
+  $('adSt').innerHTML = (n ? `${n} comptes sur ce téléphone${ALL._ac && ALL._ac.at ? ` (PC du ${esc(genTxt(ALL._ac.at))})` : ''}` : '⚠ La liste de vos comptes n’est pas encore sur ce téléphone : seuls les comptes du Plan B sont proposés. Sur le PC : 📱 Fiche mobile › « ⬇ Fichier de mes comptes », puis clic droit sur le fichier › Partager › votre téléphone, puis « 📂 Importer » ci-dessous.') + (AD.pos ? ` · distances ${esc(AD.from)}` : '');
   $('adRes').innerHTML = (!q && AD.L.length ? `<p class="cat-p">${AD.pos ? 'Les plus proches' : 'Suggestions'}</p>` : '') + (AD.L.length ? AD.L.map((o, x) => `<button class="adi" data-adx="${x}"><span class="adn"><b>${esc(o.n)}</b>${o.km != null ? `<span class="adk">${kmTxt(o.km)} km</span>` : ''}</span>${o.a ? `<span class="small">${esc(o.a)}</span>` : ''}${o.pb ? `<span class="small">🅱 ${esc(o.w || 'Plan B')}</span>` : o.lv ? `<span class="small">👁 dernière visite ${fr(o.lv)}</span>` : ''}</button>${AD.around && (o.g || o.a) ? `<a class="adnav" href="${wz(o)}" target="_blank" rel="noopener">🧭 Y aller avec Waze</a>` : ''}`).join('')
     : `<p class="small">${q ? 'Aucun compte trouvé. Utilisez « Nouveau magasin » plus bas.' : ''}</p>`);
 }
