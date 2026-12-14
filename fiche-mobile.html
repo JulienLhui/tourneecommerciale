@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-+niLdOc+1RJCqKmyvQLN4YMPuV3Zw0uMFYCxJ3RWjrA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-uPHOr8elU+i5/Cp1nZWHMe+ZVzMcqZV/YD5fY7dfVJw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -1495,7 +1495,7 @@ function heroNav(p, i) {
 function chipsOf(p, s, E, P) {
   const c = [];
   if (p.r) c.push(`<span class="chip rdvx ${p.rs === 'ok' ? 'ok' : ''}">📅 RDV ${esc(p.r)}${p.rs === 'ok' ? ' ✓' : ''}</span>`);
-  else if (p.rs === 'a_prendre') c.push('<span class="chip w">📞 RDV à prendre</span>');
+  else if (p.rs === 'a_prendre' && !rdvSetP(p)) c.push('<span class="chip w">📞 RDV à prendre</span>');
   if (p.du) c.push(`<span class="chip">⏱ ${p.du} min</span>`);
   if (E && !s.v && P && P.active) { const w = closeAt(p.h, E.a); if (w) c.push('<span class="chip w">⚠ horaires</span>'); }
   if (p.fq && !s.v && (p.fq[0] == null || p.fq[0] >= p.fq[1])) c.push(`<span class="chip w">🔁 ${p.fq[0] == null ? 'jamais vu' : 'retard ' + (p.fq[0] - p.fq[1]) + ' j'}</span>`);
@@ -1593,7 +1593,7 @@ const phTabs = ph => `<nav class="phs">${[['avant', 'Avant'], ['pendant', 'Penda
 function avantHtml(d, P, L, stops, nDone) {
   const started = !!(L && L.dep != null), endTxt = P && P.end != null ? fmt(P.end) : (d.et || ''), items = [];
   stops.forEach(({ p, i }) => { const bf = p.bf || {}, E = P && P.eta[i];
-    if (p.rs === 'a_prendre') { const ph = phoneOf(p.c); items.push(`<li>📞 <b>RDV à prendre</b> : ${esc(p.n)}${ph ? ` · <a href="tel:${ph}">appeler</a>` : ''}</li>`); }
+    if (p.rs === 'a_prendre' && rdvOf(cur, i) == null) { const ph = phoneOf(p.c); items.push(`<li>📞 <b>RDV à prendre</b> : ${esc(p.n)}${ph ? ` · <a href="tel:${ph}">appeler</a>` : ''}</li>`); }
     const w = E ? closeAt(p.h, E.a) : ''; if (w) items.push(`<li>🕘 <b>${esc(p.n)}</b> : ${esc(w.replace(/^⚠\s*/, ''))}</li>`);
     if (bf.na && bf.nd && bf.nd <= today()) items.push(`<li class="lt">➡ <b>${esc(p.n)}</b> : action promise en retard, « ${esc(bf.na)} »</li>`);
     if (bf.al) items.push(`<li>${bf.al === 'dormant' ? '💤' : '⚠'} <b>${esc(p.n)}</b> : ${esc(bf.al)}</li>`);
@@ -2694,6 +2694,7 @@ $('adClose').onclick = () => { $('dlgAdd').close(); };
 $('adQ').oninput = () => adRender();
 $('adPl').onchange = () => { if (AD) { AD.pl = $('adPl').value; localStorage.setItem('ficheAdPl', AD.pl); } };
 $('adNewOk').onclick = () => adNewGo();
+function rdvSetP(p) { try { const s = T.days[cur].s, i = s.indexOf(p); return i >= 0 && rdvOf(cur, i) != null; } catch (e) { return false; } }
 
 /* ---------- v119 : import du fichier « Mes comptes » (chiffré avec le code de protection) ---------- */
 function acSet(inc) {
