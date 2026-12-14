@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U7m0hn4q/oByhZMg4hQHf/QEJRcXUymMSDTiRwwP3o0='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Votre proposition</title>
+<style>
+body{margin:0;background:#f2f4f8;padding:16px}
+#box{background:#fff;border-radius:14px;box-shadow:0 1px 2px #0000000d,0 4px 14px #0000000a;padding:20px;max-width:960px;margin:0 auto}
+#lock{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2433;max-width:420px;margin:8vh auto 0;background:#fff;border-radius:14px;box-shadow:0 1px 2px #0000000d,0 4px 14px #0000000a;padding:22px}
+#lock h1{font-size:1.25rem;margin:0 0 6px}#lock p{margin:6px 0;color:#4a5568;font-size:.9rem}
+#lock input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase;padding:11px 12px;border:1px solid #c5ccd9;border-radius:10px;margin:12px 0 10px}
+#lock button{display:block;width:100%;font:inherit;font-weight:700;background:#0b5cad;color:#fff;border:0;border-radius:10px;padding:12px}
+#err{color:#c92a2a;font-size:.9rem;min-height:1.3em;margin-top:8px}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d2433;color:#fff;border-radius:10px;padding:9px 14px;font:14px system-ui,sans-serif;width:max-content;max-width:92vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#msg.on{opacity:1}
+@media print{body{background:#fff;padding:0}#box{box-shadow:none}.ec .ecb,.ec .ecn,.ec .eck{display:none}}
+.ec{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d2433;max-width:920px;margin:0 auto}
+.ec *{box-sizing:border-box}.ec h1{font-size:1.35rem;margin:0 0 4px;color:#1d2433;background:none;border:0;padding:0}.ec .ech{border-bottom:3px solid #0b5cad;padding:0 0 10px;margin:0 0 14px}.ec .ech p{margin:2px 0;color:#4a5568;font-size:.9rem}
+.ec .ecm{background:#f2f6fb;border-left:4px solid #0b5cad;border-radius:6px;padding:10px 12px;margin:0 0 14px}.ec .ecx{background:#fff4e0;border-left:4px solid #f08c00;border-radius:6px;padding:14px}
+.ec .eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.ec .ecc{font:inherit;text-align:left;background:#fff;border:2px solid #d5dbe6;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:inherit;min-width:0}
+.ec .ecc span{font-weight:600}.ec .ecc b{font-size:1.15rem;white-space:nowrap}.ec .ecc small{color:#5b6475;font-size:.8rem}.ec .ecc.on{border-color:#0b5cad;background:#eaf2fb;box-shadow:0 0 0 2px #0b5cad33}
+.ec table.ecl{width:100%;border-collapse:collapse;font-size:.92rem}.ec .ecl th,.ec .ecl td{background:transparent;color:inherit;padding:7px 8px;border-bottom:1px solid #e3e7ef;vertical-align:top;text-align:left}
+.ec .ecl th{font-size:.78rem;color:#5b6475;font-weight:600}.ec .ecl .n{text-align:right;white-space:nowrap}.ec .ecl th.n{white-space:normal}.ec .ecl small{color:#5b6475;font-weight:400}
+.ec .ecl tr.off td{color:#9aa3b5;text-decoration:line-through}.ec .ecl tr.off td:first-child{text-decoration:none}.ec .ecl tfoot td{border-top:2px solid #1d2433;border-bottom:0;font-weight:600}
+.ec .ecl input{width:20px;height:20px;margin:0}.ec .ecd{display:inline-block;font-size:.72rem;background:#fff4e0;color:#8a4b00;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.ec .eck{margin:12px 0}.ec .eck summary{cursor:pointer;color:#0b5cad;font-size:.9rem;padding:6px 0}
+.ec .ecn{display:block;margin:14px 0 0;font-size:.9rem;font-weight:600}.ec .ecn textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;border:1px solid #c5ccd9;border-radius:8px;padding:8px;background:#fff;color:#1d2433}
+.ec .ecb{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ec .ecb button{font:inherit;border:1px solid #c5ccd9;background:#fff;border-radius:10px;padding:11px 16px;cursor:pointer;color:inherit}
+.ec .ecb .ecp{background:#0b5cad;border-color:#0b5cad;color:#fff;font-weight:700}.ec .ecf{font-size:.78rem;color:#5b6475;margin:10px 0 0}
+@media(max-width:640px){.ec .eco{grid-template-columns:1fr}.ec .ecc{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.ec .ecl{font-size:.85rem}.ec .ecl th,.ec .ecl td{padding:6px 4px}}
+.ec .ecw{overflow-x:auto}
+@media(max-width:640px){.ec .ecw .ecl thead{display:none}.ec .ecw .ecl,.ec .ecw .ecl tbody,.ec .ecw .ecl tfoot{display:block}
+.ec .ecw .ecl tr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 6px;padding:9px 0;border-bottom:1px solid #e3e7ef}
+.ec .ecw .ecl td{display:block;border:0;padding:0;grid-column:2;text-align:left;white-space:normal}.ec .ecw .ecl td:first-child{grid-column:1;grid-row:1 / span 7}
+.ec .ecw .ecl td:empty:not(:first-child){display:none}.ec .ecw .ecl td[data-l]{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ec .ecw .ecl td[data-l]::before{content:attr(data-l);color:#5b6475;font-size:.8rem;font-weight:400;text-decoration:none}
+.ec .ecw .ecl tfoot tr{border-top:2px solid #1d2433;border-bottom:0}.ec .ecw .ecl tfoot td{border:0}.ec .ecw .ecl .ect{text-align:right;font-size:1.15rem}
+.ec .eck .ecl{font-size:.8rem}}
+</style>
+</head>
+<body>
+<div id="lock" hidden>
+  <h1>Votre proposition</h1>
+  <p>Saisissez le code que votre commercial vous a transmis à part.</p>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code d’accès" placeholder="XXXX-XXXX">
+  <button type="button" id="go">Ouvrir</button>
+  <div id="err" role="alert"></div>
+  <p>Cette page ne contient aucune donnée. La proposition est dans le lien que vous avez reçu, chiffrée, et n’est jamais envoyée à un serveur.</p>
+</div>
+<div id="box" hidden><div class="ec" id="ec"></div></div>
+<div id="msg" role="status"></div>
+<script>
+'use strict';
+/* Espace client v1 : page vide, sans donnée. Tout vient du lien (après « #c= »), déchiffré ici avec le code. */
+const ITER = 310000;
+function b64uDec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+async function deriveKey(pin, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function inflate(u8) { const ds = new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer()); }
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32s(str) { let c = 0xFFFFFFFF; for (let i = 0; i < str.length; i++) c = CRC_T[(c ^ str.charCodeAt(i)) & 255] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0'); }
+/* ---- Espace client : cœur commun à la page du client et à l'aperçu du PC (même affichage des deux côtés).
+   Données D : { v:1, c: client, t: titre du devis, d: date du devis, x: valable jusqu'au, by: commercial, m: e-mail de réponse, ph: téléphone,
+   msg: mot du commercial, n: 1 ou 3 options, mg: 1 = montrer la marge du revendeur,
+   r: [[quantité, P]] ou [[quantité, Essentiel|0, Recommandé, Premium|0]] avec P = [code, désignation, prix unitaire HT, PVC HT|null] ; 0 = même produit que Recommandé }
+   État st : { k: option regardée, off: { n° de ligne: 1 } lignes décochées, note: commentaire } ---- */
+const EC_N = ['Essentiel', 'Recommandé', 'Premium'];
+function ecEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function ecEur(v) { return (Math.round(v * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+function ecDate(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
+function ecToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function ecPx(v) { return v == null ? 'à confirmer' : v === 0 ? 'offert' : ecEur(v); }
+function ecProd(D, r, k) { return D.n === 3 ? (r[1 + k] || r[2]) : r[1]; }
+function ecSame(D, r, k) { return D.n !== 3 || k === 1 || !r[1 + k]; }
+function ecTot(D, st, k) { let t = 0, mg = 0, has = false; D.r.forEach((r, i) => { if (st.off[i]) return; const p = ecProd(D, r, k); t += r[0] * p[2]; if (p[3] != null && p[2] > 0) { mg += r[0] * (p[3] - p[2]); has = true; } }); return { t: Math.round(t * 100) / 100, mg: Math.round(mg * 100) / 100, has }; }
+function ecExpired(D) { return !!(D.x && ecToday() > D.x); }
+function ecRender(D, st) {
+  const k = D.n === 3 ? st.k : 0, T = ecTot(D, st, k), mg = !!D.mg && D.r.some(r => { const p = ecProd(D, r, k); return p[3] != null && p[2] > 0; });
+  const head = `<div class="ech"><h1>Proposition pour ${ecEsc(D.c)}</h1><p>${D.t ? ecEsc(D.t) + ' · ' : ''}du ${ecDate(D.d)}${D.x ? ' · valable jusqu’au <b>' + ecDate(D.x) + '</b>' : ''}</p><p>Préparée par ${ecEsc(D.by || 'votre commercial')}${D.ph ? ' · ' + ecEsc(D.ph) : ''}</p></div>`;
+  if (ecExpired(D)) return head + `<div class="ecx">Cette proposition était valable jusqu’au ${ecDate(D.x)}. Pour une version à jour, contactez ${ecEsc(D.by || 'votre commercial')}${D.m ? ' : ' + ecEsc(D.m) : ''}.</div>`;
+  let h = head + (D.msg ? `<p class="ecm">${ecEsc(D.msg).replace(/\n/g, '<br>')}</p>` : '');
+  if (D.n === 3) {
+    const T1 = ecTot(D, st, 1).t;
+    h += `<div class="eco" role="radiogroup" aria-label="Choisir une option">${EC_N.map((n, j) => { const t = ecTot(D, st, j).t, d = Math.round((t - T1) * 100) / 100;
+      return `<button type="button" role="radio" aria-checked="${j === k}" class="ecc${j === k ? ' on' : ''}" data-ec="opt" data-k="${j}"><span>${n}</span><b>${ecEur(t)}</b><small>${j === 1 ? 'notre conseil' : d === 0 ? 'même total' : (d > 0 ? '+ ' : '− ') + ecEur(Math.abs(d))}</small></button>`; }).join('')}</div>`;
+  }
+  h += `<div class="ecw"><table class="ecl"><thead><tr><th></th><th>Produit</th><th class="n">Qté</th><th class="n">Prix unitaire HT</th><th class="n">Total HT</th>${mg ? '<th class="n">Prix de vente conseillé HT</th><th class="n">Votre marge</th>' : ''}</tr></thead><tbody>`
+    + D.r.map((r, i) => { const p = ecProd(D, r, k), off = !!st.off[i], m = p[3] != null && p[2] > 0 ? p[3] - p[2] : null;
+      return `<tr class="${off ? 'off' : ''}"><td><input type="checkbox" data-ec="row" data-i="${i}" ${off ? '' : 'checked'} aria-label="Retenir ${ecEsc(p[1])}"></td><td><b>${ecEsc(p[1])}</b>${p[0] ? ` <small>${ecEsc(p[0])}</small>` : ''}${ecSame(D, r, k) ? '' : ' <span class="ecd">autre modèle que Recommandé</span>'}</td><td class="n" data-l="Quantité">${r[0]}</td><td class="n" data-l="Prix unitaire HT">${ecPx(p[2])}</td><td class="n" data-l="Total HT">${ecPx(p[2] ? r[0] * p[2] : p[2])}</td>${mg ? `<td class="n" data-l="Prix de vente conseillé HT">${p[3] != null ? ecEur(p[3]) : ''}</td><td class="n" data-l="Votre marge">${m != null ? '<span>' + ecEur(m) + ' <small>(' + Math.round(m / p[3] * 100) + ' %)</small></span>' : ''}</td>` : ''}</tr>`; }).join('')
+    + `</tbody><tfoot><tr><td></td><td colspan="3">Total HT de ce que vous retenez${D.n === 3 ? ' · option ' + EC_N[k] : ''}</td><td class="n ect"><b>${ecEur(T.t)}</b></td>${mg ? `<td></td><td class="n" data-l="Votre marge">${T.has ? '<b>' + ecEur(T.mg) + '</b>' : ''}</td>` : ''}</tr></tfoot></table></div>`;
+  if (D.n === 3) h += `<details class="eck"><summary>Comparer les trois options ligne par ligne</summary><table class="ecl"><thead><tr><th class="n">Qté</th>${EC_N.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>`
+    + D.r.map(r => `<tr><td class="n">${r[0]}</td>${[0, 1, 2].map(j => { const p = ecProd(D, r, j); return `<td>${j !== 1 && ecSame(D, r, j) ? '<small>comme Recommandé</small>' : ecEsc(p[1]) + '<br><small>' + (p[2] ? ecEur(p[2]) + ' l’unité' : ecPx(p[2])) + '</small>'}</td>`; }).join('')}</tr>`).join('') + `</tbody></table></details>`;
+  h += `<label class="ecn">Un commentaire, une question ?<textarea data-ec="note" rows="3" placeholder="Délai souhaité, quantité à ajuster, autre produit…">${ecEsc(st.note || '')}</textarea></label>
+    <div class="ecb"><button type="button" class="ecp" data-ec="mail">✉ Répondre par e-mail</button><button type="button" data-ec="copy">Copier ma réponse</button></div>
+    <p class="ecf">Prix hors taxes. Votre réponse part de votre propre messagerie, vers ${ecEsc(D.m || 'votre commercial')}. Rien n’est enregistré en ligne : la proposition est dans le lien que vous avez reçu, lisible seulement avec votre code.</p>`;
+  return h;
+}
+/* La réponse du client : un e-mail déjà écrit, qu'il relit avant d'envoyer */
+function ecReply(D, st) {
+  const k = D.n === 3 ? st.k : 0, T = ecTot(D, st, k), keep = [], drop = [];
+  D.r.forEach((r, i) => { const p = ecProd(D, r, k), l = `${r[0]} × ${p[1]}${p[0] ? ' (' + p[0] + ')' : ''}`; if (st.off[i]) drop.push('- ' + l); else keep.push('- ' + l + ' : ' + ecPx(p[2] ? r[0] * p[2] : p[2])); });
+  const body = [`Bonjour${D.by ? ' ' + D.by : ''},`, '', `Suite à votre proposition du ${ecDate(D.d)}${D.t ? ' (' + D.t + ')' : ''}, je retiens${D.n === 3 ? ' l’option ' + EC_N[k] : ''} :`, ...keep, `Total HT : ${ecEur(T.t)}`,
+    ...(drop.length ? ['', 'Je ne retiens pas :', ...drop] : []), ...((st.note || '').trim() ? ['', 'Commentaire : ' + st.note.trim()] : []), '', 'Cordialement,', D.c || ''].join('\n');
+  return { subject: `Proposition du ${ecDate(D.d)} : ${D.c || ''}${D.n === 3 ? ' retient l’option ' + EC_N[k] : ' répond'}`, body };
+}
+const $ = id => document.getElementById(id);
+const MAILTO_MAX = 1800; let LAST_MAILTO = ''; let D = null, RAW = null; const ST = { k: 1, off: {}, note: '' };
+function say(t) { const m = $('msg'); m.textContent = t; m.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => m.classList.remove('on'), 7000); }
+function linkCode() { const m = /[#&]c=([A-Za-z0-9_.%-]+)/.exec(location.hash || ''); return m ? m[1] : null; }
+function ecCheck(raw) {
+  raw = String(raw || '').replace(/\s+/g, ''); try { raw = decodeURIComponent(raw); } catch (e) { }
+  const m = raw.match(/^E([0-9a-z]+)\.([0-9a-f]{8})\.([A-Za-z0-9_-]*)/);
+  if (!m) return { err: 'Lien incomplet ou abîmé. Demandez à votre commercial de vous le renvoyer.' };
+  const n = parseInt(m[1], 36); let b = m[3];
+  if (b.length < n) return { err: 'Lien incomplet : il a été coupé en route. Demandez à votre commercial de vous le renvoyer.' };
+  b = b.slice(0, n); if (crc32s(b) !== m[2]) return { err: 'Lien abîmé. Demandez à votre commercial de vous le renvoyer.' };
+  return { b };
+}
+async function ecOpen(pin) {
+  const bytes = b64uDec(RAW), key = await deriveKey(pin, bytes.slice(0, 16));
+  const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(16, 28) }, key, bytes.slice(28)));
+  const body = pt.slice(1), data = pt[0] === 1 ? await inflate(body) : body, o = JSON.parse(new TextDecoder().decode(data));
+  if (!o || o.v !== 1 || !Array.isArray(o.r)) throw new Error('format');
+  return o;
+}
+function draw() { $('ec').innerHTML = ecRender(D, ST); document.title = 'Proposition pour ' + (D.c || ''); }
+async function unlock() {
+  const pin = $('code').value.trim().toUpperCase().replace(/\s+/g, ''); if (!pin) return;
+  $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Ouverture…';
+  try { D = await ecOpen(pin); ST.k = D.n === 3 ? 1 : 0; $('lock').hidden = true; $('box').hidden = false; draw(); }
+  catch (e) { $('err').textContent = e && e.message === 'format' ? 'Ce lien n’est pas une proposition lisible par cette page.' : 'Code incorrect. Vérifiez les caractères, tirets compris.'; }
+  $('go').disabled = false; $('go').textContent = 'Ouvrir';
+}
+function start() {
+  const c = linkCode();
+  if (!c) { $('lock').hidden = false; $('code').hidden = true; $('go').hidden = true; $('err').textContent = 'Cette page s’ouvre avec le lien complet reçu de votre commercial.'; return; }
+  if (!(window.crypto && crypto.subtle && typeof DecompressionStream !== 'undefined')) { $('lock').hidden = false; $('code').hidden = true; $('go').hidden = true; $('err').textContent = 'Ce navigateur est trop ancien pour ouvrir la proposition. Essayez avec Chrome, Edge, Firefox ou Safari à jour.'; return; }
+  const k = ecCheck(c); $('lock').hidden = false;
+  if (k.err) { $('code').hidden = true; $('go').hidden = true; $('err').textContent = k.err; return; }
+  RAW = k.b; $('code').focus();
+}
+$('go').addEventListener('click', unlock);
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-ec]'); if (!b || !D) return; const a = b.dataset.ec;
+  if (a === 'opt') { ST.k = +b.dataset.k; draw(); return; }
+  if (a === 'mail' || a === 'copy') {
+    const R = ecReply(D, ST);
+    if (a === 'copy' || !D.m) { try { await navigator.clipboard.writeText(R.body); say('Réponse copiée : collez-la dans un e-mail' + (D.m ? ' à ' + D.m : '')); } catch (x) { say('Copie impossible : utilisez « Répondre par e-mail »'); } return; }
+    const to = /^[^\s@?&#%]+@[^\s@?&#%]+$/.test(D.m) ? D.m : encodeURIComponent(D.m), head = 'mailto:' + to + '?subject=' + encodeURIComponent(R.subject) + '&body=';
+    let url = head + encodeURIComponent(R.body);
+    if (url.length > MAILTO_MAX) { /* certaines messageries coupent les longs liens mailto : la réponse passe par le presse-papiers */
+      let ok = true; try { await navigator.clipboard.writeText(R.body); } catch (x) { ok = false; }
+      if (ok) { url = head + encodeURIComponent('(Collez ici votre réponse : elle est déjà copiée, Ctrl+V.)'); say('Votre réponse est copiée : collez-la dans l’e-mail qui s’ouvre (Ctrl+V).'); }
+    } else say('Votre messagerie s’ouvre avec la réponse déjà écrite. Rien ne s’ouvre ? Utilisez « Copier ma réponse ».');
+    LAST_MAILTO = url; location.href = url;
+  }
+});
+document.addEventListener('change', e => { const t = e.target; if (!D || !t.dataset || t.dataset.ec !== 'row') return; if (t.checked) delete ST.off[t.dataset.i]; else ST.off[t.dataset.i] = 1; draw(); const n = document.querySelector('#ec [data-ec="row"][data-i="' + t.dataset.i + '"]'); if (n) n.focus(); });
+document.addEventListener('input', e => { const t = e.target; if (D && t.dataset && t.dataset.ec === 'note') ST.note = t.value; });
+window.addEventListener('hashchange', () => location.reload());
+start();
+</script>
+</body>
+</html>
