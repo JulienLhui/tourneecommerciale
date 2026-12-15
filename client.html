@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U7m0hn4q/oByhZMg4hQHf/QEJRcXUymMSDTiRwwP3o0='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UOGzRK0LIZ4HC9+y5LZK11Eutc/0hU+Xzh8z9U780aA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <title>Votre proposition</title>
@@ -32,7 +32,8 @@ body{margin:0;background:#f2f4f8;padding:16px}
 .ec .ecn{display:block;margin:14px 0 0;font-size:.9rem;font-weight:600}.ec .ecn textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;border:1px solid #c5ccd9;border-radius:8px;padding:8px;background:#fff;color:#1d2433}
 .ec .ecb{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ec .ecb button{font:inherit;border:1px solid #c5ccd9;background:#fff;border-radius:10px;padding:11px 16px;cursor:pointer;color:inherit}
 .ec .ecb .ecp{background:#0b5cad;border-color:#0b5cad;color:#fff;font-weight:700}.ec .ecf{font-size:.78rem;color:#5b6475;margin:10px 0 0}
-@media(max-width:640px){.ec .eco{grid-template-columns:1fr}.ec .ecc{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.ec .ecl{font-size:.85rem}.ec .ecl th,.ec .ecl td{padding:6px 4px}}
+.ec .eco.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.ec .eco,.ec .eco.n2{grid-template-columns:1fr}.ec .ecc{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.ec .ecl{font-size:.85rem}.ec .ecl th,.ec .ecl td{padding:6px 4px}}
 .ec .ecw{overflow-x:auto}
 @media(max-width:640px){.ec .ecw .ecl thead{display:none}.ec .ecw .ecl,.ec .ecw .ecl tbody,.ec .ecw .ecl tfoot{display:block}
 .ec .ecw .ecl tr{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 6px;padding:9px 0;border-bottom:1px solid #e3e7ef}
@@ -69,6 +70,7 @@ function crc32s(str) { let c = 0xFFFFFFFF; for (let i = 0; i < str.length; i++) 
 /* ---- Espace client : cœur commun à la page du client et à l'aperçu du PC (même affichage des deux côtés).
    Données D : { v:1, c: client, t: titre du devis, d: date du devis, x: valable jusqu'au, by: commercial, m: e-mail de réponse, ph: téléphone,
    msg: mot du commercial, n: 1 ou 3 options, mg: 1 = montrer la marge du revendeur,
+   v:2 (v167) : n = 2 ou 3 options, o: [options présentées, 0 Essentiel, 1 Recommandé, 2 Premium], r: [[quantité, P, [options où figure la ligne]]],
    r: [[quantité, P]] ou [[quantité, Essentiel|0, Recommandé, Premium|0]] avec P = [code, désignation, prix unitaire HT, PVC HT|null] ; 0 = même produit que Recommandé }
    État st : { k: option regardée, off: { n° de ligne: 1 } lignes décochées, note: commentaire } ---- */
 const EC_N = ['Essentiel', 'Recommandé', 'Premium'];
@@ -77,25 +79,31 @@ function ecEur(v) { return (Math.round(v * 100) / 100).toLocaleString('fr-FR', {
 function ecDate(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; }
 function ecToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function ecPx(v) { return v == null ? 'à confirmer' : v === 0 ? 'offert' : ecEur(v); }
-function ecProd(D, r, k) { return D.n === 3 ? (r[1 + k] || r[2]) : r[1]; }
-function ecSame(D, r, k) { return D.n !== 3 || k === 1 || !r[1 + k]; }
-function ecTot(D, st, k) { let t = 0, mg = 0, has = false; D.r.forEach((r, i) => { if (st.off[i]) return; const p = ecProd(D, r, k); t += r[0] * p[2]; if (p[3] != null && p[2] > 0) { mg += r[0] * (p[3] - p[2]); has = true; } }); return { t: Math.round(t * 100) / 100, mg: Math.round(mg * 100) / 100, has }; }
+function ecOpts(D) { return D.v === 2 ? D.o : D.n === 3 ? [0, 1, 2] : null; }
+function ecIn(D, r, k) { return D.v !== 2 || r[2].indexOf(k) >= 0; }
+function ecK(D, st) { const O = ecOpts(D); if (!O) return 0; if (O.indexOf(st.k) < 0) st.k = O.indexOf(1) >= 0 ? 1 : O[0]; return st.k; }
+function ecRef(D) { const O = ecOpts(D); return O && O.indexOf(1) < 0 ? O[0] : 1; }
+function ecProd(D, r, k) { return D.v === 2 ? r[1] : D.n === 3 ? (r[1 + k] || r[2]) : r[1]; }
+function ecSame(D, r, k) { return D.v === 2 || D.n !== 3 || k === 1 || !r[1 + k]; }
+function ecTot(D, st, k) { let t = 0, mg = 0, has = false; D.r.forEach((r, i) => { if (st.off[i] || !ecIn(D, r, k)) return; const p = ecProd(D, r, k); t += r[0] * p[2]; if (p[3] != null && p[2] > 0) { mg += r[0] * (p[3] - p[2]); has = true; } }); return { t: Math.round(t * 100) / 100, mg: Math.round(mg * 100) / 100, has }; }
 function ecExpired(D) { return !!(D.x && ecToday() > D.x); }
 function ecRender(D, st) {
-  const k = D.n === 3 ? st.k : 0, T = ecTot(D, st, k), mg = !!D.mg && D.r.some(r => { const p = ecProd(D, r, k); return p[3] != null && p[2] > 0; });
+  const O = ecOpts(D), k = ecK(D, st), T = ecTot(D, st, k), mg = !!D.mg && D.r.some(r => { const p = ecProd(D, r, k); return ecIn(D, r, k) && p[3] != null && p[2] > 0; });
   const head = `<div class="ech"><h1>Proposition pour ${ecEsc(D.c)}</h1><p>${D.t ? ecEsc(D.t) + ' · ' : ''}du ${ecDate(D.d)}${D.x ? ' · valable jusqu’au <b>' + ecDate(D.x) + '</b>' : ''}</p><p>Préparée par ${ecEsc(D.by || 'votre commercial')}${D.ph ? ' · ' + ecEsc(D.ph) : ''}</p></div>`;
   if (ecExpired(D)) return head + `<div class="ecx">Cette proposition était valable jusqu’au ${ecDate(D.x)}. Pour une version à jour, contactez ${ecEsc(D.by || 'votre commercial')}${D.m ? ' : ' + ecEsc(D.m) : ''}.</div>`;
   let h = head + (D.msg ? `<p class="ecm">${ecEsc(D.msg).replace(/\n/g, '<br>')}</p>` : '');
-  if (D.n === 3) {
-    const T1 = ecTot(D, st, 1).t;
-    h += `<div class="eco" role="radiogroup" aria-label="Choisir une option">${EC_N.map((n, j) => { const t = ecTot(D, st, j).t, d = Math.round((t - T1) * 100) / 100;
-      return `<button type="button" role="radio" aria-checked="${j === k}" class="ecc${j === k ? ' on' : ''}" data-ec="opt" data-k="${j}"><span>${n}</span><b>${ecEur(t)}</b><small>${j === 1 ? 'notre conseil' : d === 0 ? 'même total' : (d > 0 ? '+ ' : '− ') + ecEur(Math.abs(d))}</small></button>`; }).join('')}</div>`;
+  if (O) {
+    const R = ecRef(D), T1 = ecTot(D, st, R).t;
+    h += `<div class="eco${O.length === 2 ? ' n2' : ''}" role="radiogroup" aria-label="Choisir une option">${O.map(j => { const n = EC_N[j], t = ecTot(D, st, j).t, d = Math.round((t - T1) * 100) / 100;
+      return `<button type="button" role="radio" aria-checked="${j === k}" class="ecc${j === k ? ' on' : ''}" data-ec="opt" data-k="${j}"><span>${n}</span><b>${ecEur(t)}</b><small>${j === R ? (j === 1 ? 'notre conseil' : '&nbsp;') : d === 0 ? 'même total' : (d > 0 ? '+ ' : '− ') + ecEur(Math.abs(d))}</small></button>`; }).join('')}</div>`;
   }
   h += `<div class="ecw"><table class="ecl"><thead><tr><th></th><th>Produit</th><th class="n">Qté</th><th class="n">Prix unitaire HT</th><th class="n">Total HT</th>${mg ? '<th class="n">Prix de vente conseillé HT</th><th class="n">Votre marge</th>' : ''}</tr></thead><tbody>`
-    + D.r.map((r, i) => { const p = ecProd(D, r, k), off = !!st.off[i], m = p[3] != null && p[2] > 0 ? p[3] - p[2] : null;
+    + D.r.map((r, i) => { if (!ecIn(D, r, k)) return ''; const p = ecProd(D, r, k), off = !!st.off[i], m = p[3] != null && p[2] > 0 ? p[3] - p[2] : null;
       return `<tr class="${off ? 'off' : ''}"><td><input type="checkbox" data-ec="row" data-i="${i}" ${off ? '' : 'checked'} aria-label="Retenir ${ecEsc(p[1])}"></td><td><b>${ecEsc(p[1])}</b>${p[0] ? ` <small>${ecEsc(p[0])}</small>` : ''}${ecSame(D, r, k) ? '' : ' <span class="ecd">autre modèle que Recommandé</span>'}</td><td class="n" data-l="Quantité">${r[0]}</td><td class="n" data-l="Prix unitaire HT">${ecPx(p[2])}</td><td class="n" data-l="Total HT">${ecPx(p[2] ? r[0] * p[2] : p[2])}</td>${mg ? `<td class="n" data-l="Prix de vente conseillé HT">${p[3] != null ? ecEur(p[3]) : ''}</td><td class="n" data-l="Votre marge">${m != null ? '<span>' + ecEur(m) + ' <small>(' + Math.round(m / p[3] * 100) + ' %)</small></span>' : ''}</td>` : ''}</tr>`; }).join('')
-    + `</tbody><tfoot><tr><td></td><td colspan="3">Total HT de ce que vous retenez${D.n === 3 ? ' · option ' + EC_N[k] : ''}</td><td class="n ect"><b>${ecEur(T.t)}</b></td>${mg ? `<td></td><td class="n" data-l="Votre marge">${T.has ? '<b>' + ecEur(T.mg) + '</b>' : ''}</td>` : ''}</tr></tfoot></table></div>`;
-  if (D.n === 3) h += `<details class="eck"><summary>Comparer les trois options ligne par ligne</summary><table class="ecl"><thead><tr><th class="n">Qté</th>${EC_N.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>`
+    + `</tbody><tfoot><tr><td></td><td colspan="3">Total HT de ce que vous retenez${O ? ' · option ' + EC_N[k] : ''}</td><td class="n ect"><b>${ecEur(T.t)}</b></td>${mg ? `<td></td><td class="n" data-l="Votre marge">${T.has ? '<b>' + ecEur(T.mg) + '</b>' : ''}</td>` : ''}</tr></tfoot></table></div>`;
+  if (O && D.v === 2) h += `<details class="eck"><summary>Comparer les ${O.length === 2 ? 'deux' : 'trois'} options ligne par ligne</summary><table class="ecl"><thead><tr><th class="n">Qté</th><th>Produit</th>${O.map(j => `<th class="n">${EC_N[j]}</th>`).join('')}</tr></thead><tbody>`
+    + D.r.map(r => `<tr><td class="n">${r[0]}</td><td>${ecEsc(r[1][1])}<br><small>${r[1][2] ? ecEur(r[1][2]) + ' l’unité' : ecPx(r[1][2])}</small></td>${O.map(j => `<td class="n">${ecIn(D, r, j) ? ecPx(r[1][2] ? r[0] * r[1][2] : r[1][2]) : '<small>—</small>'}</td>`).join('')}</tr>`).join('') + `</tbody></table><p class="ecf">— : produit absent de cette option.</p></details>`;
+  else if (D.n === 3) h += `<details class="eck"><summary>Comparer les trois options ligne par ligne</summary><table class="ecl"><thead><tr><th class="n">Qté</th>${EC_N.map(n => `<th>${n}</th>`).join('')}</tr></thead><tbody>`
     + D.r.map(r => `<tr><td class="n">${r[0]}</td>${[0, 1, 2].map(j => { const p = ecProd(D, r, j); return `<td>${j !== 1 && ecSame(D, r, j) ? '<small>comme Recommandé</small>' : ecEsc(p[1]) + '<br><small>' + (p[2] ? ecEur(p[2]) + ' l’unité' : ecPx(p[2])) + '</small>'}</td>`; }).join('')}</tr>`).join('') + `</tbody></table></details>`;
   h += `<label class="ecn">Un commentaire, une question ?<textarea data-ec="note" rows="3" placeholder="Délai souhaité, quantité à ajuster, autre produit…">${ecEsc(st.note || '')}</textarea></label>
     <div class="ecb"><button type="button" class="ecp" data-ec="mail">✉ Répondre par e-mail</button><button type="button" data-ec="copy">Copier ma réponse</button></div>
@@ -104,11 +112,11 @@ function ecRender(D, st) {
 }
 /* La réponse du client : un e-mail déjà écrit, qu'il relit avant d'envoyer */
 function ecReply(D, st) {
-  const k = D.n === 3 ? st.k : 0, T = ecTot(D, st, k), keep = [], drop = [];
-  D.r.forEach((r, i) => { const p = ecProd(D, r, k), l = `${r[0]} × ${p[1]}${p[0] ? ' (' + p[0] + ')' : ''}`; if (st.off[i]) drop.push('- ' + l); else keep.push('- ' + l + ' : ' + ecPx(p[2] ? r[0] * p[2] : p[2])); });
-  const body = [`Bonjour${D.by ? ' ' + D.by : ''},`, '', `Suite à votre proposition du ${ecDate(D.d)}${D.t ? ' (' + D.t + ')' : ''}, je retiens${D.n === 3 ? ' l’option ' + EC_N[k] : ''} :`, ...keep, `Total HT : ${ecEur(T.t)}`,
+  const O = ecOpts(D), k = ecK(D, st), T = ecTot(D, st, k), keep = [], drop = [];
+  D.r.forEach((r, i) => { if (!ecIn(D, r, k)) return; const p = ecProd(D, r, k), l = `${r[0]} × ${p[1]}${p[0] ? ' (' + p[0] + ')' : ''}`; if (st.off[i]) drop.push('- ' + l); else keep.push('- ' + l + ' : ' + ecPx(p[2] ? r[0] * p[2] : p[2])); });
+  const body = [`Bonjour${D.by ? ' ' + D.by : ''},`, '', `Suite à votre proposition du ${ecDate(D.d)}${D.t ? ' (' + D.t + ')' : ''}, je retiens${O ? ' l’option ' + EC_N[k] : ''} :`, ...keep, `Total HT : ${ecEur(T.t)}`,
     ...(drop.length ? ['', 'Je ne retiens pas :', ...drop] : []), ...((st.note || '').trim() ? ['', 'Commentaire : ' + st.note.trim()] : []), '', 'Cordialement,', D.c || ''].join('\n');
-  return { subject: `Proposition du ${ecDate(D.d)} : ${D.c || ''}${D.n === 3 ? ' retient l’option ' + EC_N[k] : ' répond'}`, body };
+  return { subject: `Proposition du ${ecDate(D.d)} : ${D.c || ''}${O ? ' retient l’option ' + EC_N[k] : ' répond'}`, body };
 }
 const $ = id => document.getElementById(id);
 const MAILTO_MAX = 1800; let LAST_MAILTO = ''; let D = null, RAW = null; const ST = { k: 1, off: {}, note: '' };
@@ -127,14 +135,14 @@ async function ecOpen(pin) {
   const bytes = b64uDec(RAW), key = await deriveKey(pin, bytes.slice(0, 16));
   const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(16, 28) }, key, bytes.slice(28)));
   const body = pt.slice(1), data = pt[0] === 1 ? await inflate(body) : body, o = JSON.parse(new TextDecoder().decode(data));
-  if (!o || o.v !== 1 || !Array.isArray(o.r)) throw new Error('format');
+  if (!o || !Array.isArray(o.r) || !(o.v === 1 || (o.v === 2 && Array.isArray(o.o) && o.o.length && o.r.every(r => Array.isArray(r) && Array.isArray(r[1]) && Array.isArray(r[2]))))) throw new Error('format');
   return o;
 }
 function draw() { $('ec').innerHTML = ecRender(D, ST); document.title = 'Proposition pour ' + (D.c || ''); }
 async function unlock() {
   const pin = $('code').value.trim().toUpperCase().replace(/\s+/g, ''); if (!pin) return;
   $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Ouverture…';
-  try { D = await ecOpen(pin); ST.k = D.n === 3 ? 1 : 0; $('lock').hidden = true; $('box').hidden = false; draw(); }
+  try { D = await ecOpen(pin); ST.k = 1; $('lock').hidden = true; $('box').hidden = false; draw(); }
   catch (e) { $('err').textContent = e && e.message === 'format' ? 'Ce lien n’est pas une proposition lisible par cette page.' : 'Code incorrect. Vérifiez les caractères, tirets compris.'; }
   $('go').disabled = false; $('go').textContent = 'Ouvrir';
 }
