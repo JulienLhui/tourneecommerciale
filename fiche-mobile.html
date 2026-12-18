@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-6f6G1jX/cWIW7Br5DQI4D1x1k5eby+ft0UUqtTniz4k='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-i+ePyoggsey4s3apO6hAaP0f85zz/5+fyrozXmZuAKM='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -998,6 +998,10 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 .m144w .m144h{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:1001;background:var(--card);color:var(--mu);border:1px solid var(--ln);border-radius:20px;padding:8px 14px;font-size:.8125rem;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(20,30,60,.18)}
 /* v145 : commandes dans le brief */
 .col .lt{color:var(--bad,#c92a2a);font-weight:700}.b30 .col .lt{color:#ffe066}
+/* v146 : Mes comptes, bandeau d'appel dans une fenêtre */
+.acvf{display:flex;gap:6px;overflow-x:auto;margin:6px 0 2px;padding-bottom:2px}.acvf button{flex:0 0 auto;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;font:inherit;font-size:.8125rem;min-height:36px}
+.acvf button.on{background:var(--b);border-color:transparent;color:#fff;font-weight:700}.acvc .tdh{align-items:center}.acvx{margin-left:auto;font-size:1.1rem}#acvQ{margin:4px 0 2px}
+dialog #callB{position:fixed;z-index:9}dialog #callB .cbh{display:block}dialog #callB .cbh button{float:right}.m146px{margin-top:6px}.tdok .lnk2,.m146px .lnk{color:var(--b);font-size:.875rem;padding:6px 4px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -1020,7 +1024,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
   <div class="btns"><button class="btn" id="closeSend">Fermer</button></div>
 </dialog>
 <dialog id="dlgMore"><div class="pxh"><h3>Plus</h3><button class="thb" id="closeMore" aria-label="Fermer">✕</button></div>
-  <div class="mgrid"><button class="btn p" id="mSend">📤 Envoyer le retour</button><button class="btn mt" id="mTd" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V3h6v1M9 11l2 2 4-4M9 17h6'/%3E%3C/svg%3E&quot;)"></i><span>À faire</span></button><button class="btn mt" id="mAddX"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E&quot;)"></i><span>Visite imprévue</span></button><button class="btn mt" id="mAdd"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V8l9-5 9 5v13'/%3E%3Cpath d='M12 11v6M9 14h6'/%3E%3C/svg%3E&quot;)"></i><span>Ajouter un magasin</span></button><button class="btn mt" id="mPx"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 6.5A6 6 0 1 0 17 17.5M4 10h9M4 14h9'/%3E%3C/svg%3E&quot;)"></i><span>Prix</span></button><button class="btn mt" id="mCat"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E&quot;)"></i><span>Catalogues</span></button><button class="btn mt" id="mAg" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E&quot;)"></i><span>Arguments</span></button><button class="btn" id="mBs">🚦 Trajets</button></div>
+  <div class="mgrid"><button class="btn p" id="mSend">📤 Envoyer le retour</button><button class="btn mt" id="mTd" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V3h6v1M9 11l2 2 4-4M9 17h6'/%3E%3C/svg%3E&quot;)"></i><span>À faire</span></button><button class="btn mt" id="mAc" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V8l9-5 9 5v13'/%3E%3Cpath d='M9 21v-7h6v7'/%3E%3C/svg%3E&quot;)"></i><span>Mes comptes</span></button><button class="btn mt" id="mAddX"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E&quot;)"></i><span>Visite imprévue</span></button><button class="btn mt" id="mAdd"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V8l9-5 9 5v13'/%3E%3Cpath d='M12 11v6M9 14h6'/%3E%3C/svg%3E&quot;)"></i><span>Ajouter un magasin</span></button><button class="btn mt" id="mPx"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 6.5A6 6 0 1 0 17 17.5M4 10h9M4 14h9'/%3E%3C/svg%3E&quot;)"></i><span>Prix</span></button><button class="btn mt" id="mCat"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E&quot;)"></i><span>Catalogues</span></button><button class="btn mt" id="mAg" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E&quot;)"></i><span>Arguments</span></button><button class="btn" id="mBs">🚦 Trajets</button></div>
   <button type="button" class="m142n" id="mNight" role="switch" aria-checked="false"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E&quot;)"></i><span>Mode nuit</span><span class="m142sw"><i></i></span></button>
   <div class="btns"><button class="btn" id="updClip">🔄 Mettre à jour la tournée</button></div>
   <details class="mdet"><summary>🗂 Tournées et agenda</summary>
@@ -1037,7 +1041,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v145</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v146</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1081,6 +1085,10 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 <dialog id="dlgTd" class="catd" aria-label="À faire"><div class="pxh"><h3>📋 À faire</h3><button class="thb" id="tdClose" aria-label="Fermer">✕</button></div>
   <input id="tdQ" type="search" placeholder="🔎 Chercher un compte (nom, ville) : coordonnées, notes" autocomplete="off" enterkeyhint="search" aria-label="Chercher un compte">
   <div id="tdRes"></div>
+</dialog>
+<dialog id="dlgAc" class="catd" aria-label="Mes comptes"><div class="pxh"><h3 id="acvH">📇 Mes comptes</h3><button class="thb" id="acvClose" aria-label="Fermer">✕</button></div>
+  <input id="acvQ" type="search" placeholder="🔎 Nom, ville, code postal, n° de compte" autocomplete="off" enterkeyhint="search" aria-label="Chercher un compte">
+  <div id="acvF"></div><div id="acvRes"></div>
 </dialog>
 <dialog id="dlgRm" aria-label="Retirer de la tournée"><h3 id="rmT">Retirer de la tournée</h3><p class="small" id="rmS"></p>
   <p class="small">Pourquoi ? Le magasin sort du programme et les heures se recalculent.</p>
@@ -4207,7 +4215,10 @@ function tdItem(x, D) {
   const td = today(), dn = D[x.k], open = TDV.fx === x.k, ph = (x.ph || []).filter(Boolean), dig = p => String(p).replace(/[^\d+]/g, '');
   const when = x.d < td ? `<span class="lt">en retard · prévu le ${fr(x.d)}</span>` : x.d === td ? 'aujourd’hui' : x.d === tomorrow() ? 'demain' : esc(wd(x.d));
   const sent = dn && T && dn.tid === T.id ? (S.sent || {})['t/' + x.k] : dn && ALL[dn.tid] && ALL[dn.tid].S && (ALL[dn.tid].S.sent || {})['t/' + x.k];
-  const acts = dn ? `<div class="tdok">✓ Fait le ${fr(dn.d)} à ${esc(dn.t)}${dn.c ? ' · ' + esc(dn.c) : ''}${sent ? ' · <span class="mu">envoyé au PC</span>' : ` <button type="button" class="lnk2" data-tdu="${esc(x.k)}">↩ Annuler</button>`}</div>`
+  const sOk = sent && dn && sent === m146h(dn);
+  const acts = dn && TDV.ed === x.k ? `<div class="tdf"><div class="small mu">✓ Fait le ${fr(dn.d)} à ${esc(dn.t)} · commentaire :</div><textarea id="tdC" rows="3" maxlength="300" placeholder="Ce qui a été dit, la suite…">${esc(dn.c || '')}</textarea>
+        <div class="btns"><button type="button" class="btn p" data-tdsv="${esc(x.k)}">Enregistrer</button><button type="button" class="btn" data-tdx="1">Annuler</button></div></div>`
+    : dn ? `<div class="tdok">✓ Fait le ${fr(dn.d)} à ${esc(dn.t)}${dn.c ? ' · ' + esc(dn.c) : ''}${sOk ? ' · <span class="mu">envoyé au PC</span>' : sent ? ' · <span class="mu">modifié : repartira au PC avec le prochain retour</span>' : ''} <button type="button" class="lnk2" data-tde="${esc(x.k)}">✎ Commentaire</button>${sent ? '' : ` <button type="button" class="lnk2" data-tdu="${esc(x.k)}">↩ Annuler</button>`}</div>`
     : open ? `<div class="tdf"><textarea id="tdC" rows="2" maxlength="300" placeholder="Commentaire (facultatif) : ce qui a été dit, la suite…">${esc(TDV.pre || '')}</textarea>
         <div class="btns"><button type="button" class="btn p" data-tdok="${esc(x.k)}">✓ C’est fait</button><button type="button" class="btn" data-tdx="1">Annuler</button></div></div>`
     : `<div class="tdb">${ph.map(p => `<a class="btn sm" href="tel:${dig(p)}" data-tdk="${esc(x.k)}" data-tca="${esc(x.id || '')}" data-tcn="${esc(x.n)}">📞 ${esc(p)}</a>`).join('')}${x.em ? `<a class="btn sm" href="mailto:${esc(x.em)}">✉ E-mail</a>` : ''}<button type="button" class="btn sm p" data-tdf="${esc(x.k)}">✓ Fait</button></div>`;
@@ -4277,7 +4288,7 @@ document.addEventListener('click', e => {
   if (t.dataset.td != null) { e.preventDefault(); return tdOpen(null); }
   if (t.dataset.tdf != null) { TDV.fx = t.dataset.tdf; TDV.pre = ''; TDV.via = null; tdRender(); setTimeout(() => { const c = $('tdC'); if (c) c.focus(); }, 30); return; }
   if (t.dataset.tdok != null) { const k = t.dataset.tdok; tdMark(k, ($('tdC') || {}).value || '', TDV.via === k ? 'appel' : ''); TDV.via = null; return; }
-  if (t.dataset.tdx != null) { TDV.fx = null; TDV.pre = ''; TDV.via = null; return tdRender(); }
+  if (t.dataset.tdx != null) { TDV.fx = null; TDV.pre = ''; TDV.via = null; TDV.ed = null; return tdRender(); }
   if (t.dataset.tdu != null) return tdUnmark(t.dataset.tdu);
   if (t.dataset.tdac != null) { TDV.ac = t.dataset.tdac; return tdRender(); }
 });
@@ -4289,6 +4300,131 @@ $('more').addEventListener('click', () => { const n = tdOpenList().filter(x => x
 /* v142 : interrupteur « Mode nuit » dans Plus (Auto, Clair, Sombre restent dans Affichage et trafic) */
 $('mNight').onclick = () => applyTheme(isDark() ? 'light' : 'dark');
 $('more').addEventListener('click', () => $('mNight').setAttribute('aria-checked', String(isDark())));
+
+/* ---------- v146 : retours de Julien du 18/12 ----------
+   1) Bandeau « Appel avec … » : affiché par-dessus la fenêtre ouverte (À faire, fiche du magasin…). Avant, il restait derrière
+      une fenêtre ouverte : impossible d'y écrire, le mot sur l'appel était perdu. Il n'est plus redessiné (texte gardé) quand on revient.
+   2) Tâche faite : « ✎ Commentaire » pour corriger ou compléter le commentaire, même déjà envoyé (il repart au PC, qui le met à jour).
+      Après un appel, le commentaire de la tâche va aussi sur l'appel s'il n'avait pas de mot (l'échange du PC n'est plus vide).
+   3) Tarifs gardés sur ce téléphone, chiffrés avec le code : plus besoin d'autoriser le dossier à chaque ouverture.
+   4) « 📇 Mes comptes » : tous les comptes du fichier de mes comptes (recherche, type, tri), avec coordonnées, notes et itinéraire. */
+
+/* 1) bandeau d'appel */
+function m146callPlace(el) {
+  if (!el) return; const D = [...document.querySelectorAll('dialog[open]')].filter(d => { try { return d.matches(':modal'); } catch (e) { return true; } }).pop();
+  const host = D || document.body; if (el.parentElement !== host) host.appendChild(el);
+}
+{ const ca0 = callAsk; callAsk = function () {
+  const el = $('callB'), c = callPend();
+  if (el && !el.hidden && c && el.dataset.at === String(c.at)) { m146callPlace(el); return; }
+  ca0.apply(this, arguments); const e2 = $('callB'); if (e2 && !e2.hidden && c) { e2.dataset.at = String(c.at); m146callPlace(e2); }
+}; }
+document.addEventListener('close', e => { const el = $('callB'); if (el && e.target && e.target.contains && e.target.contains(el)) setTimeout(() => m146callPlace(el), 0); }, true);
+
+/* 2) commentaire d'une tâche faite */
+const m146h = v => hsh('t|' + v.d + v.t + (v.c || '') + (v.via || ''));
+function m146owner(k) { const dn = tdDoneAll()[k]; if (!dn) return null; const o = T && dn.tid === T.id ? { S } : ALL[dn.tid]; return o && o.S && o.S.tk && o.S.tk[k] ? o : null; }
+function m146save(o) { if (o.S === S) store(); else persistAll(); }
+function tdEditSave(k, c) {
+  const o = m146owner(k); if (!o) return; const v = o.S.tk[k], old = v.c || '', nc = String(c || '').trim().slice(0, 300);
+  TDV.ed = null; if (nc === old) return tdRender();
+  v.c = nc; v.e = today(); m146save(o); tdRender(); try { softRender(); } catch (e) { }
+  undoBar('Commentaire modifié : il repartira au PC avec le prochain retour', () => { const o2 = m146owner(k); if (!o2) return; o2.S.tk[k].c = old; m146save(o2); if ($('dlgTd').open) tdRender(); });
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-tde],[data-tdsv]'); if (!t) return;
+  if (t.dataset.tde != null) { TDV.ed = t.dataset.tde; TDV.fx = null; tdRender(); setTimeout(() => { const c = $('tdC'); if (c) { c.focus(); c.setSelectionRange(c.value.length, c.value.length); } }, 30); return; }
+  if (t.dataset.tdsv != null) tdEditSave(t.dataset.tdsv, ($('tdC') || {}).value || '');
+});
+/* après un appel joint : le commentaire de la tâche complète l'appel noté sans mot */
+{ const tm0 = tdMark; tdMark = function (k, c, via) {
+  tm0.apply(this, arguments); const v = S && S.tk && S.tk[k], txt = String(c || '').trim(); if (!via || !v || !txt || txt === 'Appel joint') return;
+  const ca = (S.ca || []).filter(x => x.d === today() && x.r === 'j' && String(x.k || '') === String(v.id || '')).pop(); if (ca && !String(ca.n || '').trim()) { ca.n = txt.slice(0, 200); store(); }
+}; }
+
+/* 3) tarifs gardés sur ce téléphone (chiffrés avec la clé du code, comme les tournées) */
+async function m146deflate(u8) { const cs = new CompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); }
+let M146PX = { at: '', busy: false };
+async function m146pxSave() {
+  try { if (!SKEY || !Object.keys(PXF).length) return; const snap = {}; Object.entries(PXF).forEach(([src, o]) => { snap[src] = { name: o.name, mt: o.mt, size: o.size, r: o.r }; });
+    const z = await m146deflate(new TextEncoder().encode(JSON.stringify(snap))), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, SKEY, z)), at = new Date().toISOString().slice(0, 16);
+    await memSet('pxCache', { v: 1, at, iv, ct }); M146PX.at = at;
+  } catch (e) { }
+}
+async function m146pxLoad() {
+  if (M146PX.busy || !SKEY || Object.keys(PXF).length) return; M146PX.busy = true;
+  try { const o = await memGet('pxCache'); if (!o || !o.ct) return; let z;
+    try { z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.iv }, SKEY, o.ct)); } catch (e) { await memSet('pxCache', null); return; } /* autre code : inutilisable */
+    const snap = JSON.parse(new TextDecoder().decode(await inflate(z))); if (Object.keys(PXF).length) return;
+    PXF = snap; pxBuild(); M146PX.at = o.at || '';
+    if ($('dlgPx') && $('dlgPx').open) { pxStatus(); pxRender(); }
+  } catch (e) { } finally { M146PX.busy = false; }
+}
+{ const pl0 = pxLoad; pxLoad = async function () { await pl0.apply(this, arguments); if (Object.keys(PXF).length) m146pxSave(); }; }
+{ const un0 = unlock; unlock = async function () { await un0.apply(this, arguments); setTimeout(m146pxLoad, 50); }; }
+{ const ps0 = pxStatus; pxStatus = async function () { await ps0.apply(this, arguments);
+  const el = $('pxFiles'); if (!el || !M146PX.at || !Object.keys(PXF).length || el.querySelector('.m146px')) return;
+  const dir = PXDIR_OK ? await pxDirGet() : null;
+  el.insertAdjacentHTML('beforeend', `<div class="small m146px">🔒 Tarifs gardés sur ce téléphone (chiffrés avec votre code) depuis le ${esc(genTxt(M146PX.at) || '?')} : plus besoin d’autoriser à chaque ouverture.${dir && PXC.perm !== 'granted' ? ' <button type="button" class="lnk" id="m146re">🔄 Relire le dossier</button>' : ''}</div>`);
+}; }
+document.addEventListener('click', e => { if (e.target && e.target.id === 'm146re') pxRefresh(true); });
+if ($('pxForget')) $('pxForget').addEventListener('click', () => { memSet('pxCache', null).catch(() => { }); M146PX.at = ''; });
+if (SKEY) setTimeout(m146pxLoad, 50);
+
+/* 4) « 📇 Mes comptes » */
+let ACV = { q: '', ty: '', so: 'nom', n: 60, open: null, pos: null };
+const acvCity = a => { const m = String(a[2] || '').match(/\b\d{5}\s+([^,]+)\s*$/); return m ? m[1].trim() : String(a[2] || '').split(',').pop().trim(); };
+const acvKm = a => ACV.pos && a[3] != null && a[4] != null && isFinite(+a[3]) && isFinite(+a[4]) ? kmBetween(ACV.pos, [+a[3], +a[4]]) : null;
+function acvRows() {
+  const toks = pxN(ACV.q).split(' ').filter(Boolean);
+  const R = acList().filter(a => (!ACV.ty || (a[5] || '') === ACV.ty) && (!toks.length || toks.every(t => pxN(a[1] + ' ' + a[2] + ' ' + a[0]).includes(t))));
+  if (ACV.so === 'pres' && ACV.pos) { const K = new Map(R.map(a => [a, acvKm(a)])); return R.sort((x, y) => (K.get(x) ?? 1e9) - (K.get(y) ?? 1e9)); }
+  if (ACV.so === 'vis') return R.sort((x, y) => String(x[6] || '').localeCompare(String(y[6] || '')) || String(x[1]).localeCompare(String(y[1]), 'fr'));
+  if (ACV.so === 'ville') return R.sort((x, y) => acvCity(x).localeCompare(acvCity(y), 'fr') || String(x[1]).localeCompare(String(y[1]), 'fr'));
+  return R.sort((x, y) => String(x[1]).localeCompare(String(y[1]), 'fr'));
+}
+function acvCard(a) {
+  const id = a[0], cx = acCx(id), ph = cx ? cx[0] || [] : [], dig = p => String(p).replace(/[^\d+]/g, ''), td = tdStore() ? tdStore().l.filter(x => x.id === id) : [], D = tdDoneAll();
+  const g = a[3] != null && a[4] != null ? [+a[3], +a[4]] : null, p = { g, a: a[2] || a[1] }, km = acvKm(a);
+  return `<div class="tdi tdac acvc"><div class="tdh"><b>${esc(a[1])}</b>${a[5] ? ` <span class="mu">${esc(a[5])}</span>` : ''}<button type="button" class="lnk2 acvx" data-acv="" aria-label="Replier">▴</button></div>
+    <div class="small mu">${esc(a[2] || '')}${km != null ? ` · ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km` : ''}</div>
+    ${cx && cx[2] ? `<div class="small">👤 ${esc(cx[2])}</div>` : ''}<div class="small">${a[6] ? 'Dernière visite : ' + fr(a[6]) : 'Jamais visité (d’après le PC)'}</div>
+    ${typeof coLine === 'function' ? coLine(null, id) : ''}
+    <div class="tdb">${ph.map(n => `<a class="btn sm" href="tel:${dig(n)}" data-tca="${esc(id)}" data-tcn="${esc(a[1])}">📞 ${esc(n)}</a>`).join('')}${cx && cx[1] ? `<a class="btn sm" href="mailto:${esc(cx[1])}">✉ E-mail</a>` : ''}${a[2] || g ? `<a class="btn sm" href="${esc(gm(p))}" target="_blank" rel="noopener">🗺 Maps</a><a class="btn sm" href="${esc(wz(p))}" target="_blank" rel="noopener">Waze</a>` : ''}</div>
+    ${notesHtml(acHn(id)) || '<div class="small mu">Pas de note dans le fichier de mes comptes.</div>'}
+    ${td.length ? `<div class="cat-p">À faire pour ce compte</div>${td.map(x => tdItem(x, D)).join('')}` : ''}</div>`;
+}
+function acvRender() {
+  const R = $('acvRes'); if (!R) return; const L = acList(), st = ALL && ALL._ac;
+  $('acvH').textContent = `📇 Mes comptes (${L.length.toLocaleString('fr-FR')})`;
+  if (!L.length) { $('acvF').innerHTML = ''; R.innerHTML = '<p class="small">Aucun compte sur ce téléphone. Sur le PC : 📱 Fiche mobile › 📇 « Fichier de mes comptes », puis sur le téléphone ＋ Ajouter › 📂 Importer le fichier de mes comptes.</p>'; return; }
+  const ty = {}; L.forEach(a => { const t = a[5] || ''; if (t) ty[t] = (ty[t] || 0) + 1; });
+  const tys = Object.entries(ty).sort((x, y) => y[1] - x[1]);
+  $('acvF').innerHTML = (tys.length > 1 ? `<div class="acvf">${[['', 'Tous']].concat(tys.map(([t, n]) => [t, `${t} (${n})`])).map(([t, l]) => `<button type="button" data-acvt="${esc(t)}" class="${ACV.ty === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : '')
+    + `<div class="acvf">${[['nom', 'A → Z'], ['ville', 'Ville'], ['pres', '📍 Plus proches'], ['vis', 'Pas vus depuis longtemps']].map(([k, l]) => `<button type="button" data-acvs="${k}" class="${ACV.so === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const rows = acvRows(), sh = rows.slice(0, ACV.n), td = today();
+  R.innerHTML = `<p class="small mu" style="margin:6px 0">${rows.length.toLocaleString('fr-FR')} compte${rows.length > 1 ? 's' : ''}${ACV.q || ACV.ty ? ' trouvé' + (rows.length > 1 ? 's' : '') : ''} · fichier du PC du ${esc(genTxt(st && st.at) || '?')}${ACV.so === 'pres' && !ACV.pos ? ' · position en cours…' : ''}</p>`
+    + sh.map(a => { if (ACV.open === a[0]) return acvCard(a); const km = acvKm(a), ag = a[6] ? Math.round((Date.parse(td) - Date.parse(a[6])) / 864e5) : null;
+      return `<button type="button" class="tda" data-acv="${esc(a[0])}"><b>${esc(a[1])}</b><span class="mu">${esc(acvCity(a))}${a[5] ? ' · ' + esc(a[5]) : ''} · ${a[6] ? 'vu le ' + fr(a[6]) + (ag > 120 ? ' ⚠' : '') : 'jamais visité'}${km != null ? ` · ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km` : ''}</span></button>`; }).join('')
+    + (rows.length > sh.length ? `<button type="button" class="btn" data-acvm="1" style="width:100%;margin-top:8px">Afficher ${Math.min(100, rows.length - sh.length)} de plus (${(rows.length - sh.length).toLocaleString('fr-FR')} restants)</button>` : '');
+}
+async function acvOpen() {
+  ACV.n = 60; ACV.open = null; $('acvQ').value = ACV.q; acvRender(); if (!$('dlgAc').open) $('dlgAc').showModal(); $('dlgAc').scrollTop = 0;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest && e.target.closest('#dlgAc [data-acv],#dlgAc [data-acvt],#dlgAc [data-acvs],#dlgAc [data-acvm]'); if (!t) return;
+  if (t.dataset.acv != null) { ACV.open = t.dataset.acv || null; acvRender(); if (ACV.open) setTimeout(() => { const c = document.querySelector('#acvRes .acvc'); if (c) c.scrollIntoView({ block: 'nearest' }); }, 30); return; }
+  if (t.dataset.acvt != null) { ACV.ty = t.dataset.acvt; ACV.n = 60; return acvRender(); }
+  if (t.dataset.acvm != null) { ACV.n += 100; return acvRender(); }
+  if (t.dataset.acvs != null) { ACV.so = t.dataset.acvs; ACV.n = 60; acvRender();
+    if (ACV.so === 'pres') { const p = await getPos(); if (p) { ACV.pos = p; } else { toast('Position indisponible : autorisez la localisation pour cette page'); ACV.so = 'nom'; } acvRender(); } }
+});
+$('acvQ').oninput = () => { ACV.q = $('acvQ').value; ACV.n = 60; ACV.open = null; acvRender(); };
+$('acvClose').onclick = () => $('dlgAc').close();
+$('mAc').onclick = () => { $('dlgMore').close(); acvOpen(); };
+$('more').addEventListener('click', () => { const n = acList().length; $('mAc').hidden = !n; $('mAc').querySelector('span').textContent = n ? `Mes comptes (${n.toLocaleString('fr-FR')})` : 'Mes comptes'; });
+{ const tr0 = tdRender; tdRender = function () { if ($('dlgAc') && $('dlgAc').open && !($('dlgTd') && $('dlgTd').open)) { $('tdRes').innerHTML = ''; return acvRender(); } return tr0.apply(this, arguments); }; }
 </script>
 </body>
 </html>
