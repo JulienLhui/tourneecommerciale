@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-8WBpP6teFhsyMeZKZFeRXNXc6YX76JKLEFpptCRbOqY='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-iQyQtvTvxRxPJOciNfYv1xvFXzCn7/Syxy4z9tRQ9c8='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -964,6 +964,19 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 .hero.m141w .lnk2{color:var(--bx)}
 .hero.m141w .lateb{background:#FFE8CC;color:#5C2D00}
 
+/* v142 : menu Plus en tuiles (maquette Lumière) */
+#dlgMore .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dlgMore .mgrid #mSend,#dlgMore .mgrid #mBs{grid-column:1/-1}
+#dlgMore .mgrid .btn.mt{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:88px;padding:10px 4px;font-size:.8125rem;font-weight:600;line-height:1.2;border-radius:16px;min-width:0}
+.mi{display:block;width:38px;height:38px;flex:none;border-radius:12px;background:var(--bT);position:relative}
+.mi::after{content:'';position:absolute;inset:0;background:var(--bx);-webkit-mask:var(--ic) center/20px 20px no-repeat;mask:var(--ic) center/20px 20px no-repeat}
+.m142n{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--ln);background:none;color:var(--tx);font:inherit;font-weight:600;padding:10px 2px;margin-bottom:8px;text-align:left;cursor:pointer}
+.m142n .mi{width:32px;height:32px;border-radius:10px}
+.m142n>span:not(.m142sw){flex:1}
+.m142sw{width:44px;height:26px;border-radius:13px;background:var(--ln);position:relative;flex:none;transition:background .15s}
+.m142sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .15s}
+.m142n[aria-checked=true] .m142sw{background:var(--b)}
+.m142n[aria-checked=true] .m142sw i{left:21px}
 </style>
 </head>
 <body>
@@ -986,7 +999,8 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
   <div class="btns"><button class="btn" id="closeSend">Fermer</button></div>
 </dialog>
 <dialog id="dlgMore"><div class="pxh"><h3>Plus</h3><button class="thb" id="closeMore" aria-label="Fermer">✕</button></div>
-  <div class="mgrid"><button class="btn p" id="mSend">📤 Envoyer le retour</button><button class="btn" id="mTd" hidden>📋 À faire</button><button class="btn" id="mAddX">＋ Visite imprévue</button><button class="btn" id="mAdd">＋ Ajouter un magasin</button><button class="btn" id="mPx">💶 Prix</button><button class="btn" id="mCat">📁 Catalogues</button><button class="btn" id="mAg" hidden>💬 Arguments</button><button class="btn" id="mBs">🚦 Trajets</button></div>
+  <div class="mgrid"><button class="btn p" id="mSend">📤 Envoyer le retour</button><button class="btn mt" id="mTd" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V3h6v1M9 11l2 2 4-4M9 17h6'/%3E%3C/svg%3E&quot;)"></i><span>À faire</span></button><button class="btn mt" id="mAddX"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E&quot;)"></i><span>Visite imprévue</span></button><button class="btn mt" id="mAdd"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V8l9-5 9 5v13'/%3E%3Cpath d='M12 11v6M9 14h6'/%3E%3C/svg%3E&quot;)"></i><span>Ajouter un magasin</span></button><button class="btn mt" id="mPx"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 6.5A6 6 0 1 0 17 17.5M4 10h9M4 14h9'/%3E%3C/svg%3E&quot;)"></i><span>Prix</span></button><button class="btn mt" id="mCat"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E&quot;)"></i><span>Catalogues</span></button><button class="btn mt" id="mAg" hidden><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/%3E%3C/svg%3E&quot;)"></i><span>Arguments</span></button><button class="btn" id="mBs">🚦 Trajets</button></div>
+  <button type="button" class="m142n" id="mNight" role="switch" aria-checked="false"><i class="mi" style="--ic:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E&quot;)"></i><span>Mode nuit</span><span class="m142sw"><i></i></span></button>
   <div class="btns"><button class="btn" id="updClip">🔄 Mettre à jour la tournée</button></div>
   <details class="mdet"><summary>🗂 Tournées et agenda</summary>
     <div class="small">Mettre à jour : sur le PC, « 📱 Fiche mobile » › « ✉ Préparer l'e-mail » (puis touchez le lien reçu), ou « 📋 Copier le lien » avec Mobile connecté (puis « Mettre à jour la tournée »). Vos notes et coches sont gardées : inutile d'effacer la tournée.</div>
@@ -1002,7 +1016,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v141</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v142</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1967,6 +1981,7 @@ function applyTheme(t) {
   const th = themeOf(); if (th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   $('tc').content = isDark() ? '#0B0D12' : '#F4F6FA'; /* v140 */ $('themeBtn').textContent = isDark() ? '☀️' : '🌙';
   document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === th));
+  if ($('mNight')) $('mNight').setAttribute('aria-checked', String(isDark())); /* v142 */
 }
 const norm2 = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 /* Adresse à afficher : sans l'enseigne ajoutée pour la recherche GPS */
@@ -4217,7 +4232,10 @@ $('tdClose').onclick = () => $('dlgTd').close();
 $('tdQ').oninput = () => { TDV.q = $('tdQ').value; TDV.ac = null; tdRender(); };
 $('dlgTd').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('#tdLater'); if (d) TDV.later = d.open; }, true);
 $('mTd').onclick = () => { $('dlgMore').close(); tdOpen(null); };
-$('more').addEventListener('click', () => { const n = tdOpenList().filter(x => x.d <= today()).length; $('mTd').textContent = '📋 À faire' + (n ? ` (${n})` : ''); $('mTd').hidden = !tdStore() && !acList().length; });
+$('more').addEventListener('click', () => { const n = tdOpenList().filter(x => x.d <= today()).length; $('mTd').querySelector('span').textContent = 'À faire' + (n ? ` (${n})` : ''); /* v142 */ $('mTd').hidden = !tdStore() && !acList().length; });
+/* v142 : interrupteur « Mode nuit » dans Plus (Auto, Clair, Sombre restent dans Affichage et trafic) */
+$('mNight').onclick = () => applyTheme(isDark() ? 'light' : 'dark');
+$('more').addEventListener('click', () => $('mNight').setAttribute('aria-checked', String(isDark())));
 </script>
 </body>
 </html>
