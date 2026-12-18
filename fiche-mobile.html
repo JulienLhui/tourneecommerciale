@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-zfzvqyOww7eQN+sM/QgIxGGvJgZFl0LfDhj2bMPX2A4='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-8WBpP6teFhsyMeZKZFeRXNXc6YX76JKLEFpptCRbOqY='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -933,6 +933,36 @@ nav.phs .pmore{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000
 body:has(nav.phs){padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 body:has(nav.phs) #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
+/* v141 : carte « Prochaine étape » blanche (maquette Lumière), avant l'arrivée seulement ; sur place, la carte reste colorée */
+.hero.m141w{background:var(--card);color:var(--tx);border:1px solid var(--ln);box-shadow:var(--sh)}
+[data-theme=dark] .hero.m141w{background:var(--card);box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero.m141w{background:var(--card);box-shadow:none}}
+.hero.m141w .lbl{align-items:center;letter-spacing:.04em}
+.hero.m141w .lbl span:first-child{background:var(--bT);color:var(--bx);border-radius:999px;padding:3px 9px}
+.hero.m141w .lbl span:last-child{color:var(--mu)}
+.hero.m141w .hn{margin-top:10px}
+.hero.m141w .eta{color:var(--tx)}
+.hero.m141w .eta small,.hero.m141w .ad,.hero.m141w .rtinfo{color:var(--mu)}
+.hero.m141w .axs,.hero.m141w .b30,.hero.m141w .latok,.hero.m141w .start{background:var(--soft,var(--bg))}
+.hero.m141w .b30h{color:var(--mu);opacity:1}
+.hero.m141w .b30 .lt{color:var(--bad)}
+.hero.m141w .ppr{border-left-color:#F08C00}
+.hero.m141w .warnh{color:var(--bad)!important}
+.hero.m141w .chip{background:var(--bg);color:var(--tx)}
+.hero.m141w .chip.w{background:var(--wbg);color:var(--warn)}
+.hero.m141w .chip.ok{background:var(--okbg);color:var(--ok)}
+.hero.m141w .dl.late{background:var(--bbg);color:var(--bad)}
+.hero.m141w .dl.early{background:var(--okbg);color:var(--ok)}
+.hero.m141w .hbb{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.hero.m141w .hbb.go{background:var(--b);color:#fff;border-color:var(--b)}
+.hero.m141w .hbb.mn{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.hero.m141w .hbb.mn.on{background:var(--b);color:#fff;border-color:var(--b)}
+.hero.m141w .hmenu{border:1px solid var(--ln)}
+.hero.m141w .hb2{background:var(--bg);color:var(--tx)}
+.hero.m141w .start button{background:var(--b);color:#fff}
+.hero.m141w .start button.sec{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.hero.m141w .lnk2{color:var(--bx)}
+.hero.m141w .lateb{background:#FFE8CC;color:#5C2D00}
 
 </style>
 </head>
@@ -972,7 +1002,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v140</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v141</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1694,7 +1724,7 @@ function render() {
     const p = d.s[nextI], s = stOf(cur, nextI), E = P && P.eta[nextI], k = stops.findIndex(x => x.i === nextI) + 1;
     const eta = E ? fmt(E.a) : (p.t || ''), delta = E && P.active ? deltaTag(E.a, toMin(p.t), rdvLim(p)) : '';
     const w = E && P && P.active ? closeAt(p.h, E.a) : '';
-    html += `<section class="hero"><div class="lbl"><span>Prochaine étape · ${k}/${stops.length}</span><span>${isToday(d) ? 'aujourd’hui' : wd(d.d)}</span></div>
+    html += `<section class="hero${s.ar ? '' : ' m141w'}"><div class="lbl"><span>Prochaine étape · ${k}/${stops.length}</span><span>${isToday(d) ? 'aujourd’hui' : wd(d.d)}</span></div>
       <div class="hn"><h2>${esc(p.n)}</h2><div class="eta" data-tt="${nextI}">${esc(eta)}${delta}<small>${P && P.active && E && Math.abs(E.a - toMin(p.t)) >= 5 ? 'prévu ' + esc(p.t) : 'arrivée'}</small></div></div>
       ${p.a ? `<div class="ad">${esc(adr(p))}</div>` : ''}${p.ax ? `<div class="axs">🔑 <b>Accès</b> : ${esc(p.ax)}</div>` : ''}
       ${s.ar ? '' : lateHtml(p, nextI, s, E, P)}
