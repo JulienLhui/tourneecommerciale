@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-i+ePyoggsey4s3apO6hAaP0f85zz/5+fyrozXmZuAKM='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-ztvXpffbeN2sXo8c6yk6w/XwY5l79WY0Wv9Llr6TnF0='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -1002,6 +1002,8 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 .acvf{display:flex;gap:6px;overflow-x:auto;margin:6px 0 2px;padding-bottom:2px}.acvf button{flex:0 0 auto;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;font:inherit;font-size:.8125rem;min-height:36px}
 .acvf button.on{background:var(--b);border-color:transparent;color:#fff;font-weight:700}.acvc .tdh{align-items:center}.acvx{margin-left:auto;font-size:1.1rem}#acvQ{margin:4px 0 2px}
 dialog #callB{position:fixed;z-index:9}dialog #callB .cbh{display:block}dialog #callB .cbh button{float:right}.m146px{margin-top:6px}.tdok .lnk2,.m146px .lnk{color:var(--b);font-size:.875rem;padding:6px 4px;margin-left:4px}
+/* v147 : tâches dans la fiche du magasin */
+.acctd .tdi{margin-top:6px}.acctd .tdi:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -1041,7 +1043,7 @@ dialog #callB{position:fixed;z-index:9}dialog #callB .cbh{display:block}dialog #
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v146</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v147</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -2067,7 +2069,7 @@ function openAcc(i) {
       ${bf.ln && !acHn(p.k).length ? `<div>🗒 <b>Dernière note</b> (${fr(bf.ld)}) : ${esc(bf.ln)}</div>` : ''}${bfX(bf, p.k)}
       ${bf.na ? `<div class="${late ? 'lt' : ''}">➡ <b>Action promise</b> : ${esc(bf.na)} · relance ${late ? 'échue le ' : 'le '}${fr(bf.nd)}</div>` : ''}
       ${bf.op ? `<div>💼 <b>Opportunités en cours</b> : ${bf.op.map(esc).join(' · ')}</div>` : ''}</div>` : (T.f || []).includes('brief') ? '' : '<p class="small" style="margin:6px 0">Brief non envoyé : sur le PC, cochez « Brief de visite » dans la fiche mobile.</p>';
-  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}${acHn(p.k).length ? `<div class="brf"><div>🕘 <b>Dernières notes</b></div>${notesHtml(acHn(p.k))}</div>` : ''}${(T => T.length ? `<div class="brf"><div>📋 <b>À faire</b></div>${T.map(x => `<div class="small">${TD_TY[x.ty] || ''} · ${fr(x.d)}${x.c ? ' · ' + esc(x.c) : ''}</div>`).join('')}<button type="button" class="lnk2" data-td="1">Ouvrir « À faire » ›</button></div>` : '')(tdOpenList().filter(x => p.k && x.id === p.k))}${(st.pp || '').trim() ? `<div class="brf"><div>📝 <b>Mes notes avant RDV</b> : ${esc(st.pp.trim()).replace(/\n/g, '<br>')}</div></div>` : ''}
+  $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}${acHn(p.k).length ? `<div class="brf"><div>🕘 <b>Dernières notes</b></div>${notesHtml(acHn(p.k))}</div>` : ''}<div id="accTd">${accTdHtml(p)}</div>${(st.pp || '').trim() ? `<div class="brf"><div>📝 <b>Mes notes avant RDV</b> : ${esc(st.pp.trim()).replace(/\n/g, '<br>')}</div></div>` : ''}
     <div class="btns" style="margin:8px 0"><button class="btn p" data-note2="${i}">📝 Note de visite</button>${phoneOf(p.c) ? `<a class="btn" href="tel:${phoneOf(p.c)}" data-ci="${i}">📞 Appeler</a>` : ''}${p.k ? `<button class="btn" data-pr="${i}">📦 Produits${prList(p).length ? ' (' + prList(p).length + ')' : ''}</button>` : ''}<button class="btn" data-px="${i}">💶 Prix</button>${p.k ? `<button class="btn" data-ct="${i}" ${ctOf(p) === today() ? 'disabled' : ''}>✉ Contact aujourd’hui</button>` : ''}</div>${p.a ? `<div>${esc(p.a)}</div>` : ''}
     <div class="fl">${row('Arrivée prévue', esc(p.t || ''))}${row('Sur place', p.du ? p.du + ' min' : '')}
       ${row('RDV', p.r ? esc(p.r) + (p.rs === 'ok' ? ' ✓ confirmé' : '') : p.rs === 'a_prendre' ? 'à prendre' : '')}
@@ -4425,6 +4427,25 @@ $('acvClose').onclick = () => $('dlgAc').close();
 $('mAc').onclick = () => { $('dlgMore').close(); acvOpen(); };
 $('more').addEventListener('click', () => { const n = acList().length; $('mAc').hidden = !n; $('mAc').querySelector('span').textContent = n ? `Mes comptes (${n.toLocaleString('fr-FR')})` : 'Mes comptes'; });
 { const tr0 = tdRender; tdRender = function () { if ($('dlgAc') && $('dlgAc').open && !($('dlgTd') && $('dlgTd').open)) { $('tdRes').innerHTML = ''; return acvRender(); } return tr0.apply(this, arguments); }; }
+
+/* ---------- v147 : tâches du magasin utilisables depuis sa fiche (tournée) ----------
+   Avant : lecture seule (et rien si la liste « Mes tâches » n'avait pas été ouverte). Maintenant : mêmes cartes que « À faire »
+   (appeler, ✓ Fait + commentaire, ✎ Commentaire, ↩ Annuler), tâches faites comprises ; sinon une ligne dit comment les recevoir. */
+function accTdHtml(p) {
+  if (!p || !p.k) return ''; const st = tdStore();
+  if (!st) return `<div class="brf"><div>📋 <b>Tâches</b> : <span class="small mu">aucune liste reçue du PC sur ce téléphone. Touchez le lien « 📋 Ouvrir mes tâches » reçu par e-mail, ou importez le fichier de mes comptes.</span></div></div>`;
+  const L = st.l.filter(x => x.id === p.k).sort((x, y) => (x.d > y.d) - (x.d < y.d)); if (!L.length) return '';
+  const D = tdDoneAll(), n = L.filter(x => !D[x.k]).length;
+  return `<div class="brf acctd"><div>📋 <b>À faire pour ce magasin</b> <span class="small mu">(${n} à faire · liste du PC du ${esc(genTxt(st.at) || '?')})</span></div>${L.map(x => tdItem(x, D)).join('')}</div>`;
+}
+let M147_OPEN = false;
+{ const to0 = tdOpen; tdOpen = function () { M147_OPEN = true; try { return to0.apply(this, arguments); } finally { M147_OPEN = false; } }; }
+{ const tr1 = tdRender; tdRender = function () {
+  const tdOn = $('dlgTd') && $('dlgTd').open, accOn = $('dlgAcc') && $('dlgAcc').open && $('accTd');
+  if (!tdOn && !M147_OPEN && accOn) { $('tdRes').innerHTML = ''; const p = T && ACC_I != null ? T.days[cur].s[ACC_I] : null; $('accTd').innerHTML = accTdHtml(p); if ($('dlgAc') && $('dlgAc').open) acvRender(); return; }
+  return tr1.apply(this, arguments);
+}; }
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#accTd [data-tdf],#accTd [data-tde]'); if (t) setTimeout(() => { const c = $('tdC'); if (c) c.scrollIntoView({ block: 'center' }); }, 60); });
 </script>
 </body>
 </html>
