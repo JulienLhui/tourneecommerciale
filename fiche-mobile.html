@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-Z5Bo6b5tWTnT6CBxuT9sFBb9Q5/x9arpDD/u5CWbEn8='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-f3ZvJgS8b7W+VQ204EOQUepl+Cg4yqOfospiIRmf7pk='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -983,6 +983,19 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 .m143k>div{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .m143k b{font-size:1.375rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--tx)}
 .m143k span{font-size:.75rem;color:var(--mu);font-weight:600}
+/* v144 : carte avec volet qui remonte du bas */
+.m144w{position:relative;margin:8px 12px 6px}
+.m144w #mapBox,.m144w #mapBox.sm{margin:0;height:calc(100dvh - 268px);min-height:340px;border-radius:18px}
+.m144w .msheet{position:absolute;left:8px;right:8px;bottom:22px;z-index:1001;margin:0;max-height:62%;overflow:auto;border-radius:20px;padding:20px 14px 12px;box-shadow:0 10px 30px rgba(20,30,60,.28);border:1px solid var(--ln)}
+.m144w .msheet::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--ln)}
+.m144w .msheet .msh{padding-right:34px}
+.m144w .m144k{font-size:.6875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--b);margin-bottom:2px}
+:root[data-theme=dark] .m144w .m144k{color:var(--bx,#9DB2FF)}
+.m144w .m144x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:var(--bg);color:var(--mu);font:inherit;font-size:1rem;line-height:1}
+.m144w .mapctl{left:10px;top:10px;gap:8px;align-items:flex-start}
+.m144w .mapctl button{min-width:44px;height:44px;border-radius:14px;border:1px solid var(--ln);box-shadow:0 2px 8px rgba(20,30,60,.18)}
+.m144w .mapctl button.on{border-color:var(--b)}
+.m144w .m144h{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:1001;background:var(--card);color:var(--mu);border:1px solid var(--ln);border-radius:20px;padding:8px 14px;font-size:.8125rem;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(20,30,60,.18)}
 </style>
 </head>
 <body>
@@ -1022,7 +1035,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v143</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v144</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1904,7 +1917,7 @@ function mapEnsure() {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(MAPC.map);
   L.control.zoom({ position: 'topright' }).addTo(MAPC.map);
   MAPC.lay = L.layerGroup().addTo(MAPC.map);
-  MAPC.map.on('click', () => { if (MAPC.sel != null) { MAPC.sel = null; softRender(); } });
+  MAPC.map.on('click', () => { if (MAPC.sel != null) { MAPC.sel = null; softRender(); } else if (MAPC.m144off !== cur) { MAPC.m144off = cur; softRender(); } });
   return true;
 }
 function drawMap() {
@@ -1981,6 +1994,26 @@ document.addEventListener('click', e => {
   if (a === 'arr') { s.ar = nowHM(); PHM[cur] = 'carte'; store(); softRender(); if (navigator.vibrate) navigator.vibrate(20); toast('📍 Arrivée notée à ' + s.ar); return; }
   if (a === 'vis') { s.v = true; s.t = nowHM(); s.vd = today(); PHM[cur] = 'carte'; MAPC.sel = null; store(); softRender(); if (navigator.vibrate) navigator.vibrate(30); toast('✓ Visite enregistrée à ' + s.t + (s.n && s.n.trim() ? '' : ' · note à écrire dans Pendant')); }
 });
+/* ---------- v144 : carte, volet du magasin par-dessus le bas de la carte ---------- */
+/* Même contenu que l'ancien volet sous la carte (carteHtml0), déplacé dans la carte. Sans étape touchée : volet de la prochaine étape
+   (« Prochaine étape »), ✕ le replie jusqu'à la prochaine étape touchée (MAPC.m144off = journée). Rien n'est enregistré. */
+const carteHtml0 = carteHtml;
+carteHtml = function (d, P) {
+  let auto = false;
+  if (MAPC.sel == null && MAPC.m144off !== cur) { const nx = nextIdx(cur); if (nx != null && d.s[nx] && !d.s[nx].pz) { MAPC.sel = nx; auto = true; } }
+  let out;
+  try { out = carteHtml0(d, P); } finally { if (auto) MAPC.sel = null; }
+  const i = out.indexOf('<div id="mapBox"'), k = out.indexOf('<p class="mapinfo">', i); if (i < 0 || k < 0) return out;
+  const e = out.indexOf('</p>', k) + 4, bar = out.slice(0, i), box = out.slice(i, k), info = out.slice(k, e);
+  let sheet = out.slice(e); const has = sheet.indexOf('<div class="msheet">') === 0;
+  if (has) sheet = sheet.replace('<div class="msheet">', `<div class="msheet" role="region" aria-label="${auto ? 'Prochaine étape' : 'Étape choisie'}"><button type="button" class="m144x" data-m144x="1" aria-label="Fermer le volet">✕</button>${auto ? '<div class="m144k">Prochaine étape</div>' : ''}`);
+  const boxS = auto ? box.replace(' class="noswipe sm"', ' class="noswipe"') : box;
+  return bar + '<div class="m144w">' + boxS + (has ? sheet : '<div class="m144h">Touchez une étape</div>') + '</div>' + info;
+};
+document.addEventListener('click', e => {
+  const x = e.target.closest && e.target.closest('[data-m144x]'); if (!x || !T) return;
+  e.preventDefault(); e.stopPropagation(); MAPC.sel = null; MAPC.m144off = cur; softRender();
+}, true);
 function themeOf() { return localStorage.getItem('ficheTheme') || 'auto'; }
 function isDark() { const t = themeOf(); return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
 function applyTheme(t) {
