@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-ztvXpffbeN2sXo8c6yk6w/XwY5l79WY0Wv9Llr6TnF0='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-y6Yoix+9EphfkdFQCBS2VhTW9SUxGyKlCGo8lm4bdf0='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -1004,6 +1004,9 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 dialog #callB{position:fixed;z-index:9}dialog #callB .cbh{display:block}dialog #callB .cbh button{float:right}.m146px{margin-top:6px}.tdok .lnk2,.m146px .lnk{color:var(--b);font-size:.875rem;padding:6px 4px;margin-left:4px}
 /* v147 : tâches dans la fiche du magasin */
 .acctd .tdi{margin-top:6px}.acctd .tdi:first-of-type{border-top:0}
+/* v149 : reporter, nouvelle tâche */
+.m149t{margin:4px 0;color:var(--b)}.m149t .lnk2{color:var(--b);text-decoration:underline;background:none;border:0;padding:0 4px;font:inherit}
+#dlgTn input[type=date]{width:100%;margin:4px 0 6px}#dlgTn textarea{width:100%;margin-top:6px}#dlgTn .acvf{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
 </style>
 </head>
 <body>
@@ -1043,7 +1046,7 @@ dialog #callB{position:fixed;z-index:9}dialog #callB .cbh{display:block}dialog #
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v147</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v149</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -4182,7 +4185,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-px]'
    trois dernières notes de l'historique et coordonnées de n'importe quel compte (fichier de mes comptes). ---------- */
 const TD_TY = { tel: '📞 Appel', mail: '✉ E-mail', autre: '📝 Autre', jd: '🤝 Je dois', cd: '⏳ Le client doit', rel: '⏰ Relance' };
 let TDV = { fx: null, q: '', ac: null, pre: '' };
-const tdStore = () => ALL && ALL._td && Array.isArray(ALL._td.l) ? ALL._td : null;
+const tdStore = () => m149st(); /* v149 : liste du PC + reports + tâches créées sur le téléphone */
 const acHn = id => { const m = ALL && ALL._ac && ALL._ac.hn; return id && m && Array.isArray(m[id]) ? m[id] : []; };
 const acCx = id => { const m = ALL && ALL._ac && ALL._ac.cx; return id && m && Array.isArray(m[id]) ? m[id] : null; };
 function tdSet(inc, loud) {
@@ -4238,24 +4241,26 @@ function tdAcHtml() {
     const cx = acCx(id), ph = cx ? cx[0] || [] : [], dig = p => String(p).replace(/[^\d+]/g, ''), mine = td.filter(x => x.id === id);
     return `<div class="tdi tdac"><div class="tdh"><b>${esc(a[1])}</b></div><div class="small mu">${esc(a[2] || '')}</div>
       ${cx && cx[2] ? `<div class="small">👤 ${esc(cx[2])}</div>` : ''}${a[6] ? `<div class="small">Dernière visite : ${fr(a[6])}</div>` : ''}
-      <div class="tdb">${ph.map(p => `<a class="btn sm" href="tel:${dig(p)}" data-tca="${esc(id)}" data-tcn="${esc(a[1])}">📞 ${esc(p)}</a>`).join('')}${cx && cx[1] ? `<a class="btn sm" href="mailto:${esc(cx[1])}">✉ E-mail</a>` : ''}</div>
+      <div class="tdb">${ph.map(p => `<a class="btn sm" href="tel:${dig(p)}" data-tca="${esc(id)}" data-tcn="${esc(a[1])}">📞 ${esc(p)}</a>`).join('')}${cx && cx[1] ? `<a class="btn sm" href="mailto:${esc(cx[1])}">✉ E-mail</a>` : ''}${tnBtn(id, a[1])}</div>
       ${notesHtml(acHn(id)) || '<div class="small mu">Pas de note dans le fichier de mes comptes.</div>'}
       ${mine.length ? `<div class="cat-p">À faire pour ce compte</div>${mine.map(x => tdItem(x, D)).join('')}` : ''}</div>`; }).join('');
 }
 function tdRender() {
   const R = $('tdRes'); if (!R) return; const st = tdStore();
   if (TDV.q.trim()) { R.innerHTML = tdAcHtml(); return; }
-  if (!st) { R.innerHTML = `<p class="small">Aucune tâche reçue du PC pour l’instant. Sur le PC : 📱 Fiche mobile › « 📤 Envoyer mes tâches maintenant » (ou automatiquement quand elles changent), puis touchez le lien reçu par e-mail.</p>${acList().length ? '<p class="small">Cherchez un compte ci-dessus pour voir ses coordonnées et ses dernières notes.</p>' : ''}`; return; }
-  const td = today(), tm = tomorrow(), D = tdDoneAll(), L = st.l;
+  if (!st) { R.innerHTML = `<p class="small">Aucune tâche reçue du PC pour l’instant. Sur le PC : 📱 Fiche mobile › « 📤 Envoyer mes tâches maintenant » (ou automatiquement quand elles changent), puis touchez le lien reçu par e-mail.</p>${acList().length ? '<p class="small">Cherchez un compte ci-dessus pour voir ses coordonnées et ses dernières notes, ou lui créer une tâche (＋ Tâche).</p>' : ''}`; return; }
+  const td = today(), tm = tomorrow(), D = tdDoneAll(), L = st.l.filter(x => !D[x.k]);
+  const Ld = st.l.filter(x => D[x.k]).sort((x, y) => ((D[y.k].d || '') + (D[y.k].t || '') > (D[x.k].d || '') + (D[x.k].t || '')) - ((D[y.k].d || '') + (D[y.k].t || '') < (D[x.k].d || '') + (D[x.k].t || '')));
   const late = L.filter(x => x.d < td), now = L.filter(x => x.d === td), dem = L.filter(x => x.d === tm), lat = L.filter(x => x.d > tm);
-  const sec = (t, A) => A.length ? `<div class="cat-p">${t} (${A.filter(x => !D[x.k]).length})</div>${A.map(x => tdItem(x, D)).join('')}` : '';
+  const sec = (t, A) => A.length ? `<div class="cat-p">${t} (${A.length})</div>${A.map(x => tdItem(x, D)).join('')}` : '';
   const open = L.filter(x => !D[x.k] && x.d <= td).length;
   R.innerHTML = (open ? '' : `<p class="small tdok">✅ Rien à faire aujourd’hui.</p>`) + sec('En retard', late) + sec('Aujourd’hui', now) + sec('Demain', dem)
     + (lat.length ? `<details class="mdet"${TDV.later ? ' open' : ''} id="tdLater"><summary>Plus tard (${lat.length})</summary>${lat.map(x => tdItem(x, D)).join('')}</details>` : '')
+    + (Ld.length ? `<details class="mdet"${TDV.done || Ld.some(x => x.k === TDV.ed || x.k === TDV.fx) ? ' open' : ''} id="tdDone"><summary>✓ Faites (${Ld.length})</summary>${Ld.map(x => tdItem(x, D)).join('')}</details>` : '')
     + `<p class="small mu" style="margin:12px 0 0">Liste du PC du ${esc(genTxt(st.at) || '?')}. « Fait » part au PC avec le retour de la tournée (📤 Envoyer le retour).${T ? '' : ' Ouvrez une tournée pour pouvoir cocher.'}</p>`;
 }
 function tdOpen(k, pre) {
-  TDV = { fx: k || null, q: '', ac: null, pre: pre || '', later: TDV.later };
+  TDV = { fx: k || null, q: '', ac: null, pre: pre || '', later: TDV.later, done: TDV.done };
   const st = tdStore(); if (k && st) { const x = st.l.find(y => y.k === k); if (x && x.d > tomorrow()) TDV.later = true; }
   $('tdQ').value = ''; tdRender(); if (!$('dlgTd').open) $('dlgTd').showModal();
   setTimeout(() => { const el = k ? document.getElementById('td-' + k.replace(/[^\w-]/g, '_')) : null; if (el) el.scrollIntoView({ block: 'center' }); else $('dlgTd').scrollTop = 0; const c = $('tdC'); if (c) c.focus(); }, 60);
@@ -4296,7 +4301,7 @@ document.addEventListener('click', e => {
 });
 $('tdClose').onclick = () => $('dlgTd').close();
 $('tdQ').oninput = () => { TDV.q = $('tdQ').value; TDV.ac = null; tdRender(); };
-$('dlgTd').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('#tdLater'); if (d) TDV.later = d.open; }, true);
+$('dlgTd').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('#tdLater'); if (d) TDV.later = d.open; const f = e.target.closest && e.target.closest('#tdDone'); if (f) TDV.done = f.open; }, true);
 $('mTd').onclick = () => { $('dlgMore').close(); tdOpen(null); };
 $('more').addEventListener('click', () => { const n = tdOpenList().filter(x => x.d <= today()).length; $('mTd').querySelector('span').textContent = 'À faire' + (n ? ` (${n})` : ''); /* v142 */ $('mTd').hidden = !tdStore() && !acList().length; });
 /* v142 : interrupteur « Mode nuit » dans Plus (Auto, Clair, Sombre restent dans Affichage et trafic) */
@@ -4393,7 +4398,7 @@ function acvCard(a) {
     <div class="small mu">${esc(a[2] || '')}${km != null ? ` · ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km` : ''}</div>
     ${cx && cx[2] ? `<div class="small">👤 ${esc(cx[2])}</div>` : ''}<div class="small">${a[6] ? 'Dernière visite : ' + fr(a[6]) : 'Jamais visité (d’après le PC)'}</div>
     ${typeof coLine === 'function' ? coLine(null, id) : ''}
-    <div class="tdb">${ph.map(n => `<a class="btn sm" href="tel:${dig(n)}" data-tca="${esc(id)}" data-tcn="${esc(a[1])}">📞 ${esc(n)}</a>`).join('')}${cx && cx[1] ? `<a class="btn sm" href="mailto:${esc(cx[1])}">✉ E-mail</a>` : ''}${a[2] || g ? `<a class="btn sm" href="${esc(gm(p))}" target="_blank" rel="noopener">🗺 Maps</a><a class="btn sm" href="${esc(wz(p))}" target="_blank" rel="noopener">Waze</a>` : ''}</div>
+    <div class="tdb">${ph.map(n => `<a class="btn sm" href="tel:${dig(n)}" data-tca="${esc(id)}" data-tcn="${esc(a[1])}">📞 ${esc(n)}</a>`).join('')}${cx && cx[1] ? `<a class="btn sm" href="mailto:${esc(cx[1])}">✉ E-mail</a>` : ''}${a[2] || g ? `<a class="btn sm" href="${esc(gm(p))}" target="_blank" rel="noopener">🗺 Maps</a><a class="btn sm" href="${esc(wz(p))}" target="_blank" rel="noopener">Waze</a>` : ''}${tnBtn(id, a[1])}</div>
     ${notesHtml(acHn(id)) || '<div class="small mu">Pas de note dans le fichier de mes comptes.</div>'}
     ${td.length ? `<div class="cat-p">À faire pour ce compte</div>${td.map(x => tdItem(x, D)).join('')}` : ''}</div>`;
 }
@@ -4446,6 +4451,119 @@ let M147_OPEN = false;
   return tr1.apply(this, arguments);
 }; }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#accTd [data-tdf],#accTd [data-tde]'); if (t) setTimeout(() => { const c = $('tdC'); if (c) c.scrollIntoView({ block: 'center' }); }, 60); });
+/* ---------- v149 : reporter une tâche et en créer une depuis le téléphone ----------
+   Reporter (tâche ou relance du PC) : S.tr[clé] = { d0, d, c, on, t, nm, id, ty } → « #T … | TACHE REPORTEE | clé | date | pourquoi | #R p/clé~h ».
+   Nouvelle tâche : S.tn['n:xxx'] = { id, nm, d, ty, c, on, t } → « #T … | NOUVELLE TACHE | n:xxx | date type | consigne | fait (date heure ou -) | commentaire | #R n/n:xxx~h ».
+   Les deux s'affichent dans la liste (tdStore() = liste du PC + reports + nouvelles tâches) et partent au PC avec le retour. */
+function m149all(f) {
+  const m = {}, put = (s, tid) => { if (s && s[f]) Object.entries(s[f]).forEach(([k, v]) => { if (v) m[k] = { ...v, tid }; }); };
+  Object.keys(ALL || {}).forEach(id => { if (id[0] !== '_' && ALL[id]) put(ALL[id].S, id); }); if (T && S) put(S, T.id); return m;
+}
+function m149st() {
+  const base = ALL && ALL._td && Array.isArray(ALL._td.l) ? ALL._td : null, tr = m149all('tr'), tn = m149all('tn');
+  if (!base && !Object.keys(tn).length) return null;
+  const l = (base ? base.l : []).map(x => { const r = tr[x.k]; return r && (x.d === r.d0 || x.d === r.d) ? { ...x, d: r.d, rp: r } : x; });
+  const has = new Set(l.map(x => x.k));
+  Object.entries(tn).forEach(([k, v]) => { if (has.has('t:n' + k.slice(2))) return; const cx = typeof acCx === 'function' ? acCx(v.id) : null;
+    l.push({ k, id: v.id, n: v.nm, d: v.d, ty: v.ty, c: v.c, ph: cx ? cx[0] || [] : [], em: cx && cx[1] || '', ct: cx && cx[2] || '', nw: v }); });
+  return { at: base ? base.at : '', l };
+}
+const m149add = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const m149mon = () => { const d = new Date(today() + 'T12:00:00'), w = d.getDay(); return m149add(today(), w === 1 ? 7 : (8 - w) % 7 || 7); };
+const m149src = tid => T && tid === T.id ? S : ALL[tid] && ALL[tid].S;
+const m149sent = (tid, id) => { const s = m149src(tid); return s && (s.sent || {})[id]; };
+const M149_TY = ['tel', 'mail', 'autre', 'jd', 'cd'];
+let TN = null; /* fenêtre ouverte : { m: 'rp'|'new'|'ed', k, id, nm } */
+function tnDlg() {
+  let d = $('dlgTn'); if (d) return d;
+  d = document.createElement('dialog'); d.id = 'dlgTn'; d.className = 'catd'; d.setAttribute('aria-label', 'Tâche');
+  d.innerHTML = '<div class="pxh"><h3 id="tnH"></h3><button type="button" class="thb" data-tnq="x" aria-label="Fermer">✕</button></div><div id="tnB"></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tnq === 'x') return d.close();
+    if (b.dataset.tnd) { $('tnD').value = b.dataset.tnd; return; }
+    if (b.dataset.tnt) { d.querySelectorAll('[data-tnt]').forEach(x => x.classList.toggle('p', x === b)); return; }
+    if (b.dataset.tnq === 'ok') tnSave();
+  });
+  return d;
+}
+function tnOpen(o) {
+  if (!T) return toast('Ouvrez d’abord une tournée : la tâche part au PC avec son retour');
+  TN = o; const d = tnDlg(), st = tdStore(), x = o.k && st ? st.l.find(y => y.k === o.k) : null;
+  const v = o.m === 'ed' && x && x.nw ? x.nw : null, d0 = o.m === 'rp' ? (x ? x.d : today()) : v ? v.d : tomorrow();
+  const chips = [['Demain', tomorrow()], ['Lundi', m149mon()], ['Dans 1 sem.', m149add(today(), 7)], ['Dans 2 sem.', m149add(today(), 14)]];
+  $('tnH').textContent = o.m === 'rp' ? '📅 Reporter' : o.m === 'ed' ? '✎ Modifier la tâche' : '＋ Nouvelle tâche';
+  $('tnB').innerHTML = `<p class="small"><b>${esc(o.nm || (x && x.n) || '?')}</b>${o.m === 'rp' && x ? ` · ${esc(TD_TY[x.ty] || '')}${x.c ? ' : ' + esc(x.c) : ''}<br><span class="mu">prévue le ${fr(x.d)}</span>` : ''}</p>
+    ${o.m === 'rp' ? '' : `<div class="acvf">${M149_TY.map(t => `<button type="button" class="btn sm${(v ? v.ty : 'tel') === t ? ' p' : ''}" data-tnt="${t}">${TD_TY[t]}</button>`).join('')}</div>`}
+    <label class="small">${o.m === 'rp' ? 'Nouvelle date' : 'Pour le'}</label><input type="date" id="tnD" value="${o.m === 'rp' && x && x.d < tomorrow() ? tomorrow() : d0}" min="${today()}">
+    <div class="acvf">${chips.map(c => `<button type="button" class="btn sm" data-tnd="${c[1]}">${c[0]}</button>`).join('')}</div>
+    <textarea id="tnC" rows="3" maxlength="300" placeholder="${o.m === 'rp' ? 'Pourquoi (facultatif) : le client rappelle lundi…' : 'Ce qu’il faut faire'}">${esc(o.m === 'rp' ? (x && x.rp && x.rp.c) || '' : v ? v.c || '' : '')}</textarea>
+    <div class="btns"><button type="button" class="btn p" data-tnq="ok">Enregistrer</button><button type="button" class="btn" data-tnq="x">Annuler</button></div>
+    <p class="small mu">Part au PC avec le retour de la tournée (📤 Envoyer le retour).</p>`;
+  if (!d.open) d.showModal(); setTimeout(() => { const c = $('tnC'); if (c && o.m !== 'rp') c.focus(); }, 60);
+}
+function tnSave() {
+  const o = TN, dv = $('tnD').value, d = /^\d{4}-\d{2}-\d{2}$/.test(dv) ? dv : '', c = $('tnC').value.trim(), st = tdStore();
+  if (!o || !T) return; if (!d) return toast('Choisissez une date');
+  const now = { on: today(), t: fmt(nowMin()) };
+  if (o.m === 'rp') {
+    const x = st && st.l.find(y => y.k === o.k); if (!x) return;
+    if (x.nw) { const s = m149src(x.nw.tid); if (s && s.tn && s.tn[o.k]) { s.tn[o.k].d = d; s === S ? store() : persistAll(); } }
+    else { Object.keys(ALL || {}).forEach(id => { const s = id[0] !== '_' && ALL[id] && ALL[id].S; if (s && s !== S && s.tr && s.tr[o.k] && !(s.sent || {})['p/' + o.k]) { delete s.tr[o.k]; persistAll(); } });
+      S.tr = S.tr || {}; S.tr[o.k] = { d0: x.rp ? x.rp.d0 : x.d, d, c, ...now, nm: x.n, id: x.id || '', ty: x.ty }; store(); }
+    toast(`📅 ${x.n} : reporté au ${fr(d)}, part au PC avec le retour`);
+  } else {
+    const ty = ($('dlgTn').querySelector('[data-tnt].p') || {}).dataset; const t = ty && ty.tnt || 'tel';
+    if (!c && t !== 'tel' && t !== 'mail') return toast('Écrivez ce qu’il faut faire');
+    if (o.m === 'ed') { const x = st && st.l.find(y => y.k === o.k), s = x && x.nw && m149src(x.nw.tid); if (s && s.tn && s.tn[o.k]) { Object.assign(s.tn[o.k], { d, ty: t, c }); s === S ? store() : persistAll(); } }
+    else { S.tn = S.tn || {}; const k = 'n:' + Date.now().toString(36); S.tn[k] = { id: o.id, nm: o.nm, d, ty: t, c, ...now }; store(); }
+    toast(`＋ Tâche ${o.m === 'ed' ? 'modifiée' : 'ajoutée'} pour le ${fr(d)} · part au PC avec le retour`);
+  }
+  $('dlgTn').close(); TN = null; try { softRender(); } catch (e) { } m149refresh();
+}
+function m149refresh() { if ($('dlgTd') && $('dlgTd').open) tdRender(); else if ($('dlgAcc') && $('dlgAcc').open && $('accTd')) tdRender(); else if ($('dlgAc') && $('dlgAc').open) acvRender(); }
+function tnDel(k, undo) {
+  const st = tdStore(), x = st && st.l.find(y => y.k === k); if (!x) return;
+  const key = x.nw ? 'tn' : 'tr', s = m149src((x.nw || x.rp || {}).tid); if (!s || !s[key] || !s[key][k]) return;
+  if ((s.sent || {})[(x.nw ? 'n/' : 'p/') + k]) return toast(x.nw ? 'Déjà envoyée au PC : supprimez-la sur le PC' : 'Déjà envoyé au PC : changez la date sur le PC (ou reportez à nouveau)');
+  const old = s[key][k]; delete s[key][k]; s === S ? store() : persistAll(); m149refresh(); try { softRender(); } catch (e) { }
+  undoBar(x.nw ? 'Tâche supprimée' : 'Report annulé', () => { s[key] = s[key] || {}; s[key][k] = old; s === S ? store() : persistAll(); m149refresh(); });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tnr],[data-tnn],[data-tne],[data-tnx],[data-tnu]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  if (b.dataset.tnr) tnOpen({ m: 'rp', k: b.dataset.tnr });
+  else if (b.dataset.tnn) tnOpen({ m: 'new', id: b.dataset.tnn, nm: b.dataset.tnm || '' });
+  else if (b.dataset.tne) tnOpen({ m: 'ed', k: b.dataset.tne });
+  else tnDel(b.dataset.tnx || b.dataset.tnu);
+}, true);
+const tnBtn = (id, nm) => id ? `<button type="button" class="btn sm" data-tnn="${esc(id)}" data-tnm="${esc(nm || '')}">＋ Tâche</button>` : '';
+{ const ti0 = tdItem; tdItem = function (x, D) {
+  let h = ti0.apply(this, arguments); const dn = D[x.k];
+  if (!dn) h = h.replace('<button type="button" class="btn sm p" data-tdf=', `<button type="button" class="btn sm" data-tnr="${esc(x.k)}">📅 Reporter</button><button type="button" class="btn sm p" data-tdf=`);
+  let tag = '';
+  if (x.rp) { const sn = m149sent(x.rp.tid, 'p/' + x.k); tag = `<div class="small m149t">📅 Reporté au ${fr(x.d)} (prévu le ${fr(x.rp.d0)})${x.rp.c ? ' · ' + esc(x.rp.c) : ''} · <span class="mu">${sn ? 'envoyé au PC' : 'partira au PC avec le retour'}</span>${sn ? '' : ` <button type="button" class="lnk2" data-tnu="${esc(x.k)}">↩ Annuler le report</button>`}</div>`; }
+  if (x.nw) { const sn = m149sent(x.nw.tid, 'n/' + x.k); tag = `<div class="small m149t">＋ Créée sur ce téléphone le ${fr(x.nw.on)} · <span class="mu">${sn ? 'envoyée au PC' : 'partira au PC avec le retour'}</span>${sn ? '' : ` <button type="button" class="lnk2" data-tne="${esc(x.k)}">✎ Modifier</button> <button type="button" class="lnk2" data-tnx="${esc(x.k)}">🗑 Supprimer</button>`}</div>`; }
+  if (tag) { const i = h.indexOf('<span class="tdw">'), j = i < 0 ? -1 : h.indexOf('</div>', i); if (j > 0) h = h.slice(0, j + 6) + tag + h.slice(j + 6); }
+  return h;
+}; }
+{ const tl0 = tdLines; tdLines = function () {
+  const clean = s => String(s || '').replace(/\|/g, '/').replace(/[\r\n]+/g, ' ').trim(), out = tl0.apply(this, arguments).filter(l => !/^t\/n:/.test(l.id)), D = tdDoneAll();
+  Object.entries(S.tr || {}).forEach(([k, v]) => { const id = 'p/' + k, h = hsh('p|' + v.d + v.on + v.t + (v.c || ''));
+    out.push({ id, h, txt: `#T ${clean(v.id) || '?'} | ${clean(v.nm)} | ${v.on} ${v.t} | TACHE REPORTEE | ${clean(k).replace(/\s/g, '_')} | ${v.d} | ${clean(v.c)} | #R ${id}~${h}` }); });
+  Object.entries(S.tn || {}).forEach(([k, v]) => { const dn = D[k], fd = dn ? dn.d + ' ' + dn.t : '-', id = 'n/' + k, h = hsh('n|' + v.d + v.ty + (v.c || '') + fd + (dn && dn.c || ''));
+    out.push({ id, h, txt: `#T ${clean(v.id) || '?'} | ${clean(v.nm)} | ${v.on} ${v.t} | NOUVELLE TACHE | ${k} | ${v.d} ${v.ty} | ${clean(v.c)} | ${fd} | ${clean(dn && dn.c)} | #R ${id}~${h}` }); });
+  return out;
+}; }
+{ const ul0 = usLabel; usLabel = function (l) {
+  const h = l.txt.split('\n')[0].split('|').map(x => x.trim());
+  if (/^#T/.test(h[0]) && h[3] === 'TACHE REPORTEE') return { t: '📅 Tâche reportée', nm: h[1] || '', x: 'au ' + fr(h[5]) + (h[6] ? ' · ' + h[6] : '') };
+  if (/^#T/.test(h[0]) && h[3] === 'NOUVELLE TACHE') { const [d, ty] = (h[5] || '').split(' '); return { t: '＋ Nouvelle tâche', nm: h[1] || '', x: [(TD_TY[ty] || '') + ' le ' + fr(d), h[6], h[7] !== '-' ? '✓ faite' : ''].filter(Boolean).join(' · ') }; }
+  return ul0.apply(this, arguments);
+}; }
+{ const at0 = accTdHtml; accTdHtml = function (p) {
+  const h = at0.apply(this, arguments); if (!p || !p.k) return h; const b = `<div class="tdb">${tnBtn(p.k, p.n)}</div>`;
+  return h && !/aucune liste reçue/.test(h) ? h.replace(/<\/div>$/, b + '</div>') : `<div class="brf acctd"><div>📋 <b>Tâches</b> <span class="small mu">aucune pour ce magasin</span></div>${b}</div>`;
+}; }
 </script>
 </body>
 </html>
