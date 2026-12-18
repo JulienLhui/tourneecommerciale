@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-iQyQtvTvxRxPJOciNfYv1xvFXzCn7/Syxy4z9tRQ9c8='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-Z5Bo6b5tWTnT6CBxuT9sFBb9Q5/x9arpDD/u5CWbEn8='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -977,6 +977,12 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 .m142sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:left .15s}
 .m142n[aria-checked=true] .m142sw{background:var(--b)}
 .m142n[aria-checked=true] .m142sw i{left:21px}
+/* v143 : résumé de la journée en tuiles (onglet Avant) */
+.pre .pre-h>span{display:none}
+.m143k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.m143k>div{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.m143k b{font-size:1.375rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--tx)}
+.m143k span{font-size:.75rem;color:var(--mu);font-weight:600}
 </style>
 </head>
 <body>
@@ -1016,7 +1022,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v142</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v143</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1702,6 +1708,7 @@ function avantHtml(d, P, L, stops, nDone) {
   items.unshift(...rdvConfItems(cur, stops));
   const nR = stops.filter(x => x.p.r).length;
   return verifHtml(cur) + `<section class="pre"><div class="pre-h"><b>${esc(wd(d.d)).replace(/^./, c => c.toUpperCase())}</b><span>${stops.length} visite${stops.length > 1 ? 's' : ''}${P ? ` · départ ${fmt(P.st)}` : ''}${endTxt ? ` · fin ${esc(endTxt)}` : ''}</span></div>
+    <div class="m143k"><div><b>${P ? fmt(P.st) : (d.st ? esc(d.st) : '—')}</b><span>départ</span></div><div><b>${stops.length}</b><span>visite${stops.length > 1 ? 's' : ''}</span></div><div><b>${endTxt ? esc(endTxt) : '—'}</b><span>fin prévue</span></div></div>
     ${isToday(d) && !started && !EDIT.has(cur) ? `<button class="go1" data-live="go">▶ Je pars</button><button class="lnk2" data-live="edit">Saisir une autre heure de départ</button>` : started ? `<div class="small">Parti à ${fmt(L.dep)} · <button class="lnk2" data-ph="pendant">aller à « Pendant »</button></div>` : ''}
     ${items.length ? `<details class="prd" data-fold="pr${cur}" ${OPEN.has('pr' + cur) ? 'open' : ''}><summary><b>À préparer</b> · ${items.length} point${items.length > 1 ? 's' : ''}</summary><ul class="prel">${items.join('')}</ul></details>` : ''}
     <p class="small" style="margin:8px 0 0">Touchez un magasin pour son brief et vos notes, une heure pour la modifier.</p></section>`;
