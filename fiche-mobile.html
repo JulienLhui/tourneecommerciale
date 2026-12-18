@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-f3ZvJgS8b7W+VQ204EOQUepl+Cg4yqOfospiIRmf7pk='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LhqXrVZgjid2VikuLlN4TE8/L3kp3fA9z4MJ7JYg9Qc=' 'sha256-EWKsvrQex9Fw9Skn2J65Xrrxur9v/lZL1R0Occ5Ba4U=' 'sha256-ejTcU2Y6u1Hkezp3TjiN4emnxHLOKSznupNyocOL4dk=' 'sha256-6f6G1jX/cWIW7Br5DQI4D1x1k5eby+ft0UUqtTniz4k='; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.google.com https://*.gstatic.com; connect-src 'self' https://router.project-osrm.org https://routes.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex,nofollow">
@@ -996,6 +996,8 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
 .m144w .mapctl button{min-width:44px;height:44px;border-radius:14px;border:1px solid var(--ln);box-shadow:0 2px 8px rgba(20,30,60,.18)}
 .m144w .mapctl button.on{border-color:var(--b)}
 .m144w .m144h{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:1001;background:var(--card);color:var(--mu);border:1px solid var(--ln);border-radius:20px;padding:8px 14px;font-size:.8125rem;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(20,30,60,.18)}
+/* v145 : commandes dans le brief */
+.col .lt{color:var(--bad,#c92a2a);font-weight:700}.b30 .col .lt{color:#ffe066}
 </style>
 </head>
 <body>
@@ -1035,7 +1037,7 @@ body:has(nav.phs) #undoB{bottom:calc(80px + env(safe-area-inset-bottom))}
     <div class="btns"><button class="btn" id="wipe">🗑 Effacer cette tournée du téléphone</button></div>
     <div class="small">À faire après avoir envoyé votre retour et vérifié qu'il est bien arrivé sur le PC.</div></details>
   <p class="small" id="fieldsInfo"></p>
-  <p class="small" style="text-align:center;opacity:.7">Fiche v144</p>
+  <p class="small" style="text-align:center;opacity:.7">Fiche v145</p>
 </dialog>
 <dialog id="dlgX"><h3>Visite imprévue</h3>
   <label for="xName">Nom du magasin / client</label><input id="xName" placeholder="ex. Magasin du centre-ville">
@@ -1844,7 +1846,7 @@ function prepBody(p, s, i, kv) {
   if (bf.op) B.push(`<div>💼 <b>En cours</b>${bf.op.map(o => `<div class="pi">• ${esc(o)}</div>`).join('')}</div>`);
   if (bf.ln) B.push(`<div>🗒 <b>Dernière fois</b>${bf.ld ? ` (${fr(bf.ld)})` : ''} : ${esc(bf.ln)}</div>`);
   if (bf.tp) B.push(`<div>📌 <b>À pousser</b>${bf.tp.map(t => `<div class="pi">• ${esc(t)}</div>`).join('')}</div>`);
-  if (bfX(bf)) B.push(bfX(bf));
+  if (bfX(bf, p.k)) B.push(bfX(bf, p.k));
   const ph = p.c ? phoneOf(p.c) : '', has = (s.pp || '').trim(), ed = has || OPEN.has(cur + '_pp' + i);
   return `<div class="body">${B.length ? `<div class="brf">${B.join('')}</div>` : ''}${kv ? `<div class="kv">${kv}</div>` : ''}
     ${ed ? `<div class="ppw"><div class="small"><b>📝 Mes notes avant RDV</b> · partent avec « Envoyer le retour »</div><textarea data-pp="${i}" placeholder="Ce que je veux dire, montrer, demander…">${esc(s.pp || '')}</textarea></div>` : ''}
@@ -1863,7 +1865,7 @@ function brief30(p) {
   if (bf.na) L.push(`<div class="${late ? 'lt' : ''}">➡ <b>Promis</b> : ${esc(bf.na)}${bf.nd ? ` · ${late ? 'échu le ' : 'pour le '}${fr(bf.nd)}` : ''}</div>`);
   if (bf.ln) L.push(`<div>🗒 <b>Dernière fois</b> : ${esc(bf.ln.length > 140 ? bf.ln.slice(0, 137) + '…' : bf.ln)}</div>`);
   if (bf.op && bf.op.length) L.push(`<div>💼 <b>En cours</b> : ${esc(bf.op[0])}${bf.op.length > 1 ? ` (+${bf.op.length - 1})` : ''}</div>`);
-  if (bfX(bf)) L.push(bfX(bf));
+  if (bfX(bf, p.k)) L.push(bfX(bf, p.k));
   return L.length ? `<div class="b30"><div class="b30h">Brief 30 secondes</div>${L.join('')}</div>` : '';
 }
 function qnLite(p, i) {
@@ -2014,6 +2016,17 @@ document.addEventListener('click', e => {
   const x = e.target.closest && e.target.closest('[data-m144x]'); if (!x || !T) return;
   e.preventDefault(); e.stopPropagation(); MAPC.sel = null; MAPC.m144off = cur; softRender();
 }, true);
+/* ---------- v145 : commandes dans le brief du magasin ----------
+   co = [date de la dernière commande payante, montant, rythme habituel en jours (0 = inconnu), lignes en attente de livraison],
+   calculé par le PC (v195) d'après le dossier des commandes. Lien de tournée : bf.co ; fichier « Mes comptes » : ALL._ac.co[id].
+   « En retard » comme sur le PC : plus d'une fois et demie le rythme, et au moins 7 jours. Rien n'est renvoyé au PC. */
+function acCo(id) { const m = ALL && ALL._ac && ALL._ac.co; return id && m && Array.isArray(m[id]) ? m[id] : null; }
+function coLine(bf, k) {
+  const c = (bf && Array.isArray(bf.co) && bf.co) || acCo(k); if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(String(c[0] || ''))) return '';
+  const n = Math.max(0, Math.round((Date.parse(today()) - Date.parse(c[0])) / 864e5)), rh = Math.round(+c[2] || 0), w = Math.round(+c[3] || 0), late = rh > 0 && n > Math.round(rh * 1.5) && n - rh >= 7;
+  const when = n < 1 ? 'aujourd’hui' : n === 1 ? 'hier' : `il y a ${n} j`;
+  return `<div class="col">📦 <b>Commandes</b> : dernière ${when} (${fr(c[0])}${+c[1] ? ' · ' + eur(Math.round(+c[1])) : ''})${rh ? ` · <span class="${late ? 'lt' : ''}">${late ? '⚠ en retard, ' : ''}d’habitude tous les ${rh} j</span>` : ''}${w > 0 ? ` · ${w} ligne${w > 1 ? 's' : ''} en attente de livraison` : ''}</div>`;
+}
 function themeOf() { return localStorage.getItem('ficheTheme') || 'auto'; }
 function isDark() { const t = themeOf(); return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); }
 function applyTheme(t) {
@@ -2043,7 +2056,7 @@ function openAcc(i) {
   const st = stOf(cur, i), bf = p.bf || {}, late = bf.nd && bf.nd <= today();
   const brief = p.bf ? `<div class="brf">${bf.ab || bf.al || bf.pt ? `<div>${bf.ab ? `<span class="abc ${bf.ab}">${bf.ab}</span> catégorie ${bf.ab}` : ''}${bf.al ? ` <span class="chip w">${bf.al === 'dormant' ? '💤 dormant' : '⚠ ' + esc(bf.al)}</span>` : ''}${bf.pt ? ` <span class="chip">Potentiel : ${esc(bf.pt)}</span>` : ''}</div>` : ''}
       ${bf.tp ? `<div class="tpl">📌 <b>À pousser</b>${bf.tp.map(t => `<div>• ${esc(t)}</div>`).join('')}</div>` : ''}
-      ${bf.ln && !acHn(p.k).length ? `<div>🗒 <b>Dernière note</b> (${fr(bf.ld)}) : ${esc(bf.ln)}</div>` : ''}${bfX(bf)}
+      ${bf.ln && !acHn(p.k).length ? `<div>🗒 <b>Dernière note</b> (${fr(bf.ld)}) : ${esc(bf.ln)}</div>` : ''}${bfX(bf, p.k)}
       ${bf.na ? `<div class="${late ? 'lt' : ''}">➡ <b>Action promise</b> : ${esc(bf.na)} · relance ${late ? 'échue le ' : 'le '}${fr(bf.nd)}</div>` : ''}
       ${bf.op ? `<div>💼 <b>Opportunités en cours</b> : ${bf.op.map(esc).join(' · ')}</div>` : ''}</div>` : (T.f || []).includes('brief') ? '' : '<p class="small" style="margin:6px 0">Brief non envoyé : sur le PC, cochez « Brief de visite » dans la fiche mobile.</p>';
   $('accBody').innerHTML = `<h3>${esc(p.n)}</h3>${st.ar ? `<div class="small">📍 Arrivé à ${esc(st.ar)}</div>` : ''}${brief}${acHn(p.k).length ? `<div class="brf"><div>🕘 <b>Dernières notes</b></div>${notesHtml(acHn(p.k))}</div>` : ''}${(T => T.length ? `<div class="brf"><div>📋 <b>À faire</b></div>${T.map(x => `<div class="small">${TD_TY[x.ty] || ''} · ${fr(x.d)}${x.c ? ' · ' + esc(x.c) : ''}</div>`).join('')}<button type="button" class="lnk2" data-td="1">Ouvrir « À faire » ›</button></div>` : '')(tdOpenList().filter(x => p.k && x.id === p.k))}${(st.pp || '').trim() ? `<div class="brf"><div>📝 <b>Mes notes avant RDV</b> : ${esc(st.pp.trim()).replace(/\n/g, '<br>')}</div></div>` : ''}
@@ -2844,7 +2857,7 @@ function rdvSetP(p) { try { const s = T.days[cur].s, i = s.indexOf(p); return i 
 
 /* ---------- v119 : import du fichier « Mes comptes » (chiffré avec le code de protection) ---------- */
 function acSet(inc) {
-  ALL._ac = { at: inc.gen || '', l: inc.ac, hn: inc.hn || null, cx: inc.cx || null, cat: inc.cat || (ALL._ac && ALL._ac.cat) || null, rf: inc.rf || null, rp: inc.rp || null, bp: inc.bp || null, ar: Array.isArray(inc.ar) ? agClean(inc.ar) : (ALL._ac && ALL._ac.ar) || null }; CATC = null; persistAll(); if (Array.isArray(inc.td)) tdSet(inc, false);
+  ALL._ac = { at: inc.gen || '', l: inc.ac, hn: inc.hn || null, cx: inc.cx || null, co: inc.co && typeof inc.co === 'object' ? inc.co : null, cat: inc.cat || (ALL._ac && ALL._ac.cat) || null, rf: inc.rf || null, rp: inc.rp || null, bp: inc.bp || null, ar: Array.isArray(inc.ar) ? agClean(inc.ar) : (ALL._ac && ALL._ac.ar) || null }; CATC = null; persistAll(); if (Array.isArray(inc.td)) tdSet(inc, false);
   toast(`📇 ${inc.ac.length} comptes importés${inc.hn ? ' avec leurs dernières notes' : ''}${inc.cat && inc.cat.p ? ' et ' + inc.cat.p.length + ' produits du catalogue' : ''}${Array.isArray(inc.ar) && agAll().length ? ', ' + agAll().length + ' argument' + (agAll().length > 1 ? 's' : '') : ''} (PC du ${genTxt(inc.gen) || '?'})`); if ($('dlgPr') && $('dlgPr').open) prRender(); try { if (T) softRender(); } catch (e) { }
   if (AD && $('dlgAdd').open) adRender();
 }
@@ -3169,7 +3182,7 @@ document.addEventListener('click', e => { if (!T) return; const t = e.target;
   if (t.closest('.hmenu.rw button, .hmenu.rw a')) [...OPEN].forEach(k => { if (/_rm\d+$/.test(String(k))) OPEN.delete(k); });
   const rn = t.closest('[data-rn]'); if (rn) { e.stopPropagation(); OPEN.add(cur + '_rn' + rn.dataset.rn); render(); const ta = document.querySelector(`.it textarea[data-note="${rn.dataset.rn}"]`); if (ta) ta.focus(); }
 }, true);
-const bfX = bf => (bf.gp ? `<div>🧩 <b>À proposer</b> : ${esc(bf.gp)}</div>` : '') + (bf.hb ? `<div>⚠ <b>À éviter</b> : ${esc(hbShort(bf.hb))}</div>` : '') + agLine(bf);
+const bfX = (bf, k) => coLine(bf, k) + (bf.gp ? `<div>🧩 <b>À proposer</b> : ${esc(bf.gp)}</div>` : '') + (bf.hb ? `<div>⚠ <b>À éviter</b> : ${esc(hbShort(bf.hb))}</div>` : '') + agLine(bf);
 
 function rowNote0(p, i, s) { return `<textarea data-note="${i}" placeholder="Notes de visite…">${esc(s.n)}</textarea>
         <div class="qn">${qnAll(p, i)}</div>${naBlock(i)}`; }
